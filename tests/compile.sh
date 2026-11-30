@@ -69,8 +69,7 @@ case ${MACHINE_ID} in
       module reset
     elif [[ ${MACHINE_ID} == container ]]; then
       # shellcheck disable=SC1091
-      source /usr/lmod/lmod/init/bash
-      module purge
+	  source "${MYDIR}/module-setup.sh"
     elif [[ ${MACHINE_ID} == derecho ]]; then
       module --force purge
     elif [[ ${MACHINE_ID} == hercules ]]; then
