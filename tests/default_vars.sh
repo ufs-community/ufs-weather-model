@@ -140,7 +140,7 @@ MEM_PER_NODE_OPT=""
 # always be true if CPLCAT is true.
 CPLCAT=.false.
 
-if [[ ${MACHINE_ID} = wcoss2 || ${MACHINE_ID} = acorn ]]; then
+if [[ ${MACHINE_ID} = wcoss2 ]]; then
 
   TPN=128
   EXCLUSIVE_NODES=.true.
@@ -390,6 +390,31 @@ elif [[ ${MACHINE_ID} = noaacloud ]]; then
   OCN_tasks_cpl_thrd=20
   ICE_tasks_cpl_thrd=10
   WAV_tasks_cpl_thrd=12
+
+elif [[ ${MACHINE_ID} = container ]]; then
+
+  # Running in a container.  TPN is provided at
+  # runtime via the job .env file; use it if already set, else fall back to 80.
+  TPN=${TPN:-80}
+  EXCLUSIVE_NODES=.true.
+
+  # Decomposition defaults similar to a typical 80-task-per-node system.
+  INPES_dflt=3
+  JNPES_dflt=8
+  INPES_thrd=3
+  JNPES_thrd=4
+  INPES_c384=6
+  JNPES_c384=8
+  THRD_c384=2
+  INPES_c768=8
+  JNPES_c768=16
+  THRD_c768=2
+
+  THRD_cpl_atmw_gdas=2
+  INPES_cpl_atmw_gdas=6
+  JNPES_cpl_atmw_gdas=8
+  WPG_cpl_atmw_gdas=24
+  WAV_tasks_atmw_gdas=248
 
 else
 
