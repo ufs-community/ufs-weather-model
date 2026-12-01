@@ -669,14 +669,14 @@ export_mpas_gfs() {
 
   # Same as GFSv17 defaults below
   GWD_OPT=2
-  DO_UGWP_v0=.false.
-  DO_UGWP_v0_OROG_ONLY=.false.
-  DO_UGWP_v0_NST_ONL=.false.
+  DO_UGWP_V0=.false.
+  DO_UGWP_V0_OROG_ONLY=.false.
+  DO_UGWP_V0_NST_ONL=.false.
   DO_GSL_DRAG_LS_BL=.true.
   DO_GSL_DRAG_SS=.true.
   DO_GSL_DRAG_TOFD=.true.
-  DO_UGWP_v1=.true.
-  DO_UGWP_v1_W_GFSLDRAG=.true.
+  DO_UGWP_V1=.true.
+  DO_UGWP_V1_W_GFSLDRAG=.true.
   LDIAG_UGWP=.false.
   
   # Stochastic physics
