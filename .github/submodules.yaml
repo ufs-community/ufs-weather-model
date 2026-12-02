@@ -1,8 +1,12 @@
 # Expected submodule commits for ufs-community/ufs-ci-tools verify-submodules.
 # Keys are repository-root-relative paths, including nested submodules.
+# Entries with `commit:` enforce gitlink-to-config consistency only (lockfile
+# model) and do not query upstream branches; `.gitmodules` branches are
+# tracked separately and reviewed by Code Managers.
 # Update the pin in the same PR as any gitlink change, and add or remove
-# entries when submodules are added or removed. Unlisted submodules fall
-# back to a branch-tip check. .gitmodules branches are tracked separately.
+# entries when submodules are added or removed (or set `exclude: true` for
+# private / `update = none` submodules). Unlisted submodules fall back to a
+# branch-tip check.
 submodules:
   AQM:
     commit: '532ad5c6da1c827e055df90eaf6c91134f909eed'
@@ -17,9 +21,9 @@ submodules:
   CDEPS-interface/CDEPS:
     commit: '5eeee1d0a7763280f27553347c35df0c8e20331a'
   CICE-interface/CICE:
-    commit: '6c1592c5c9636e74612eea30efa684ca3a7390ca'
+    commit: '33dfb767bd3d35aa09d97c3efdbc53999e73b752'
   CICE-interface/CICE/icepack:
-    commit: 'a348e4c1e189a48c2d1501875e062da4b532e066'
+    commit: '9a1f3e4687f298f87f14a5eea5a57aca05faaf85'
   CMEPS-interface/CMEPS:
     commit: '5d490ff31f11de1974a8c0cfa1b7e7053358e164'
   CMakeModules:

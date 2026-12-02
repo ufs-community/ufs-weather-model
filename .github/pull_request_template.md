@@ -151,7 +151,7 @@ Does this PR change which subcomponent branch will be used in the UFS WM?
 
 ### Submodule Commit Changes
 Does this PR change any submodule commit (gitlink), at any nesting level, or add/remove a submodule?
-- [ ] Yes --> Update the matching entries in `.github/submodules.yaml` so the pins equal the new commits.
+- [ ] Yes --> Add, update, or remove the matching entries in `.github/submodules.yaml` so pins match the new commits (or set `exclude: true` for private / `update = none` submodules).
 - [ ] No
 
 ### Library Changes/Upgrades:
