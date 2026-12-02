@@ -1,6 +1,6 @@
 #!/bin/bash -x
 
-set_up_env() {
+function set_up_env() {
 
    export PATH=${PATH}:~/bin
    export ACCNR=epic
@@ -30,6 +30,37 @@ set_up_env() {
    echo "MACHINE=${machine}"
    echo "WORKSPACE=${WORKSPACE}"
 
+}
+
+function set_up_machine() {
+   if [[ ${machine} =~ "Hercules" ]]
+   then
+       export dprefix=/work2/noaa/${ACCNR}/${USER}
+       sed "s|/noaa/stmp/|/noaa/${ACCNR}/stmp/|g" -i rt.sh
+       export DISKNM=/work2/noaa/epic/hercules/UFS-WM_RT
+       export STMP="${dprefix}/stmp/role-epic/FV3_RT"
+   elif [[ ${machine} =~ "Orion" ]]
+   then
+      cd ..
+      git submodule update --init --recursive
+      cd tests
+      export dprefix=/work/noaa/${ACCNR}/${USER}
+      sed "s|/noaa/stmp/|/noaa/${ACCNR}/stmp/|g" -i rt.sh
+      export DISKNM=/work2/noaa/epic/UFS-WM_RT
+      export STMP="${dprefix}/stmp/role-epic/FV3_RT"
+   elif [[ ${machine} =~ "Gaea" ]]
+   then
+      export DISKNM=/gpfs/f6/bil-fire8/world-shared/role.epic/UFS-WM_RT
+      export STMP="/gpfs/f6/epic/proj-shared/role.epic/RT_BASELINE/role.epic/FV3_RT"
+   elif [[ ${machine} =~ "Ursa" ]]
+   then
+      sed "s|QUEUE=batch|QUEUE=windfall|g" -i rt.sh
+      export DISKNM=/scratch4/NAGAPE/epic/role-epic/UFS-WM_RT
+      export STMP="/scratch4/NAGAPE/epic/role.epic/stmp/RT_BASELINE/role.epic/FV3_RT"
+   else
+      echo "${machine} not recognized."
+      exit 1
+   fi
 }
 
 function update_baselines() {
@@ -71,7 +102,6 @@ function create_baseline() {
    local WORKSPACE
    WORKSPACE="$(pwd)"
    local status=0
-
    git submodule update --init --recursive
    cd tests
    pwd
@@ -82,38 +112,8 @@ function create_baseline() {
    BL_DATE=$(cut -d '=' -f2 bl_date.conf)
    export BL_DATE
 
-   if [[ ${machine} =~ "Hercules" ]]
-   then
-       export dprefix=/work2/noaa/${ACCNR}/${USER}
-       sed "s|/noaa/stmp/|/noaa/${ACCNR}/stmp/|g" -i rt.sh
-       export DISKNM=/work2/noaa/epic/hercules/UFS-WM_RT
-       export STMP="${dprefix}/stmp/role-epic/FV3_RT"
-       update_baselines
-   elif [[ ${machine} =~ "Orion" ]]
-   then
-      cd ..
-      git submodule update --init --recursive
-      cd tests
-      export dprefix=/work/noaa/${ACCNR}/${USER}
-      sed "s|/noaa/stmp/|/noaa/${ACCNR}/stmp/|g" -i rt.sh
-      export DISKNM=/work2/noaa/epic/UFS-WM_RT
-      export STMP="${dprefix}/stmp/role-epic/FV3_RT"
-      update_baselines
-   elif [[ ${machine} =~ "Gaea" ]]
-   then
-      export DISKNM=/gpfs/f6/bil-fire8/world-shared/role.epic/UFS-WM_RT
-      export STMP="/gpfs/f6/epic/proj-shared/role.epic/RT_BASELINE/role.epic/FV3_RT"
-      update_baselines
-   elif [[ ${machine} =~ "Ursa" ]]
-   then
-      sed "s|QUEUE=batch|QUEUE=windfall|g" -i rt.sh
-      export DISKNM=/scratch4/NAGAPE/epic/role-epic/UFS-WM_RT
-      export STMP="/scratch4/NAGAPE/epic/role.epic/stmp/RT_BASELINE/role.epic/FV3_RT"
-      update_baselines
-   else
-      echo "${machine} not recognized."
-      exit 1
-   fi
+   set_up_machine
+   update_baselines
 
    cd "${WORKSPACE}"
 
