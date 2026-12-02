@@ -32,11 +32,11 @@ export OMP_NUM_THREADS=@[THRD]
 export ESMF_RUNTIME_PROFILE=ON
 export ESMF_RUNTIME_PROFILE_OUTPUT="SUMMARY"
 
+export I_MPI_EXTRA_FILESYSTEM=1
+export I_MPI_EXTRA_FILESYSTEM_FORCE=lustre
+export HDF5_USE_FILE_LOCKING=FALSE
+
 export FI_PROVIDER="psm3"
-#export FI_VERBS_INLINE_SIZE=39
-#export FI_OFI_RXM_BUFFER_SIZE=4096
-#export FI_UNIVERSE_SIZE=$SLURM_NTASKS
-#export FI_OFI_RXM_SAR_LIMIT=2147483648
 
 # This "if" block is part of the rt.sh self-tests in error-test.conf.
 # It emulates the model failing to run.
