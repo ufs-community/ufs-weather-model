@@ -1002,7 +1002,8 @@ case ${MACHINE_ID} in
       module load python
       module load python-venv
       module load ecflow
-      export ECF_PORT=33333
+      ECF_HOST=$(hostname) 
+      ECF_PORT="$(( 1500 + $(id -u) % 30000 ))"
     fi
     QUEUE="compute"
     COMPILE_QUEUE="compute"
