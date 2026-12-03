@@ -277,7 +277,7 @@ If any of the environment variables have not been set, the ``build.sh`` script w
 
 .. code-block:: console
 
-   ./build.sh: line 11: CMAKE_Platform: Please set the CMAKE_Platform environment variable, e.g., [ufs_hercules.oneapi|ufs_hercules.gnu|ufs_ursa.oneapi...]
+   ./build.sh: line 11: CMAKE_Platform: Please set the CMAKE_Platform environment variable, e.g., [ufs_hercules.oneapi|ufs_hercules.gnu|ufs_ursa.oneapi|ufs_ursa.gnu|...]
 
 The WM can be built by running the following command from the ``ufs-weather-model`` directory:
 
@@ -487,8 +487,8 @@ tests that depend on it:
 
 .. code-block:: console
 
-   COMPILE | s2sw_32bit_pdlib  | oneapi | -DAPP=S2SW -D32BIT=ON -DCCPP_SUITES=FV3_GFS_v17_coupled_p8_ugwpv1 -DPDLIB=ON -DUFS_TRACING=ON | - noaacloud            | fv3 |
-   RUN | cpld_control_gfsv17                               | - noaacloud                           | baseline |
+   COMPILE | s2sw_32bit_pdlib  | oneapi | -DAPP=S2SW -D32BIT=ON -DCCPP_SUITES=FV3_GFS_v17_coupled_p8_ugwpv1 -DPDLIB=ON -DUFS_TRACING=ON | - noaacloud  | fv3 |
+   RUN | cpld_control_gfsv17                               | - noaacloud                          | baseline |
    RUN | cpld_control_gfsv17_iau                           | - noaacloud container                | baseline | cpld_control_gfsv17
    RUN | cpld_restart_gfsv17                               | - noaacloud container                |          | cpld_control_gfsv17
    RUN | cpld_restart_gfsv17_iau                           | - noaacloud container                |          | cpld_control_gfsv17_iau
