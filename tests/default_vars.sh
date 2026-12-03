@@ -1297,6 +1297,10 @@ export_fv3() {
   MONINQ_FAC=1.0
   SFCLAY_COMPUTE_FLUX=.false.
   TTE_EDMF=.false.
+  SA3DTKE_DYCO=.false.
+  SA3DTKE=.false.
+  HDIFFQ_DYCO=.false.
+  HDIFFQ=.false.
   CSCALE=1.0
   # Shallow/deep convection
   DO_DEEP=.true.
@@ -1310,9 +1314,15 @@ export_fv3() {
   CNVCLD=.true.
   XR_CNVCLD=.false.
   PROGSIGMA=.false.
+  PROGOMEGA=.false.
+  LEONARD_DYCO=.false.
+  LEONARD=.false.
+  COLDPOOL_DYCO=.false.
+  COLDPOOL=.false.
   BETASCU=8.0
   BETAMCU=1.0
   BETADCU=2.0
+  LEOFAC=2.0
 
   # Aerosol convective scavenging
   FSCAV_AERO='"*:0.3","so2:0.0","msa:0.0","dms:0.0","nh3:0.4","nh4:0.6","bc1:0.6","bc2:0.6","oc1:0.4","oc2:0.4","dust1:0.6","dust2:0.6","dust3:0.6","dust4:0.6","dust5:0.6","seas1:0.5","seas2:0.5","seas3:0.5","seas4:0.5","seas5:0.5"'
