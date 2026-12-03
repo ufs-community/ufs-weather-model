@@ -182,9 +182,11 @@ If the developer is unable to complete any of these items, tag a WM CM (e.g., @g
   - [ ] Orion
   - [ ] Hercules
   - [ ] GaeaC6
+  - [ ] GaeaC7
   - [ ] Ursa
 - WCOSS2
   - [ ] Dogwood/Cactus
+  - [ ] Nimbus
 - [ ] CI
 - [ ] opnReqTest (complete task if unnecessary)
 
