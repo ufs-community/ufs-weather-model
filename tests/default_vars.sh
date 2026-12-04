@@ -132,6 +132,7 @@ GFSv17opn=.false.
 SFS=.false.
 
 export EXCLUSIVE_NODES=.false.
+export WW3_PDLIB_REORDER=0
 
 if [[ ${MACHINE_ID} = wcoss2 || ${MACHINE_ID} = acorn ]]; then
 
@@ -1754,6 +1755,8 @@ export_ww3() {
   export WW3_PIO_IOTASKS=-99
   export WW3_PIO_REARR='box'
   export WW3_PIO_ROOT=-99
+  export WW3_PIO_RESTART_MULTI='false'
+  export WW3_IMPORT_LOCAL='false'
 }
 
 export_fire_behavior() {
