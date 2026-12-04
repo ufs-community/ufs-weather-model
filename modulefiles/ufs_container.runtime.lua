@@ -10,4 +10,5 @@
 -- Placeholder -- uncomment and adapt for your system, e.g.:
 -- load("tacc-apptainer")     -- Stampede3
 -- load("apptainer")
--- load("singularity")
+--load("singularity")
+load("rocoto")
