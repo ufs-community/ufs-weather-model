@@ -87,7 +87,6 @@ CICE_DIAGFREQ=$(((FHMAX - FHROT) * 3600 / DT_CICE))
 
 #GFSv17 settings
 PROGSIGMA=.true.
-IOPT_DIAG=2
 
 FSICL=99999
 PBL_TAPER=0,0,0,0.1,0.2,0.4,0.6
@@ -96,16 +95,12 @@ WW3_DOMAIN=global_270k
 MESH_WAV=mesh.${WW3_DOMAIN}.nc
 WW3_MODDEF=mod_def.exp.${WW3_DOMAIN}
 
-FV3_RUN=cpld_control_run.IN
 CCPP_SUITE=FV3_GFS_v17_coupled_p8_ugwpv1
 FIELD_TABLE=field_table_thompson_noaero_tke_progsigma
-DIAG_TABLE=diag_table_cpld.IN
-INPUT_NML=global_control.nml.IN
 UFS_CONFIGURE=ufs.configure.s2sw.IN
 # slow loop
 WW3_RSTFLDS="ice"
 
-FV3_RUN=cpld_control_run.IN
 
 K_SPLIT=4
 N_SPLIT=5

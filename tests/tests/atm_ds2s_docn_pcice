@@ -72,14 +72,9 @@ DNATS=0
 CPLWAV=.false.
 CPLWAV2ATM=.false.
 
-FV3=true
 S2S=false
-AQM=false
 DOCN_CDEPS=true
-DICE_CDEPS=false
-CDEPS_INLINE=false
 ocn_model=docn
-ice_model=cice6
 
 #task layout
 INPES=$INPES_cpl_dflt
@@ -107,7 +102,6 @@ STREAM_OFFSET=0
 #export ICERES=1.00
 #export NX_GLB=360
 #export NY_GLB=320
-CICE_RUNTYPE=initial
 CICE_ICE_IC=none
 CICE_PRESCRIBED=true
 stream_files_dice=$ocn_data
@@ -118,10 +112,7 @@ RESTART_N=12
 RESTART_INTERVAL="${RESTART_N} -1"
 OUTPUT_FH='0 21 24'
 
-CCPP_SUITE=FV3_GFS_v17_coupled_p8
 DIAG_TABLE=diag_table_gfsv16.IN
 FIELD_TABLE=field_table_thompson_noaero_tke
-INPUT_NML=global_control.nml.IN
-MODEL_CONFIGURE=model_configure.IN
 UFS_CONFIGURE=ufs.configure.s2s.IN
 FV3_RUN="cpld_control_run.IN cpld_docn_pcice.IN"

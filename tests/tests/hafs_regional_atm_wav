@@ -19,21 +19,13 @@ export_fv3
 export_hafs
 export_hafs_regional
 
-HAFS=true
-FHMAX=6
 RESTART_N=${FHMAX}
 DT_ATMOS=180
 ZSTANDARD_LEVEL=5
-OUTPUT_FH='3 -1'
 OUTPUT_FILE="'netcdf' 'netcdf'"
-SDAY=29
-SHOUR=00
-SMONTH=08
-SYEAR=2019
 WRTTASK_PER_GROUP=60
 
 OUTPUT_GRID='regional_latlon'
-CEN_LON=-62.0
 CEN_LAT=22.0
 LON1=-116.90
 LAT1=-14.45
@@ -51,14 +43,6 @@ NPX=721
 NPY=601
 NPZ=91
 NPZP=$((NPZ + 1))
-K_SPLIT=2
-N_SPLIT=5
-NWAT=6
-NA_INIT=1
-EXTERNAL_IC=.true.
-NGGPS_IC=.true.
-MOUNTAIN=.false.
-WARM_START=.false.
 TARGET_LAT="22.0"
 TARGET_LON="-62.0"
 STRETCH_FAC=1.0001
@@ -83,20 +67,16 @@ CPLFLX=.true.
 CPLOCN2ATM=.false.
 CPLWAV=.true.
 CPLWAV2ATM=.true.
-CPL_IMP_MRG=.true.
 
 CDEPS_DOCN=false
 OCEAN_START_DTG=43340.00000
 
-atm_model=fv3
-wav_model=ww3
 WAV_tasks=60
 coupling_interval_sec=360
 MESH_ATM=unset
 # ATM-WAV coupling only
 WW3_CUR='F'
 
-FIELD_TABLE=field_table_hafs
 DIAG_TABLE=diag_table_hafs_template.IN
 INPUT_NML=input_regional_hafs.nml.IN
 MODEL_CONFIGURE=model_configure_hafs.IN

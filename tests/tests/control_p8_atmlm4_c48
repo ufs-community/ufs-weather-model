@@ -111,7 +111,6 @@ FV3_RUN="control_run.IN lm4_common.IN"
 
 FIELD_TABLE_ADDITIONAL=field_table_lm4
 
-DIAG_TABLE=diag_table_cpld.IN
 DIAG_TABLE_ADDITIONAL=diag_additional_cpld_lm4.IN
 
 INPUT_NML="input_atm_lm4.nml.IN"
@@ -120,12 +119,10 @@ INPUT_NML="input_atm_lm4.nml.IN"
 CPLLND=.true.
 CPLLM4=.true.
 CPLLND2ATM=.true.
-CPLFLX=.false.  
 
 UFS_CONFIGURE=ufs.configure.atm_lm4.IN
 
 med_model=cmeps
-atm_model=fv3
 lnd_model=lm4
 CMEPS_PIO_FORMAT='pnetcdf'
 CMEPS_PIO_STRIDE=4
@@ -140,9 +137,7 @@ cap_dbug_flag=0
 ULTRALOW=.true.
 coupling_interval_fast_sec=${DT_ATMOS}
 coupling_interval_sec=${DT_ATMOS}
-WRITE_DOPOST=.false.
 IAER=5111
-IOVR=3
 IMO=192
 JMO=94
 
@@ -152,7 +147,6 @@ FNSMCC=${FNSMCC_control}
 FNMSKH=${FNMSKH_control}
 
 OUTPUT_GRID='gaussian_grid'
-ZSTANDARD_LEVEL=0
 OUTPUT_FH="0 18 42"
 FV3_END_FMS_DIAG=.false.
 
