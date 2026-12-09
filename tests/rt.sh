@@ -1193,7 +1193,6 @@ case ${MACHINE_ID} in
       ROCOTO_SCHEDULER="slurm"
     fi
 
-    #module use /work/noaa/epic/role-epic/spack-stack/hercules/modulefiles
     module use /work3/noaa/epic/role-epic/spack-stack/hercules/modulefiles
     if [[ "${ECFLOW:-false}" == true ]] ; then
       module load ecflow/5.19.0
