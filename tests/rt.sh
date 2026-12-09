@@ -1165,9 +1165,9 @@ case ${MACHINE_ID} in
       ROCOTO_SCHEDULER="slurm"
     fi
 
-    module use /work/noaa/epic/role-epic/spack-stack/orion/modulefiles
+    module use /work3/noaa/epic/role-epic/spack-stack/orion/modulefiles
     if [[ "${ECFLOW:-false}" == true ]] ; then
-      module load ecflow/5.8.4
+      module load ecflow/5.19.0
       ECF_HOST=$(hostname)
       ECF_PORT="$(( $(id -u) + 1500 ))"
       export ECF_PORT ECF_HOST
@@ -1193,9 +1193,10 @@ case ${MACHINE_ID} in
       ROCOTO_SCHEDULER="slurm"
     fi
 
-    module use /work/noaa/epic/role-epic/spack-stack/hercules/modulefiles
+    #module use /work/noaa/epic/role-epic/spack-stack/hercules/modulefiles
+    module use /work3/noaa/epic/role-epic/spack-stack/hercules/modulefiles
     if [[ "${ECFLOW:-false}" == true ]] ; then
-      module load ecflow/5.8.4
+      module load ecflow/5.19.0
       ECF_HOST=$(hostname)
       ECF_PORT="$(( $(id -u) + 1500 ))"
       export ECF_PORT ECF_HOST
