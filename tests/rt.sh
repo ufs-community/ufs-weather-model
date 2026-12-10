@@ -1165,8 +1165,8 @@ case ${MACHINE_ID} in
       ROCOTO_SCHEDULER="slurm"
     fi
 
-    module use /work3/noaa/epic/role-epic/spack-stack/orion/modulefiles
     if [[ "${ECFLOW:-false}" == true ]] ; then
+      module use /work3/noaa/epic/role-epic/spack-stack/orion/modulefiles
       module load ecflow/5.19.0
       ECF_HOST=$(hostname)
       ECF_PORT="$(( $(id -u) + 1500 ))"
@@ -1176,7 +1176,7 @@ case ${MACHINE_ID} in
     QUEUE="batch"
     COMPILE_QUEUE="batch"
     PARTITION="orion"
-    dprefix=${dprefix:-"/work2/noaa/${ACCNR}/${USER}/stmp"}
+    dprefix=${dprefix:-"/work2/noaa/stmp/${USER}"}
     DISKNM="/work2/noaa/epic/UFS-WM_RT"
     STMP="${dprefix}/stmp"
     PTMP="${dprefix}/stmp"
@@ -1193,8 +1193,8 @@ case ${MACHINE_ID} in
       ROCOTO_SCHEDULER="slurm"
     fi
 
-    module use /work3/noaa/epic/role-epic/spack-stack/hercules/modulefiles
     if [[ "${ECFLOW:-false}" == true ]] ; then
+      module use /work3/noaa/epic/role-epic/spack-stack/hercules/modulefiles
       module load ecflow/5.19.0
       ECF_HOST=$(hostname)
       ECF_PORT="$(( $(id -u) + 1500 ))"
@@ -1204,7 +1204,7 @@ case ${MACHINE_ID} in
     QUEUE="batch"
     COMPILE_QUEUE="batch"
     PARTITION="hercules"
-	dprefix=${dprefix:-"/work3/noaa/${ACCNR}/${USER}/stmp"}
+	dprefix=${dprefix:-"/work2/noaa/stmp/${USER}"}
     DISKNM="/work2/noaa/epic/hercules/UFS-WM_RT"
     STMP="${dprefix}/stmp"
     PTMP="${dprefix}/stmp"
