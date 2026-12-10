@@ -58,6 +58,7 @@ MOM6_HISTFREQ_N=2
 CICE_DIAGFREQ=$(((FHMAX - FHROT) * 3600 / DT_CICE))
 CICE_HISTFREQ_N="0, 0, 2, 0, 1"
 
-if [[  -n ${CONTAINER_IMG:-} ]]; then
-  WLCLK=50
+# Increase wall clock for container runs
+if [[  -n ${CONTAINER_IMG_GNU:-} || -n ${CONTAINER_IMG_ONEAPI:-} ]]; then
+    WLCLK=50
 fi
