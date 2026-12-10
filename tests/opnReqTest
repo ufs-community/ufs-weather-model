@@ -366,15 +366,18 @@ elif [[ $MACHINE_ID = orion ]]; then
   ECFLOW_START=ecflow_start.sh
   ECF_PORT=$(( $(id -u) + 1500 ))
 
-  QUEUE=batch
-  COMPILE_QUEUE=batch
-  PARTITION=orion
-  dprefix=/work2/noaa/epic/stmp/${USER}
-  DISKNM=/work2/noaa/epic/hercules/UFS-WM_RT  
-  STMP=$dprefix/stmp
-  PTMP=$dprefix/stmp
-  SCHEDULER=slurm
-
+  QUEUE="batch"
+  COMPILE_QUEUE="batch"
+  PARTITION="orion"
+  dprefix=${dprefix:-"/work2/noaa/stmp/${USER}"}
+  DISKNM="/work2/noaa/epic/UFS-WM_RT"
+  STMP="${dprefix}/stmp"
+  PTMP="${dprefix}/stmp"
+  
+  SCHEDULER="slurm"
+  cp fv3_conf/fv3_slurm.IN_orion fv3_conf/fv3_slurm.IN
+  cp fv3_conf/compile_slurm.IN_orion fv3_conf/compile_slurm.IN
+  
 elif [[ $MACHINE_ID = hercules ]]; then
 
   module use /work3/noaa/epic/role-epic/spack-stack/hercules/modulefiles
@@ -382,15 +385,15 @@ elif [[ $MACHINE_ID = hercules ]]; then
   ECFLOW_START=ecflow_start.sh
   ECF_PORT=$(( $(id -u) + 1500 ))
 
-  QUEUE=windfall
-  COMPILE_QUEUE=windfall
-  PARTITION=hercules
-  dprefix=/work2/noaa/epic/${USER}
-  DISKNM=/work2/noaa/epic/hercules/UFS-WM_RT
-  STMP=$dprefix/stmp
-  PTMP=$dprefix/stmp
+  QUEUE="batch"
+  COMPILE_QUEUE="batch"
+  PARTITION="hercules"
+  dprefix=${dprefix:-"/work2/noaa/stmp/${USER}"}
+  DISKNM="/work2/noaa/epic/hercules/UFS-WM_RT"
+  STMP="${dprefix}/stmp"
+  PTMP="${dprefix}/stmp"
 
-  SCHEDULER=slurm
+  SCHEDULER="slurm"
   cp fv3_conf/fv3_slurm.IN_hercules fv3_conf/fv3_slurm.IN
   cp fv3_conf/compile_slurm.IN_hercules fv3_conf/compile_slurm.IN
 
