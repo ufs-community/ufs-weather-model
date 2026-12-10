@@ -361,9 +361,9 @@ elif [[ $MACHINE_ID = ursa ]]; then
 
 elif [[ $MACHINE_ID = orion ]]; then
 
-  module use /work3/noaa/epic/role-epic/spack-stack/${MACHINE_ID}/modulefiles
+  module use /work3/noaa/epic/role-epic/spack-stack/orion/modulefiles
   module load ecflow/5.19.0
-  ECFLOW_START=/work3/noaa/epic/role-epic/spack-stack/${MACHINE_ID}/ecflow-5.19.0/bin/ecflow_start.sh
+  ECFLOW_START=ecflow_start.sh
   ECF_PORT=$(( $(id -u) + 1500 ))
 
   QUEUE=batch
@@ -377,21 +377,16 @@ elif [[ $MACHINE_ID = orion ]]; then
 
 elif [[ $MACHINE_ID = hercules ]]; then
 
-  module load contrib rocoto/1.3.7
-  ROCOTORUN=$(which rocotorun)
-  ROCOTOSTAT=$(which rocotostat)
-  ROCOTOCOMPLETE=$(which rocotocomplete)
-
-  module use /work3/noaa/epic/role-epic/spack-stack/${MACHINE_ID}/modulefiles
+  module use /work3/noaa/epic/role-epic/spack-stack/hercules/modulefiles
   module load ecflow/5.19.0
-  ECFLOW_START=/work3/noaa/epic/role-epic/spack-stack/${MACHINE_ID}/ecflow-5.19.0/bin/ecflow_start.sh
+  ECFLOW_START=ecflow_start.sh
   ECF_PORT=$(( $(id -u) + 1500 ))
 
   QUEUE=windfall
   COMPILE_QUEUE=windfall
-  PARTITION=${MACHINE_ID}
+  PARTITION=hercules
   dprefix=/work2/noaa/epic/${USER}
-  DISKNM=/work/noaa/epic/${MACHINE_ID}/UFS-WM_RT
+  DISKNM=/work2/noaa/epic/hercules/UFS-WM_RT
   STMP=$dprefix/stmp
   PTMP=$dprefix/stmp
 
