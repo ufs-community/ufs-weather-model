@@ -58,7 +58,6 @@ export_fv3 # Must come before all other exports
 
 # Request tiled inputs in &namsfc
 export_tiled # Must come second, after export_fv3, before all export statements
-TILEDFIX=.true.
 
 # Select input directories in control_run.IN
 ATMRES=C96-nested
@@ -71,16 +70,12 @@ NESTED=.true.
 SYEAR=2023
 SMONTH=02
 SDAY=24
-SHOUR=00
 FHMAX=3
-FHROT=0
 DT_ATMOS=300
 RESTART_INTERVAL='1 -1'
 WRITE_GROUP=2
 WRTTASK_PER_GROUP=12
 WRITE_DOPOST=.true.
-WRITE_NSFLIP=.true.
-FILENAME_BASE="'atm' 'sfc'"
 OUTPUT_GRID=gaussian_grid
 OUTPUT_FILE="'netcdf' 'netcdf'"
 ZSTANDARD_LEVEL=5
@@ -89,7 +84,6 @@ JCHUNK2D=-1
 ICHUNK3D=-1
 JCHUNK3D=-1
 KCHUNK3D=1
-IMO=384
 JMO=192
 OUTPUT_FH='1 -1'
 
@@ -97,7 +91,6 @@ OUTPUT_FH='1 -1'
 # This is to match the logic inside FV3, which is based on mosaics.
 # The globe has one mosiac with 6 tiles, and each nest has one mosaic with 1 tile each.
 # Our workflow scripts are not aware of that detail; they only know about the global mosaic.
-NTILES=6
 
 OUTPUT_GRID_2=regional_latlon
 IMO_2=361
@@ -113,7 +106,6 @@ DLAT_2=0.25
 
 # ----------------------------------------
 # &atmos_model_nml
-BLOCKSIZE=32
 CCPP_SUITE=FV3_global_nest_v1
 
 # ----------------------------------------
@@ -139,17 +131,10 @@ JNPES=4
 INPES_NEST02=12
 JNPES_NEST02=10
 
-NPX=97
-NPY=97
 NPX_NEST02=361
 NPY_NEST02=241
 NPZ=127
-DNATS=0
-DO_SAT_ADJ=.false.
 
-FV_CORE_TAU=0.
-RF_CUTOFF=10.
-FAST_TAU_W_SEC=0.2
 
 FV_CORE_TAU_NEST02=$FV_CORE_TAU
 RF_CUTOFF_NEST02=$RF_CUTOFF
@@ -167,42 +152,25 @@ LDIAG3D=.true.
 LDIAG_UGWP=.true.
 
 H2O_PHYS=.true.
-IMP_PHYSICS=8
-IOVR=3
 DT_INNER=$DT_ATMOS
 DO_MYNNEDMF=.true.
 DO_MYNNSFCLAY=.true.
-BL_MYNN_TKEADVECT=.true.
-GWD_OPT=2
 DO_UGWP_V1=.true.
 DO_UGWP_V0=.false.
 DO_GSL_DRAG_LS_BL=.true.
 DO_GSL_DRAG_TOFD=.true.
-DO_UGWP_V1_W_GSLDRAG=.false.
-IALB=2
-IEMS=2
-IAER=1011
 ICLIQ_SW=1
-CNVGWD=.true.
 CNVGWD_NEST02=.false.
-HYBEDMF=.false.
 SATMEDMF=.false.
-ISATMEDMF=1
-LHEATSTRG=.false.
 LSEASPRAY=.false.
 IMFDEEPCNV=5
 IMFDEEPCNV_NEST02=5
-IOPT_DIAG=2
 NSTF_NAME=2,0,0,0,0
-EFFR_IN=.true.
 RES_LATLON_DYNAMICS='""'
 DOGP_LWSCAT=.false.
-DRY_MASS=98320.0
-CONSV_TE=1.
 CONSV_TE_NEST02=0.
 D_CON=1.0
 D_EXT=0.0
-DELT_MAX=0.002
 DELT_MAX_NEST02=0.008
 NORD_ZS_FILTER=4
 NGASES=0
@@ -228,7 +196,6 @@ FV_SG_ADJ=300
 HORD_DP=6
 HORD_MT=6
 HORD_TM=6
-HORD_TR=8
 HORD_VT=6
 HORD_DP_NEST02=6
 HORD_MT_NEST02=6
@@ -242,9 +209,6 @@ N_SPONGE=24
 PSM_BC_NEST02=1
 UPOFF=2
 VTDM4=0.04
-BETADCU=2.0
-BETAMCU=1.0
-BETASCU=8.0
 BETADCU_NEST02=8.0
 BETAMCU_NEST02=1.5
 BETASCU_NEST02=8.0
@@ -255,10 +219,8 @@ CDMBGWD_NEST02=5.0,5.0,1.0,1.0
 DO_CA=.false.
 FHLWR=720.
 FHSWR=720.
-LCNORM=.false.
 RF_FAST=.false.
 SG_CUTOFF=-1.
-DO_DEEP=.true.
 DO_DEEP_NEST02=.true.
 FRAC_GRID=.false.
 KNOB_UGWP_TAUAMP=1.5e-3
@@ -266,7 +228,6 @@ KNOB_UGWP_TAUAMP_NEST02=0.8e-3
 KNOB_UGWP_DOKDIS=2
 KNOB_UGWP_NDX4LH=4
 KNOB_UGWP_VERSION=1
-KNOB_UGWP_PALAUNCH=275.0e2
 LIGHTNING_THREAT=.true.
 
 # NOTE: progsigma should be .true. for the global_nest_v1 suite.
@@ -274,7 +235,6 @@ LIGHTNING_THREAT=.true.
 # This leads to an erronious situation where it is off for the globe, but on for the nest.
 # Hence, we turn it off manually, to avoid advecting a field of 0 from the nest boundary.
 # For practical resolutions (C384 or higher), it would be on.
-PROGSIGMA=.false.
 PROGSIGMA_NEST02=.false.
 
 # ----------------------------------------

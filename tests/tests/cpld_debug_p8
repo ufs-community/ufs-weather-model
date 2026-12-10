@@ -74,7 +74,6 @@ MOM6_ALLOW_LANDMASK_CHANGES=True
 eps_imesh=2.5e-1
 CICE_DIAGFREQ=$(((FHMAX - FHROT) * 3600 / DT_CICE))
 
-FV3_RUN=cpld_control_run.IN
 
 if [[ $MACHINE_ID = hera ]] && [[ $RT_COMPILER = gnu ]]; then
   WLCLK=40
@@ -88,9 +87,5 @@ K_SPLIT=4
 N_SPLIT=5
 
 # HR4 GFSv17 GWD update
-DO_UGWP_V0=.false.
-DO_UGWP_V1=.true.
-DO_GSL_DRAG_LS_BL=.true.
 DO_GWD_OPT_PSL=.true.
 DO_GSL_DRAG_SS=.false.
-DO_GSL_DRAG_TOFD=.true.

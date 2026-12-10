@@ -64,7 +64,6 @@ export_cpl
 SYEAR=2025
 SMONTH=01
 SDAY=01
-SHOUR=06
 SECS=$((10#${SHOUR} * 3600))
 FHROT=3
 MOM6_OUTPUT_FH=6
@@ -86,7 +85,6 @@ DAYS=1.25
 FHMAX=30
 RESTART_N=3
 RESTART_INTERVAL="${RESTART_N} -1"
-FHZERO=6
 OUTPUT_FH="6 -1"
 WLCLK=90
 EXCLUSIVE_NODES=.false.
@@ -138,7 +136,6 @@ fi
 NPX=1153
 NPY=1153
 USE_FV3_ROUTEHANDLES=.true.
-QUILTING=.true.
 QUILTING_RESTART=.true.
 OUTPUT_GRID="gaussian_grid"
 OUTPUT_FILE="'netcdf_parallel' 'netcdf_parallel'"
@@ -162,7 +159,6 @@ CICE_NPROC=${ICE_tasks}
 np2=$((CICE_NPROC / 2))
 CICE_BLCKX=$((NX_GLB / np2))
 CICE_BLCKY=$((NY_GLB / 2))
-CICE_DECOMP=slenderX2
 WW3_DOMAIN=uglo_15km
 MESH_WAV=mesh.${WW3_DOMAIN}.nc
 WW3_MODDEF=mod_def.${WW3_DOMAIN}
@@ -209,14 +205,10 @@ CICE_MASK=kmtu_cice_NEMS_mx${OCNRES}.nc
 MOM6_CHLCLIM=seawifs-clim-1997-2010.${NX_GLB}x${NY_GLB}.v20180328.nc
 MOM6_FRUNOFF=runoff.daitren.clim.${NX_GLB}x${NY_GLB}.v20180328.nc
 MOM6_RIVER_RUNOFF=True
-MOM6_DIAG_COORD_DEF_Z_FILE=interpolate_zgrid_40L.nc
 MOM6_TOPOEDITS=""
-MOM6_ALLOW_LANDMASK_CHANGES=False
-eps_imesh=1.0e-1
 
 # MOM6 IAU
 ODA_INCUPD=True
-ODA_INCUPD_NHOURS=6
 ODA_TEMPINC_VAR=Temp
 ODA_SALTINC_VAR=Salt
 ODA_THK_VAR=h
@@ -280,13 +272,11 @@ RES_LATLON_DYNAMICS='""'
 
 #ATM IAU
 CHOUR=12
-IAU_OFFSET=6
 IAU_DELTHRS=6
 IAUFHRS='3,6,9'
 IAU_INC_FILES="'atmi003.nc','atminc.nc','atmi009.nc'"
 
 # ATM warm start
-WARM_START=.true.
 MAKE_NH=.false.
 NA_INIT=0
 EXTERNAL_IC=.false.
@@ -304,11 +294,9 @@ MOM6_RESTART_SETTING=r
 # WW3 warmstart
 WW3_restart_from_binary=false
 
-FV3_RUN=cpld_control_run.IN
 CCPP_SUITE=FV3_GFS_v17_coupled_p8_ugwpv1
 FIELD_TABLE=field_table_thompson_noaero_tke_progsigma
 DIAG_TABLE=diag_table_gfsv17opn.IN
-INPUT_NML=global_control.nml.IN
 esmf_logkind="ESMF_LOGKIND_MULTI_ON_ERROR"
 UFS_CONFIGURE=ufs.configure.s2sw.IN
 # slow loop
@@ -316,7 +304,6 @@ WW3_RSTFLDS="ice"
 
 #GFSv17 settings
 PROGSIGMA=.true.
-IOPT_DIAG=2
 
 K_SPLIT=2
 N_SPLIT=6

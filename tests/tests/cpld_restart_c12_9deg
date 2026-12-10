@@ -54,10 +54,7 @@ ULTRALOW=.true.
 ATMRES=C12
 BLOCKSIZE=12
 
-SYEAR=2021
-SMONTH=03
 SDAY=23
-SHOUR=06
 SECS=$((10#${SHOUR} * 3600))
 
 DAYS=0.25
@@ -83,7 +80,6 @@ DNATS=1
 MAKE_NH=.false.
 HYDROSTATIC=.true.
 GWD_OPT=0
-DO_UGWP_V1=.false.
 atm_omp_num_threads=1
 WRTTASK_PER_GROUP=1
 LSM=1
@@ -120,7 +116,6 @@ WW3_MODDEF=mod_def.${WW3_DOMAIN}
 DT_ATMOS=1800
 DT_CICE=${DT_ATMOS}
 DT_DYNAM_MOM6=3600
-DT_THERM_MOM6=3600
 CICE_DIAGFREQ=$(((FHMAX - FHROT) * 3600 / DT_CICE))
 
 # ufs.configure
@@ -134,8 +129,6 @@ MESH_OCN=mesh.mx${OCNRES}.nc
 CICE_GRID=grid_cice_NEMS_mx${OCNRES}.nc
 CICE_MASK=kmtu_cice_NEMS_mx${OCNRES}.nc
 MOM6_CHLCLIM=''
-MOM6_FRUNOFF=''
-MOM6_RIVER_RUNOFF=False
 MOM6_DIAG_COORD_DEF_Z_FILE=oceanda_zgrid_25L.nc
 
 CICE_RESTART_IOTASKS=1
@@ -144,11 +137,8 @@ CICE_HISTORY_IOTASKS=1
 CICE_HISTORY_STRIDE=1
 WW3_RSTFLDS="ice itstep"
 # For either history_nc or restart_nc true
-WW3_PIO_FORMAT='pnetcdf'
 WW3_PIO_STRIDE=1
 WW3_PIO_IOTASKS=2
-WW3_PIO_REARR='box'
-WW3_PIO_ROOT=-99
 
 FNALBC="'C12.snowfree_albedo.tileX.nc'"
 FNALBC2="'C12.facsf.tileX.nc'"
@@ -170,7 +160,6 @@ DT_INNER=${DT_ATMOS}
 
 # ATM warm start
 WARM_START=.true.
-MAKE_NH=.false.
 NA_INIT=0
 EXTERNAL_IC=.false.
 NGGPS_IC=.false.
@@ -189,5 +178,4 @@ eps_imesh=1.0e0
 FIELD_TABLE=field_table_gfsv16
 UFS_CONFIGURE=ufs.configure.s2sw_nothr.IN
 
-FV3_RUN=cpld_control_run.IN
 INPUT_NML=cpld_lowres.nml.IN

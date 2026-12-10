@@ -20,8 +20,6 @@ export_fv3
 export_fire_behavior
 
 # models
-atm_model=fv3
-fbh_model=fire_behavior
 
 # simulation window
 SYEAR=2020
@@ -40,14 +38,9 @@ DT_FIRE=0.5
 
 # model configuration
 FHMAX=3
-RESTART_INTERVAL=0
-QUILTING=.true.
-WRITE_GROUP=1
 WRTTASK_PER_GROUP=5
-NUM_FILES=2
 FILENAME_BASE="'dyn' 'phy'"
 OUTPUT_FILE="'netcdf' 'netcdf'"
-WRITE_DOPOST=.false.
 OUTPUT_GRID="'lambert_conformal'"
 CEN_LON=-105.6041
 CEN_LAT=39.01736
@@ -67,18 +60,7 @@ INPES='5'
 JNPES='5'
 NPX=211
 NPY=201
-NPZ=64
 NTILES=1
-K_SPLIT=2
-N_SPLIT=5
-NWAT=6
-NA_INIT=1
-DNATS=0
-EXTERNAL_IC=.true.
-NGGPS_IC=.true.
-MOUNTAIN=.false.
-DO_SAT_ADJ=.false.
-WARM_START=.false.
 TARGET_LAT=39.01737
 TARGET_LON=-105.6041
 STRETCH_FAC=0.999
@@ -87,19 +69,15 @@ BC_UPDATE_INTERVAL=3
 NROWS_BLEND=10
 FULL_ZS_FILTER=.false.
 N_ZS_FILTER=0
-NPZP=65
 FHCYC=0.0
-IMP_PHYSICS=8
 FHSWR=1200.0
 FHLWR=1200.0
-CPLFLX=.false.
 CPL_IMP_MRG=.false.
 CPL_IMP_DBG=.false.
 CPLFIRE=.true.
 
 # fire configuration (fire_behavior)
 FIRE_NAME=cameron_peak_fire
-fire_atm_feedback=1.0
 fire_ignition_end_lat1=40.609
 fire_ignition_end_lon1=-105.879
 fire_ignition_end_time1=7000
@@ -109,12 +87,6 @@ fire_ignition_start_lat1=40.609
 fire_ignition_start_lon1=-105.879
 fire_ignition_start_time1=6480
 fire_lsm_zcoupling=.false.
-fire_lsm_zcoupling_ref=60.0
-fire_num_ignitions=1
-fire_print_msg=0
-fire_upwinding=9
-fire_viscosity=0.4
-fire_wind_height=5.0
 
 # output configuration
 OUTPUT_FH='1  -1'
@@ -131,4 +103,3 @@ UFS_CONFIGURE=ufs.configure.cpld_atm_fbh.IN
 FV3_RUN="regional_fire_run.IN"
 DIAG_TABLE=diag_table_fire
 FIELD_TABLE=field_table_fire
-FIRE_NML=namelist.fire.IN
