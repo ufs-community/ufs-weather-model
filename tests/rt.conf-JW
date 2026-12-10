@@ -1,3 +1,4 @@
+
 ### S2S tests ###
 
 #GEFS
@@ -57,7 +58,6 @@ RUN | cpld_control_c12_9deg                             |                       
 RUN | cpld_warmstart_c12_9deg                           | - noaacloud container                | baseline |
 RUN | cpld_restart_c12_9deg                             | - noaacloud container                |          | cpld_warmstart_c12_9deg
 
-### ATM tests ###
 
 COMPILE | hafs_mom6w | oneapi | -DAPP=HAFS-MOM6W -DREGIONAL_MOM6=ON -DCDEPS_INLINE=ON -DMOVING_NEST=ON -DCCPP_SUITES=FV3_HAFS_v1_gfdlmp_tedmf,FV3_HAFS_v1_gfdlmp_tedmf_nonsst,FV3_HAFS_v1_thompson,FV3_HAFS_v1_thompson_nonsst -D32BIT=ON -DWARN_AS_ERROR=ON | - noaacloud | fv3 |
 RUN | hafs_regional_storm_following_1nest_atm_ocn_wav_mom6    | - noaacloud            | baseline |
@@ -84,6 +84,14 @@ RUN | datm_cdeps_debug_cfsr                             | - wcoss2 noaacloud con
 RUN | datm_gefs_init_stochy                             | + ursa                              | baseline |
 RUN | datm_gfs_icethermo                                | + ursa                              | baseline |
 
+### CDEPS Data Atmosphere tests with LND ###
+# May need to turn WARN_AS_ERROR OFF
+
+#############################
+### Gnu Tests ###############
+#############################
+
+### CCPP PROD tests ###
 
 ### S2S tests ###
 
@@ -105,7 +113,6 @@ RUN | cpld_debug_sfs                                    | + hera hercules ursa d
 #COMPILE | s2swa_32bit_debug | gnu   | -DAPP=S2SWA -DDEBUG=ON -D32BIT=ON -DCCPP_SUITES=FV3_GFS_v17_coupled_p8_ugwpv1 | - container | fv3 |
 #RUN | cpld_debug_gefs                                   | - noaacloud derecho container      | baseline |
 
-### HAFS tests ###
 
 ### CDEPS Data Atmosphere test ###
 COMPILE | datm_cdeps | gnu | -DAPP=NG-GODAS -DWARN_AS_ERROR=OFF | + hera hercules ursa derecho container  | fv3 |
@@ -115,4 +122,3 @@ COMPILE | datm_s2sw_wavice_debug | gnu | -DAPP=S2SW -DDATM=ON -DPDLIB=ON -DWAVIC
 RUN | datm_s2sw_wavice                                  | + hercules ursa                      | baseline |
 
 ### UFS with MPAS dynamical core ###
-#RUN | control_rrfs_mpas_debug                           | + hera hercules ursa                | baseline |
