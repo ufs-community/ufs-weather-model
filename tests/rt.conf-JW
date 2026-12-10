@@ -1,0 +1,125 @@
+
+### S2S tests ###
+
+#GEFS
+COMPILE | s2swa_32bit  | oneapi | -DAPP=S2SWA -D32BIT=ON -DCCPP_SUITES=FV3_GFS_v17_coupled_p8,FV3_GFS_v17_coupled_p8_ugwpv1 -DWARN_AS_ERROR=ON |          | fv3 |
+RUN | cpld_control_gefs                                 | - noaacloud derecho gaeac6 gaeac7 nimbus container | baseline |
+RUN | cpld_restart_gefs                                 | - noaacloud derecho gaeac6 gaeac7 nimbus container |          | cpld_control_gefs
+RUN | cpld_dcp_gefs                                     | - noaacloud derecho wcoss2 gaeac6 gaeac7 nimbus container |      |
+#RUN | cpld_nothr_gefs                                   | - noaacloud derecho container       |          |
+
+#GFS
+COMPILE | s2sw_32bit_pdlib | oneapi | -DAPP=S2SW -D32BIT=ON -DCCPP_SUITES=FV3_GFS_v17_coupled_p8_ugwpv1 -DPDLIB=ON -DUFS_TRACING=ON -DWARN_AS_ERROR=ON | - noaacloud | fv3 |
+RUN | cpld_control_gfsv17                               | - noaacloud                          | baseline |
+RUN | cpld_control_gfsv17_iau                           | - noaacloud container                | baseline | cpld_control_gfsv17
+RUN | cpld_restart_gfsv17                               | - noaacloud container                |          | cpld_control_gfsv17
+RUN | cpld_restart_gfsv17_iau                           | - noaacloud container                |          | cpld_control_gfsv17_iau
+RUN | cpld_mpi_gfsv17                                   | - noaacloud container                |          |
+RUN | cpld_decomp_gfsv17                                | - noaacloud orion container          |          |
+RUN | cpld_2threads_gfsv17                              | + ursa gaeac6 gaeac7 wcoss2                 |          |
+
+#SFS
+COMPILE | s2s_32bit_sfs | oneapi | -DAPP=S2S -D32BIT=ON -DHYDRO=ON -DCCPP_SUITES=FV3_GFS_v17_coupled_p8_ugwpv1 | - noaacloud | fv3 |
+RUN | cpld_control_sfs                                  | - noaacloud                          | baseline |
+RUN | cpld_restart_sfs                                  | - noaacloud container                |          | cpld_control_sfs
+
+# DEBUG
+COMPILE | s2s_32bit_sfs_debug | oneapi | -DAPP=S2S -D32BIT=ON -DHYDRO=ON -DCCPP_SUITES=FV3_GFS_v17_coupled_p8_ugwpv1 -DDEBUG=ON | - noaacloud | fv3 |
+RUN | cpld_debug_sfs                                    | - noaacloud                          | baseline |
+
+COMPILE | s2sw_32bit_pdlib_debug | oneapi | -DAPP=S2SW -D32BIT=ON -DCCPP_SUITES=FV3_GFS_v17_coupled_p8_ugwpv1 -DPDLIB=ON -DDEBUG=ON | - noaacloud | fv3 |
+RUN | cpld_debug_gfsv17                                 | - noaacloud container                | baseline |
+
+COMPILE | s2sw | oneapi | -DAPP=S2SW -DCCPP_SUITES=FV3_GFS_v17_coupled_p8,FV3_GFS_v17_coupled_p8_ugwpv1 -DWARN_AS_ERROR=ON | - container | fv3 |
+RUN | cpld_control_c192_p8                              | - wcoss2 noaacloud derecho container | baseline |
+RUN | cpld_restart_c192_p8                              | - wcoss2 noaacloud gaeac6 gaeac7 derecho container |          | cpld_control_c192_p8
+
+# CPLD LND
+COMPILE | s2swl | oneapi | -DAPP=S2SWL -DCCPP_SUITES=FV3_GFS_v17_coupled_p8,FV3_GFS_v17_coupled_p8_ugwpv1 -DWARN_AS_ERROR=ON | | fv3 |
+RUN | cpld_control_p8_lnd                               | - noaacloud wcoss2 derecho                  | baseline |
+RUN | cpld_restart_p8_lnd                               | - noaacloud wcoss2 derecho container        |          | cpld_control_p8_lnd
+
+# Waves and aerosol off for computing fluxes in mediator
+COMPILE | s2s_aoflux | oneapi | -DAPP=S2S -DCCPP_SUITES=FV3_GFS_v17_coupled_p8_sfcocn -DCMEPS_AOFLUX=ON -DWARN_AS_ERROR=ON |  | fv3 |
+RUN | cpld_control_noaero_p8_agrid                      |                                      | baseline |
+
+# Unstructured WW3 mesh
+COMPILE | s2sw_pdlib | oneapi | -DAPP=S2SW -DCCPP_SUITES=FV3_GFS_v17_coupled_p8_ugwpv1,FV3_coupled_lowres -DPDLIB=ON -DWARN_AS_ERROR=ON | - noaacloud | fv3 |
+RUN | cpld_control_c48_5deg                             |                                      | baseline |
+RUN | cpld_warmstart_c48_5deg                           | - noaacloud                          | baseline |
+RUN | cpld_restart_c48_5deg                             | - noaacloud container                |          | cpld_warmstart_c48_5deg
+RUN | cpld_control_c24_5deg                             |                                      | baseline |
+RUN | cpld_warmstart_c24_5deg                           | - noaacloud                          | baseline |
+RUN | cpld_restart_c24_5deg                             | - noaacloud container                |          | cpld_warmstart_c24_5deg
+RUN | cpld_control_c24_9deg                             |                                      | baseline |
+RUN | cpld_warmstart_c24_9deg                           | - noaacloud container                | baseline |
+RUN | cpld_restart_c24_9deg                             | - noaacloud container                |          | cpld_warmstart_c24_9deg
+RUN | cpld_control_c12_9deg                             |                                      | baseline |
+RUN | cpld_warmstart_c12_9deg                           | - noaacloud container                | baseline |
+RUN | cpld_restart_c12_9deg                             | - noaacloud container                |          | cpld_warmstart_c12_9deg
+
+
+COMPILE | hafs_mom6w | oneapi | -DAPP=HAFS-MOM6W -DREGIONAL_MOM6=ON -DCDEPS_INLINE=ON -DMOVING_NEST=ON -DCCPP_SUITES=FV3_HAFS_v1_gfdlmp_tedmf,FV3_HAFS_v1_gfdlmp_tedmf_nonsst,FV3_HAFS_v1_thompson,FV3_HAFS_v1_thompson_nonsst -D32BIT=ON -DWARN_AS_ERROR=ON | - noaacloud | fv3 |
+RUN | hafs_regional_storm_following_1nest_atm_ocn_wav_mom6    | - noaacloud            | baseline |
+
+#COMPILE | hafs_mom6w_debug  | oneapi | -DAPP=HAFS-MOM6W -DREGIONAL_MOM6=ON -DCDEPS_INLINE=ON -DMOVING_NEST=ON -DCCPP_SUITES=FV3_HAFS_v1_gfdlmp_tedmf,FV3_HAFS_v1_gfdlmp_tedmf_nonsst,FV3_HAFS_v1_thompson,FV3_HAFS_v1_thompson_nonsst -D32BIT=ON -DDEBUG=ON | + ursa | fv3 |
+#RUN | hafs_regional_storm_following_1nest_atm_ocn_wav_mom6_debug  | + ursa                        | baseline |
+
+
+
+### CDEPS Data Atmosphere tests ###
+COMPILE | datm_cdeps | oneapi | -DAPP=NG-GODAS -DWARN_AS_ERROR=ON | - wcoss2         | fv3 |
+RUN | datm_cdeps_control_cfsr                           | - wcoss2                             | baseline |
+RUN | datm_cdeps_restart_cfsr                           | - wcoss2 noaacloud container         |          | datm_cdeps_control_cfsr
+RUN | datm_cdeps_control_gefs                           | - wcoss2                             | baseline |
+RUN | datm_cdeps_ciceC_cfsr                             | - wcoss2 noaacloud                   | baseline |
+RUN | datm_cdeps_mx025_cfsr                             | - wcoss2 noaacloud container         | baseline |
+RUN | datm_cdeps_mx025_gefs                             | - wcoss2 noaacloud container         | baseline |
+RUN | datm_cdeps_multiple_files_cfsr                    | - wcoss2 noaacloud container         |          |
+RUN | datm_cdeps_3072x1536_cfsr                         | - wcoss2 noaacloud container         | baseline |
+RUN | datm_cdeps_gfs                                    | - wcoss2 noaacloud                   | baseline |
+
+COMPILE | datm_cdeps_debug | oneapi | -DAPP=NG-GODAS -DDEBUG=ON | - wcoss2 noaacloud container | fv3 |
+RUN | datm_cdeps_debug_cfsr                             | - wcoss2 noaacloud container   | baseline |
+RUN | datm_gefs_init_stochy                             | + ursa                              | baseline |
+RUN | datm_gfs_icethermo                                | + ursa                              | baseline |
+
+### CDEPS Data Atmosphere tests with LND ###
+# May need to turn WARN_AS_ERROR OFF
+
+#############################
+### Gnu Tests ###############
+#############################
+
+### CCPP PROD tests ###
+
+### S2S tests ###
+
+# GFS
+COMPILE | s2sw_32bit_pdlib  | gnu | -DAPP=S2SW -D32BIT=ON -DCCPP_SUITES=FV3_GFS_v17_coupled_p8_ugwpv1 -DPDLIB=ON | + hera hercules ursa derecho container  | fv3 |
+RUN | cpld_control_gfsv17                               | + hera hercules ursa derecho container                 | baseline |
+
+COMPILE | s2sw_32bit_pdlib_debug | gnu | -DAPP=S2SW -D32BIT=ON -DCCPP_SUITES=FV3_GFS_v17_coupled_p8_ugwpv1 -DPDLIB=ON -DDEBUG=ON | + hera hercules ursa derecho | fv3 |
+RUN | cpld_debug_gfsv17                                 | + hera hercules ursa derecho                          | baseline |
+
+# SFS
+COMPILE | s2s_32bit_sfs | gnu | -DAPP=S2S -D32BIT=ON -DHYDRO=ON -DCCPP_SUITES=FV3_GFS_v17_coupled_p8_ugwpv1 | + hera hercules ursa derecho | fv3 |
+RUN | cpld_control_sfs                                  | + hera hercules ursa derecho                          | baseline |
+
+COMPILE | s2s_32bit_sfs_debug | gnu | -DAPP=S2S -D32BIT=ON -DHYDRO=ON -DCCPP_SUITES=FV3_GFS_v17_coupled_p8_ugwpv1 -DDEBUG=ON | + hera hercules ursa derecho container  | fv3 |
+RUN | cpld_debug_sfs                                    | + hera hercules ursa derecho container                 | baseline |
+
+#Turn off until fixed
+#COMPILE | s2swa_32bit_debug | gnu   | -DAPP=S2SWA -DDEBUG=ON -D32BIT=ON -DCCPP_SUITES=FV3_GFS_v17_coupled_p8_ugwpv1 | - container | fv3 |
+#RUN | cpld_debug_gefs                                   | - noaacloud derecho container      | baseline |
+
+### HAFS tests ###
+
+### CDEPS Data Atmosphere test ###
+COMPILE | datm_cdeps | gnu | -DAPP=NG-GODAS -DWARN_AS_ERROR=OFF | + hera hercules ursa derecho container  | fv3 |
+RUN | datm_cdeps_control_cfsr                           | + hera hercules ursa derecho container  | baseline |
+
+COMPILE | datm_s2sw_wavice_debug | gnu | -DAPP=S2SW -DDATM=ON -DPDLIB=ON -DWAVICE=ON -DDEBUG=ON | + hercules ursa | fv3 |
+RUN | datm_s2sw_wavice                                  | + hercules ursa                      | baseline |
+
+#RUN | control_rrfs_mpas_debug                           | + hera hercules ursa                | baseline |
