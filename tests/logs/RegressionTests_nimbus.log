@@ -1,7 +1,7 @@
 ====START OF NIMBUS REGRESSION TESTING LOG====
 
 UFSWM hash used in testing:
-4c550fdfccf7f6130032e742eb21247819f9b43f
+a6212c6b67baf5e5f5b5d6f9805fe850a35e79cc
 
 Submodule hashes used in testing:
  2c1cec7dd4d7a477abd2ae204db4a78295c24f16 AQM (v0.2.0-63-g2c1cec7)
@@ -29,7 +29,7 @@ Submodule hashes used in testing:
  83c2f27a882905497aa02826c609fcb2b8db7df4 UFSATM/upp (upp_v10.2.0-337-g83c2f27a)
 -179cae1dd84401cf25d250bd9102e66560a9d328 UFSATM/upp/sorc/libIFI.fd
 -3d35332fe66e3e63a285cc8d96facdf255a33481 UFSATM/upp/sorc/ncep_post.fd/post_gtg.fd
- ceabfc9c5514c76f3e87b590803e2a0c3dd06558 WW3 (6.07.1-523-gceabfc9c)
++c0b50652b6a8268bbd0db87bb8a8ace5327c8a28 WW3 (6.07.1-524-gc0b50652)
  3be9c444ace991b4235e4e978449cc3d3fd0d2d1 fire_behavior (v0.2.0-3-g3be9c44)
  ae192f119b8614b4476a1b04ba55f6fb93e2953d stochastic_physics (ufs-v2.0.0-298-gae192f1)
 
@@ -40,28 +40,33 @@ The first time is for the full script (prep+run+finalize).
 The second time is specifically for the run phase.
 Times/Memory will be empty for failed tests.
 
-BASELINE DIRECTORY: /lfs-c1b/home/denise_worthen_hpc_noaa_gov/bl.dac81e62
-COMPARISON DIRECTORY: /lfs-c1b/home/denise_worthen_hpc_noaa_gov/RT_RUNDIRS/denise_worthen_hpc_noaa_gov/FV3_RT/rt_3513402
+BASELINE DIRECTORY: /lfs-c1b/home/daniel_sarmiento_hpc_noaa_gov/RT_BASELINE/daniel_sarmiento_hpc_noaa_gov/FV3_RT/REGRESSION_TEST
+COMPARISON DIRECTORY: /lfs-c1b/home/daniel_sarmiento_hpc_noaa_gov/RT_RUNDIRS/daniel_sarmiento_hpc_noaa_gov/FV3_RT/rt_3246749
 
 RT.SH OPTIONS USED:
-* (-a) - HPC PROJECT ACCOUNT: nimbus
-* (-l) - USE CONFIG FILE: rt_gfsv17opn.conf
+* (-a) - HPC PROJECT ACCOUNT: n
+* (-l) - USE CONFIG FILE: rt.conf
+* (-m) - COMPARE AGAINST CREATED BASELINES
 * (-e) - USE ECFLOW
 
-PASS -- COMPILE 's2sw_32bit_pdlib_debug_oneapi' [04:11, 01:39]
-PASS -- TEST 'cpld_debug_c1152_v17_oneapi' [05:36, 58:08](5173 MB)
+PASS -- COMPILE 's2sw_32bit_pdlib_oneapi' [07:12, 05:32]
+PASS -- TEST 'cpld_control_gfsv17_oneapi' [08:58, 06:41](2230 MB)
+PASS -- TEST 'cpld_control_gfsv17_iau_oneapi' [09:40, 07:09](2744 MB)
+PASS -- TEST 'cpld_restart_gfsv17_oneapi' [05:34, 03:32](1631 MB)
+PASS -- TEST 'cpld_restart_gfsv17_iau_oneapi' [05:40, 03:43](2485 MB)
+PASS -- TEST 'cpld_mpi_gfsv17_oneapi' [10:41, 09:08](2162 MB)
+PASS -- TEST 'cpld_decomp_gfsv17_oneapi' [10:40, 08:14](2217 MB)
+PASS -- TEST 'cpld_2threads_gfsv17_oneapi' [11:40, 09:36](2675 MB)
 
-PASS -- COMPILE 's2sw_32bit_pdlib_oneapi' [48:27, 46:11]
-PASS -- TEST 'cpld_control_c1152_v17_oneapi' [48:42, 25:30](5101 MB)
-PASS -- TEST 'cpld_restart_c1152_v17_oneapi' [48:57, 13:44](5122 MB)
-PASS -- TEST 'cpld_mpi_c1152_v17_oneapi' [16:25, 29:40](5564 MB)
+PASS -- COMPILE 's2sw_32bit_pdlib_debug_oneapi' [03:11, 01:36]
+PASS -- TEST 'cpld_debug_gfsv17_oneapi' [11:37, 09:21](2249 MB)
 
 SYNOPSIS:
-Starting Date/Time: 20261207 16:40:01
-Ending Date/Time: 20261207 20:51:09
-Total Time: 04h:11m:15s
+Starting Date/Time: 20261210 18:33:57
+Ending Date/Time: 20261210 19:06:46
+Total Time: 00h:32m:57s
 Compiles Completed: 2/2
-Tests Completed: 4/4
+Tests Completed: 8/8
 
 NOTES:
 A file 'test_changes.list' was generated but is empty.
