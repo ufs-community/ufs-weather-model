@@ -2726,6 +2726,8 @@ export_rap_common() {
 export_rap() {
   export_rap_common
 
+  INPUT_NML=rrfs_prod.nml.IN
+
   FHMAX=12
   DIAG_TABLE=diag_table_rap
   CCPP_SUITE=FV3_RAP
@@ -2748,11 +2750,26 @@ export_rap() {
 
 export_rrfs_v1() {
   export_rap_common
-
-  CCPP_SUITE=FV3_RRFS_v1beta
+  FV3_RUN=rrfs_warm_run.IN
+  INPUT_NML=rrfs_prod.nml.IN
+  CCPP_SUITE=RRFS_sas
   DIAG_TABLE=diag_table_rap_noah
 
-  DO_DEEP=.false.
+  SYEAR=2021
+  SMONTH=05
+  SDAY=12
+  SHOUR=16
+
+  INPES=10
+  JNPES=8
+  NPX=397
+  NPY=233
+  NPZ=65
+  NTILES=1
+
+  USE_MERRA2=.true.
+
+  #DO_DEEP=.false.
   SHAL_CNV=.false.
   IMFSHALCNV=-1
   IMFDEEPCNV=-1
@@ -2760,4 +2777,59 @@ export_rrfs_v1() {
   LSM=2
   LSOIL_LSM=4
   LANDICE=.false.
+
+  CONSV_TE=0.0
+  D2_BG_K2=0.04
+  D_CON=0.5
+  DELT_MAX=0.008
+  EXTERNAL_IC=.false.
+  FV_SG_ADJ=300
+  HORD_DP=6
+  HORD_MT=6
+  HORD_TM=6
+  HORD_VT=6
+  MAKE_NH=.false.
+  MOUNTAIN=.true.
+  N_SPLIT=5
+  N_SPONGE=-1
+  NA_INIT=0
+  NGGPS_IC=.false.
+  NORD=3
+  NTILES=1
+  NUDGE_QV=.false.
+  
+  RF_CUTOFF=2000.0
+  TAU=5.0
+
+  BETADCU=1.0
+  CDMBGWD='3.5, 1.0'
+  CNVCLD=.false.
+  CNVGWD=.false.
+  DO_DEEP=.true.
+  DO_GSL_DRAG_LS_BL=.true.
+  DO_GSL_DRAG_SS=.true.
+  DO_GSL_DRAG_TOFD=.true.
+  DT_INNER=36
+  FHCYC=0.0
+  FHLWR=900.0
+  FHSWR=900.0
+  FHZERO=1.0
+  GWD_OPT=3
+  IAER='1011'
+  ICLIQ_SW=2
+  IMFDEEPCNV=2
+  IOPT_ALB=2
+  IOPT_CRS=1
+  IOPT_DVEG=2
+  IOPT_RAD=1
+  IOPT_SFC=1
+  IOPT_STC=1
+  IOVR=3
+  KICE=9
+  LGFSLMPRAD=.false.
+  LKM=1
+  LSM=3
+  LSOIL_LSM=9
+  PRINT_DIFF_PGR=.true.
+  SFCLAY_COMPUTE_FLUX=.true.
 }
