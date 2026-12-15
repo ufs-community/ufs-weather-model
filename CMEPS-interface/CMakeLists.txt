@@ -16,7 +16,7 @@ elseif(CMAKE_Fortran_COMPILER_ID MATCHES "Intel")
   set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -g -traceback")
   set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -assume realloc_lhs")
   if(FASTER)
-    set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -fp-model precise -assume buffered_stdout -fno-alias -align all -debug minimal -qoverride-limits -ftz -no-ip")
+    set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -fp-model precise -assume buffered_stdout -fno-alias -align all -debug minimal -qoverride-limits -ftz")
   else()
     set(CMAKE_Fortran_FLAGS_RELEASE "-O2 -fp-model precise")
   endif()
@@ -186,8 +186,9 @@ if(CMEPS_AOFLUX)
                    TYPE "HOST")
 
     #------------------------------------------------------------------------------
-    # Call Capgen
+    # Call Capgen; CMEPS always uses double precision
     #------------------------------------------------------------------------------
+    ccpp_kinds(CCPP_KINDS KIND_PHYS REAL64 KIND_DYN REAL64)
     ccpp_capgen(VERBOSITY    ${CCPP_VERBOSITY}
                 HOSTFILES    ${HOST_METADATA_FILES}
                 SCHEMEFILES  ${SCHEME_METADATA_FILES}
@@ -245,7 +246,8 @@ target_include_directories(cmeps PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY
                                         $<INSTALL_INTERFACE:mod>)
 target_compile_definitions(cmeps PRIVATE ${CDEPS_SHARE_DEFS})
 target_link_libraries(cmeps PUBLIC ESMF::ESMF
-                                   PIO::PIO_Fortran)
+                                   PIO::PIO_Fortran
+								   MPI::MPI_Fortran)
 if(UFS_TRACING)
   target_link_libraries(cmeps PUBLIC ufs_tracing)
 endif()
