@@ -30,7 +30,9 @@ mediator). Currently, supported configurations include:
    * - ATMAQ
      - :term:`ATM` coupled to :term:`AQM`
    * - ATML
-     - :term:`ATM` coupled to :term:`NOAHMP`
+     - Coupled :term:`ATM` - :term:`NOAHMP` - :term:`CMEPS` - :term:`CDEPS`
+   * - ATML-LM4
+     - Coupled :term:`ATM` - :term:`CMEPS` - :term:`LM4`
    * - ATMF
      - :term:`ATM` coupled to the Community Fire Behavior Model (aka :term:`UFS FIRE`) 
    * - ATM_DS2S
@@ -38,31 +40,36 @@ mediator). Currently, supported configurations include:
    * - ATM_DS2S-PCICE
      - Coupled :term:`ATM` - :term:`DOCN` - :term:`CICE6` (prescribed ice mode) - :term:`CDEPS`
    * - S2S
-     - Coupled :term:`ATM` - :term:`MOM6` - :term:`CICE6` - :term:`CMEPS`
+     - Coupled :term:`ATM` - :term:`MOM6` - :term:`CICE6` - :term:`CMEPS` - :term:`CDEPS`
    * - S2SA
-     - Coupled :term:`ATM` - :term:`MOM6` - :term:`CICE6` - :term:`GOCART` - :term:`CMEPS`
+     - Coupled :term:`ATM` - :term:`MOM6` - :term:`CICE6` - :term:`GOCART` - :term:`CMEPS` - :term:`CDEPS`
+   * - S2SL
+     - Coupled :term:`ATM` - :term:`MOM6` - :term:`CICE6` - :term:`CMEPS` - :term:`NOAHMP` - :term:`CDEPS`
    * - S2SW
-     - Coupled :term:`ATM` - :term:`MOM6` - :term:`CICE6` - :term:`WW3` - :term:`CMEPS`
-   * - S2SWA
-     - Coupled :term:`ATM` - :term:`MOM6` - :term:`CICE6` - :term:`GOCART` - :term:`WW3` - :term:`CMEPS`
+     - Coupled :term:`ATM` - :term:`MOM6` - :term:`CICE6` - :term:`WW3` - :term:`CMEPS` - :term:`CDEPS`
+   * - S2SWA 
+     - Coupled :term:`ATM` - :term:`MOM6` - :term:`CICE6` - :term:`GOCART` - :term:`WW3` - :term:`CMEPS` - :term:`CDEPS`
+   * - S2SWL
+     - Coupled :term:`ATM` - :term:`MOM6` - :term:`CICE6` - :term:`WW3` - :term:`CMEPS` - :term:`NOAHMP` - :term:`CDEPS`
    * - S2SWAL
-     - Coupled :term:`ATM` - :term:`MOM6` - :term:`CICE6` - :term:`GOCART` - :term:`WW3` - :term:`CMEPS` - :term:`NOAHMP`
+     - Coupled :term:`ATM` - :term:`MOM6` - :term:`CICE6` - :term:`GOCART` - :term:`WW3` - :term:`CMEPS` - :term:`NOAHMP` - :term:`CDEPS`
    * - NG-GODAS
-     - Coupled :term:`CDEPS` - :term:`DATM` - :term:`MOM6` - :term:`CICE6` - :term:`CMEPS`
+     - Coupled :term:`CDEPS` - :term:`MOM6` - :term:`CICE6` - :term:`CMEPS`
    * - LND
-     - Coupled :term:`CDEPS` - :term:`DATM` - :term:`NOAHMP`
+     - Coupled :term:`CDEPS` - :term:`CMEPS` - :term:`NOAHMP`
    * - LND-LM4
-     - Coupled :term:`CDEPS` - :term:`DATM` - :term:`LM4`
+     - Coupled :term:`CDEPS` - :term:`CMEPS` - :term:`LM4`
    * - HAFS
-     - Coupled :term:`ATM` - :term:`HYCOM` - :term:`CMEPS`
+     - Coupled :term:`ATM` - :term:`CMEPS` - :term:`CDEPS`
    * - HAFSW
-     - Coupled :term:`ATM` - :term:`HYCOM` - :term:`WW3` - :term:`CMEPS`
+     - Coupled :term:`ATM` - :term:`CMEPS` - :term:`CDEPS` - :term:`WW3`
+   * - HAFS-MOM6
+     - Coupled :term:`ATM` - :term:`CMEPS` - :term:`CDEPS` - :term:`MOM6`
    * - HAFS-MOM6W
-     - Coupled :term:`ATM` - :term:`MOM6`- :term:`WW3` - :term:`CMEPS`
+     - Coupled :term:`ATM` - :term:`CMEPS` - :term:`CDEPS` - :term:`MOM6` - :term:`WW3` 
    * - HAFS-ALL
-     - Coupled :term:`CDEPS` - :term:`ATM` - :term:`HYCOM` - :term:`WW3` - :term:`CMEPS`
+     - Coupled :term:`ATM` - :term:`CMEPS` - :term:`CDEPS` - :term:`MOM6` - :term:`WW3`
 
-.. COMMENT: Should HAFS-ALL be DATM instead of ATM?
 .. COMMENT: No RTs for these apps: ATMWM, S2SL, S2SWL, HAFS-MOM6
 
 This chapter describes the input and output files needed for executing the model in the various supported configurations (see :numref:`Table %s <UFS-configurations>`). Each of the component models for a given configuration requires specific input files, and each component model outputs a particular set of files. Each configuration requires a set of model configuration files, as well. This chapter describes the input and output files involved with each component model. It also discusses the various configuration files involved in running the model. Users will need to view the input file requirements for each component model involved in the configuration they are running. For example, users running the *S2S* configuration would need to gather input data required for the *ATM*, *MOM6*, and *CICE6* component models. Then, they would need to alter certain model configuration files to reflect the ``ufs-weather-model`` configuration that they plan to run. 
@@ -346,7 +353,7 @@ The input files containing grid information and the initial conditions for globa
      - land mask
      - 1.00, 0.50
      -
-   * - basin_codes.nc 
+   * - basin_codes.nc
      - ocean basin classification grid
      - 0.50
      -
@@ -354,7 +361,7 @@ The input files containing grid information and the initial conditions for globa
      - vertical coordinate thickness defining 25 vertical levels
      - 9.00, 5.00
      -
-   * - hycom1_75_800m.nc 
+   * - hycom1_75_800m.nc
      - vertical coordinate level thickness
      - 1.00, 0.50, 0.25
      -
@@ -427,166 +434,6 @@ The input files containing grid information and the initial conditions for globa
      - 1.00
      - ✔
     
-.. _hycom-in:
-
--------
-HYCOM
--------
-
-.. _hycom-fix-files:
-
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Static Datasets (i.e., *fix files*)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Static input files have been created for several regional domains. These domains are listed and described in :numref:`Table %s <HYCOM_DomainIdentifiers>`.
-
-.. _HYCOM_DomainIdentifiers:
-
-.. list-table:: *The following table describes each domain identifier.*
-   :widths: 10 20
-   :header-rows: 1
-
-   * - Identifier
-     - Description
-   * - hat10
-     - Hurricane North Atlantic (1/12 degree)
-   * - hep20
-     - Hurricane Eastern North Pacific (1/12 degree)
-   * - hwp30
-     - Hurricane Western North Pacific (1/12 degree)
-   * - hcp70
-     - Hurricane Central North Pacific (1/12 degree)
-
-Static input files are listed and described in :numref:`Table %s <HYCOM_FixFiles>`. Several datasets contain both dot-a (.a) and dot-b (.b) files. Dot-a files contain data written as 32-bit IEEE real values (idm*jdm) and dot-b files contain plain text metadata for each field in the dot-a file.
-
-.. COMMENT: What is (idm*jdm)?
-
-.. _HYCOM_FixFiles:
-
-.. list-table:: *Fix files containing climatological information*
-   :widths: 15 30 15
-   :header-rows: 1
-
-   * - Filename
-     - Description
-     - Domain
-   * - :ref:`blkdat.input<HYCOM_BlkdatInput>`
-     - Model input parameters
-     -
-   * - patch.input
-     - Tile description
-     -
-   * - ports.input
-     - Open boundary cells
-     -
-   * - forcing.chl.(a,b)
-     - Chlorophyll (monthly climatology)
-     - hat10, hep20, hwp30, hcp70
-   * - forcing.rivers.(a,b)
-     - River discharge (monthly climatology)
-     - hat10, hep20, hwp30, hcp70
-   * - iso.sigma.(a,b)
-     - Fixed sigma thickness
-     - hat10, hep20, hwp30, hcp70
-   * - regional.depth.(a,b)
-     - Total depth of ocean
-     - hat10, hep20, hwp30, hcp70
-   * - regional.grid.(a,b)
-     - Grid information for HYCOM "C" grid
-     - hat10, hep20, hwp30, hcp70
-   * - relax.rmu.(a,b)
-     - Open boundary nudging value
-     - hat10, hep20, hwp30, hcp70
-   * - relax.ssh.(a,b)
-     - Surface height nudging value (monthly climatology)
-     - hat10, hep20, hwp30, hcp70
-   * - tbaric.(a,b)
-     - Thermobaricity correction
-     - hat10, hep20, hwp30, hcp70
-   * - thkdf4.(a,b)
-     - Diffusion velocity (m/s) for Laplacian thickness diffusivity
-     - hat10, hep20, hwp30, hcp70
-   * - veldf2.(a,b)
-     - Diffusion velocity (m/s) for biharmonic momentum dissipation
-     - hat10, hep20, hwp30, hcp70
-   * - veldf4.(a,b)
-     - Diffusion velocity (m/s) for Laplacian momentum dissipation
-     - hat10, hep20, hwp30, hcp70
-
-.. _hycom-grid-ic-files:
-
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Grid Description and Initial Condition Files
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-The input files containing time dependent configuration and forcing data are listed and described in :numref:`Table %s <HYCOM_GridICFiles>`. These files are generated for specific regional domains (see :numref:`Table %s <HYCOM_DomainIdentifiers>`) during ocean prep. When uncoupled, the the forcing data drives the ocean model. When coupled, the forcing data is used to fill in unmapped grid cells. Several datasets contain both dot-a (.a) and dot-b (.b) files. Dot-a files contain data written as 32-bit IEEE real values (idm*jdm) and dot-b files contain plain text metadata for each field in the dot-a file.
-
-.. COMMENT: What is (idm*jdm)?
-
-.. _HYCOM_GridICFiles:
-
-.. list-table:: *Input files containing grid information, initial conditions, and forcing data for regional configurations.*
-   :widths: 12 30 18 5
-   :header-rows: 1
-
-   * - Filename
-     - Description
-     - Domain
-     - Date-dependent
-   * - limits
-     - Model begin and end time (since HYCOM epoch)
-     -
-     - ✔
-   * - forcing.airtmp.(a,b)
-     - GFS forcing data for 2m air temperature
-     - hat10, hep20, hwp30, hcp70
-     - ✔
-   * - forcing.mslprs.(a,b)
-     - GFS forcing data for mean sea level pressure (symlink)
-     - hat10, hep20, hwp30, hcp70
-     - ✔
-   * - forcing.precip.(a,b)
-     - GFS forcing data for precipitation rate
-     - hat10, hep20, hwp30, hcp70
-     - ✔
-   * - forcing.presur.(a,b)
-     - GFS forcing data for mean sea level pressure
-     - hat10, hep20, hwp30, hcp70
-     - ✔
-   * - forcing.radflx.(a,b)
-     - GFS forcing data for total radiation flux
-     - hat10, hep20, hwp30, hcp70
-     - ✔
-   * - forcing.shwflx.(a,b)
-     - GFS forcing data for net downward shortwave radiation flux
-     - hat10, hep20, hwp30, hcp70
-     - ✔
-   * - forcing.surtmp.(a,b)
-     - GFS forcing data for surface temperature
-     - hat10, hep20, hwp30, hcp70
-     - ✔
-   * - forcing.tauewd.(a,b)
-     - GFS forcing data for eastward momentum flux
-     - hat10, hep20, hwp30, hcp70
-     - ✔
-   * - forcing.taunwd.(a,b)
-     - GFS forcing data for northward momentum flux
-     - hat10, hep20, hwp30, hcp70
-     - ✔
-   * - forcing.vapmix.(a,b)
-     - GFS forcing data for 2m vapor mixing ratio
-     - hat10, hep20, hwp30, hcp70
-     - ✔
-   * - forcing.wndspd.(a,b)
-     - GFS forcing data for 10m wind speed
-     - hat10, hep20, hwp30, hcp70
-     - ✔
-   * - restart_in.(a,b)
-     - Restart file for ocean state variables
-     - hat10, hep20, hwp30, hcp70
-     - ✔
-
 .. _cice-in:
 
 -------
@@ -907,20 +754,7 @@ The input files containing grid information and the time-varying forcing files f
 
 .. note:: 
 
-   Users can find atmospheric forcing files for use with the Noah-MP land component (LND) in the `Land Data Assimilation (DA) data bucket <https://registry.opendata.aws/noaa-ufs-land-da/>`_. These files provide atmospheric forcing data related to precipitation, solar radiation, longwave radiation, temperature, pressure, winds, humidity, topography, and mesh data. Forcing files for the land component configuration come from the Global Soil Wetness Project Phase 3 (`GSWP3 <https://www.isimip.org/gettingstarted/input-data-bias-adjustment/details/4/>`_) dataset. 
-
-   .. code-block:: console
-
-      clmforc.GSWP3.c2011.0.5x0.5.Prec.1999-12.nc
-      clmforc.GSWP3.c2011.0.5x0.5.Prec.2000-01.nc
-      clmforc.GSWP3.c2011.0.5x0.5.Solr.1999-12.nc
-      clmforc.GSWP3.c2011.0.5x0.5.Solr.2000-01.nc
-      clmforc.GSWP3.c2011.0.5x0.5.TPQWL.1999-12.nc
-      clmforc.GSWP3.c2011.0.5x0.5.TPQWL.2000-01.nc
-      clmforc.GSWP3.c2011.0.5x0.5.TPQWL.SCRIP.210520_ESMFmesh.nc
-      fv1.9x2.5_141008_ESMFmesh.nc
-      topodata_0.9x1.25_USGS_070110_stream_c151201.nc
-      topodata_0.9x1.SCRIP.210520_ESMFmesh.nc
+   Users can find atmospheric forcing files for use with the Noah-MP land component (LND) in the `Land Data Assimilation (DA) data bucket <https://registry.opendata.aws/noaa-ufs-land-da/>`_. These files provide atmospheric forcing data related to precipitation, solar radiation, longwave radiation, temperature, pressure, winds, humidity, topography, and mesh data. Forcing files for the land component configuration come from the Global Soil Wetness Project Phase 3 (`GSWP3 <https://www.isimip.org/gettingstarted/input-data-bias-adjustment/details/4/>`_) dataset or from the `ECMWF Reanalysis v5 (ERA5) <https://www.ecmwf.int/en/forecasts/datasets>`_ dataset. 
 
    See the :ref:`Land DA User's Guide <landda:InputFiles>` or the :ref:`WM LND Input <lnd-in>` section of this page for more information on files used in land configurations of the UFS WM. 
 
@@ -1154,10 +988,10 @@ LND component datasets are available from the `Land Data Assimilation (DA) Syste
 
 .. code-block:: console
 
-   wget https://noaa-ufs-land-da-pds.s3.amazonaws.com/develop-20240501/Landda_develop_data.tar.gz
-   tar xvfz Landda_develop_data.tar.gz
+   wget https://noaa-ufs-land-da-pds.s3.amazonaws.com/current_land_da_release_data/v3.0.0/LandDAInputDatav3.0.0.tar.gz
+   tar xvfz LandDAInputDatav3.0.0.tar.gz
 
-These files will be untarred into an ``inputs`` directory. They include data for Jan. 1-2, 2000. :numref:`Table %s <LndInputFiles>` describes the file types. In each file name, ``YYYY`` refers to a valid 4-digit year, ``MM`` refers to a valid 2-digit month, and ``DD`` refers to a valid 2-digit day of the month. 
+These files will be untarred into an ``inputs`` directory and include data for several cases. :numref:`Table %s <LndInputFiles>` describes the file types. In each file name, ``YYYY`` refers to a valid 4-digit year, ``MM`` refers to a valid 2-digit month, and ``DD`` refers to a valid 2-digit day of the month. 
 
 .. _LndInputFiles:
 
@@ -1171,9 +1005,13 @@ These files will be untarred into an ``inputs`` directory. They include data for
    * - ufs-land_C96_init_fields.tile*.nc
      - Initial conditions files for each tile; the files include the initial state variables that are required for the UFS land snow DA to begin a cycling run. ``*`` stands for the grid tile number [1-6]. 
      - Initial conditions
-   * - C96.maximum_snow_albedo.tile*.nc
+   * - C96.facsf.tile*.nc
+       
+       C96.maximum_snow_albedo.tile*.nc
 
        C96.slope_type.tile*.nc
+
+       C96.snowfree_albedo.tile*.nc
 
        C96.soil_type.tile*.nc
 
@@ -1186,22 +1024,38 @@ These files will be untarred into an ``inputs`` directory. They include data for
        C96.vegetation_type.tile*.nc
 
        oro_C96.mx100.tile*.nc
+
+       C96_oro_data_ss.tile*.nc
+
+       C96_oro_data_ls.tile*.nc
      - Tiled static files that contain information on maximum snow albedo, slope type, soil color and type, substrate temperature, vegetation greenness and type, and orography (grid and land mask information). ``*`` stands for the grid tile number [1-6]. 
      - FV3 fix files/Grid information
-   * - grid_spec.nc (aka C96.mosaic.nc)
+   * - C96_grid_spec.nc (aka C96_mosaic.nc)
      - Contains information on the mosaic grid
      - FV3 fix files/Grid information
    * - C96_grid.tile*.nc
      - C96 grid information for tiles 1-6 at C96 grid resolution, where ``*`` is the grid tile number [1-6]. 
      - FV3 fix files/Grid information
-   * - C96_oro_data.tile*.nc / oro_C96.mx100.tileN.nc
+   * - C96_oro_data.tile*.nc / oro_C96.mx100.tile*.nc
      - Orography files that contain grid and land mask information, where ``*`` is the grid tile number [1-6]. ``mx100`` refers to the ocean resolution (100=1º).
      - FV3 fix files/Grid information
-   * - See :ref:`CDEPS <cdeps-in>` for information on GSWP3 atmospheric forcing files. 
+   * - See :ref:`CDEPS <cdeps-in>` for information on GSWP3 and ERA5 atmospheric forcing files. 
      - Atmospheric forcing
      - CDEPS/DATM
-   * - ghcn_snwd_ioda_YYYYMMDD.nc
+   * - ghcn_snwd_ioda_YYYYMMDDHH.nc
+       
+       obs.YYYYMMDD.t00z.ims_snow.tm00.nc
+
+       SMAP_L2_SM_P_E_42112_A_YYYYMMDDTHHmmSS_R19240_001.h5
+
+       SMOPS-CDR_v2r0_s[start_time]_e[end_time]_c[create_time].nc
      - GHCN snow depth data assimilation files
+
+       IMS snow depth data assimilation files
+
+       SMAP soil moisture data assimilation files
+
+       SMOPS soil moisture data assimilation files
      - DA
    * - ufs_land_restart.YYYY-MM-DD_HH-mm-SS.nc
      - Restart file
@@ -1215,21 +1069,55 @@ Static Datasets (i.e., *fix files*)
 
 The fix files (listed in :numref:`Table %s <LndInputFiles>`) include specific information on location, time, soil layers, and fixed (invariant) experiment parameters that are required for the land component to run. The data must be provided in :term:`netCDF` format.
 
-The following fix files are available in the ``inputs/UFS_WM/FV3_fix_tiled/C96/`` data directory (downloaded :ref:`above <lnd-in>`):
+The following tiled fix files are available in the ``inputs/FV3_fix_tiled/C96/`` data directory (downloaded :ref:`above <lnd-in>`):
 
 .. code-block:: 
 
+   C96.facsf.tile*.nc
+   C96_grid.tile*.nc
    C96.maximum_snow_albedo.tile*.nc
    C96.slope_type.tile*.nc
-   C96.soil_type.tile*.nc
+   C96.snowfree_albedo.tile*.nc
    C96.soil_color.tile*.nc
+   C96.soil_type.tile*.nc
    C96.substrate_temperature.tile*.nc
    C96.vegetation_greenness.tile*.nc
    C96.vegetation_type.tile*.nc
-   oro_C96.mx100.tile*.nc
+   C96_oro_data.tile*.nc
+   C96_oro_data_ss.tile*.nc
+   C96_oro_data_ls.tile*.nc
 
 where ``*`` refers to the tile number (1-6). 
 Details on the configuration variables included in these files are available in the :ref:`Land DA documentation <landda:InputFiles>`. 
+
+For coupling with an active FV3 atmospheric component (ATML configuration), global fix files are also required. They are located in the ``inputs/FV3_fix_global`` directory (downloaded :ref:`above <lnd-in>`).
+
+.. code-block:: console 
+
+   aeroclim.m[01-12].nc
+   aerosol.dat
+   CCN_ACTIVATE.BIN
+   co2historicaldata_[2009-2024].txt
+   co2monthlycyc.txt
+   freezeH2O.dat
+   global_glacier.2x2.grb
+   global_h2oprdlos.f77
+   global_hyblev.l128.txt
+   global_maxice.2x2.grb
+   global_o3prdlos.f77
+   global_slmask.t1534.3072.1536.grb
+   global_snoclim.1.875.grb
+   global_soilmgldas.statsgo.t1534.3072.1536.grb
+   IMS-NIC.blended.ice.monthly.clim.grb
+   optics_[BC|DU|OC|SS|SU].dat
+   qr_acr_qsV2.dat
+   RTGSST.1982.2012.monthly.clim.grb
+   sfc_emissivity_idx.txt
+   snow_bump_nicas_250km_shadowlevels_nicas.nc
+   solarconstant_noaa_an.txt
+   ugwp_limb_tau.nc
+
+Note that options in brackets indicate multiple files with similar naming conventions (e.g., ``aeroclim.m[01-12].nc`` means that there are twelve files, numbered from ``aeroclim.m01.nc`` to ``aeroclim.m12.nc``).
 
 .. _lnd-grid-ic-files:
 
@@ -1244,22 +1132,158 @@ The initial conditions file is available in the ``inputs`` data directory (downl
 
 .. code-block:: 
 
-   inputs/UFS_WM/NOAHMP_IC/ufs-land_C96_init_fields.tile*.nc
+   inputs/NOAHMP_IC/ufs-land_C96_init_fields.tile*.nc
 
-Grid files are available in the ``inputs/UFS_WM/FV3_input_data/INPUT`` directory:
+Grid files are available in the ``inputs/FV3_fix_tiled/C96`` directory:
 
 .. code-block::
 
    C96_grid.tile*.nc
-   grid_spec.nc     # aka C96.mosaic.nc
+   C96_grid_spec.nc     # aka C96_mosaic.nc
 
-The ``C96_grid.tile*.nc`` files contain grid information for tiles 1-6 at C96 grid resolution. The ``grid_spec.nc`` file contains information on the mosaic grid.
+The ``C96_grid.tile*.nc`` files contain grid information for tiles 1-6 at C96 grid resolution. The ``C96_grid_spec.nc`` file contains information on the mosaic grid.
 
 ^^^^^^^^^^^^^^^^^^^^
 Additional Files
 ^^^^^^^^^^^^^^^^^^^^
 
 The LND component uses atmospheric forcing files, data assimilation files, and restart files, which are also listed in :numref:`Table %s <LndInputFiles>`. 
+
+.. _lm4-in:
+
+--------------------------------
+LM4 (LND-LM4 and ATML-LM4)
+--------------------------------
+
+The NOAA-GFDL Land Model version 4 (:term:`LM4`) is coupled through the CMEPS mediator, either to the CDEPS data atmosphere (``LND-LM4``) or to the FV3 atmosphere (``ATML-LM4``). LM4 data for the regression tests is in ``INPUTDATA_LM4`` (see :numref:`Section %s <DataLocations>`). The run directory is staged by ``tests/fv3_conf/lm4_common.IN``.
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Static Datasets
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+These files are resolution independent and located in ``${INPUTDATA_LM4}/common_LM4``:
+
+.. list-table:: *LM4 static input files*
+   :widths: 30 70
+   :header-rows: 1
+
+   * - File
+     - Description
+   * - biodata.nc
+     - Vegetation physiology parameters
+   * - cover_type.nc
+     - Land cover type
+   * - geohydrology.nc, geohydrology_table_2a2n.nc
+     - Hillslope geohydrology fields and lookup table
+   * - ground_type.nc
+     - Ground (bedrock) type
+   * - landuse.nc
+     - Land use transitions
+   * - soil_brdf.nc
+     - Soil bidirectional reflectance parameters
+   * - soil_type_hwsd_5minute.nc
+     - Soil type (HWSD, linked as ``soil_type.nc``)
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Grid and Hydrography Files
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+LM4 reads an FMS exchange-grid mosaic (``grid_spec.nc``, atmosphere/land/ocean mosaics and exchange-grid files), a land roughness/topography file, and river hydrography:
+
+* **C96**: grid from ``${INPUTDATA_LM4}/c96_grid``. ``c96_topo_rough_land.nc`` and hydrography from ``${INPUTDATA_LM4}/c96_LM4``.
+* **C24, C48**: ``grid_spec.nc`` from ``${INPUTDATA_ROOT}/CPL_FIX/a<LNDRES>o<OCNRES>``, atmosphere grid and mosaic files from FV3 input data, ocean files from ``${INPUTDATA_ROOT}/MOM6_FIX/<OCNRES>``. Exchange-grid files for LM4 (``<LNDRES>_mosaic_tile?X*.nc``) are in ``${INPUTDATA_LM4}/a<LNDRES>o<OCNRES>``.
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Initial Conditions and Restarts
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+LM4 cold starts from the static datasets. In a warm start, LM4 reads its FMS restart files from ``INPUT/``:
+
+.. code-block:: console
+
+   cana.res.tile*.nc   glac.res.tile*.nc   lake.res.tile*.nc   land.res.tile*.nc
+   snow.res.tile*.nc   soil.res.tile*.nc   vegn1.res.tile*.nc  vegn2.res.tile*.nc
+   river.res.tile*.nc  landuse.res
+
+Restarts are written to ``RESTART/`` at the end of the run. Intermediate restarts are prefixed by the time stamp (``YYYYMMDD.HHMMSS.``) and are written every ``restart_interval`` (``lm4_nml``, default in the tests ``LM4_RESTART_INTERVAL="0,0,0,6,0,0"``). ``river.res`` is only written when the river model has taken a slow time step (``river_nml`` ``dt_slow``, ``LM4_RIVER_DT_SLOW``).
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Atmospheric Forcing (LND-LM4)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The data atmosphere uses the CDEPS ``CLMNCEP`` mode with GSWP3 0.5° forcing (``clmforc.GSWP3.c2011.0.5x0.5.{Solr,Prec,TPQWL}.YYYY-MM.nc``) and topography (``topodata_0.9x1.25_USGS_070110_stream_c151201.nc``). These are in the CDEPS DATM input data.
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Namelists
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+LM4 is configured through ``input.nml`` (templates ``input_datm_lm4*.nml.IN`` and ``input_atm_lm4*.nml.IN``). The cap reads ``lm4_nml``:
+
+.. list-table:: *lm4_nml options*
+   :widths: 25 20 55
+   :header-rows: 1
+
+   * - Option
+     - Default
+     - Description
+   * - grid, npx, npy, ntiles, layout, blocksize
+     - ``'none'``, 0, 0, 0, 0,0, -1
+     - FMS domain; must match the atmosphere for ``ATML-LM4``
+   * - dt_lnd_slow
+     - 86400
+     - Time step (s) for slow land processes. The fast time step is the coupling interval.
+   * - restart_interval
+     - 0,0,0,0,0,0
+     - Intermediate restart interval (Y,M,D,h,m,s); all zero disables
+   * - cpl2atm
+     - ``.false.``
+     - Export surface fluxes and states to an active atmosphere (``ATML-LM4``)
+   * - kinematic_flux
+     - ``.true.``
+     - Export some fluxes to the atmosphere in kinematic units
+   * - implicit_atm
+     - ``.false.``
+     - Implicit coupling to the atmosphere. Not functional yet; ``.true.`` aborts the run
+   * - lm4_debug
+     - 0
+     - Debug level (0 off, 1 low, 2 high)
+
+The cap also reads ``flux_exchange_nml`` (``z_ref_heat``, ``z_ref_mom``), ``atmos_prescr_nml`` (``gust_to_use``, ``gustiness``, ``gust_min``), and ``surface_flux_nml``. The remaining namelists (``land_model_nml``, ``soil_nml``, ``vegn_nml``, ``river_nml``, etc.) are standard LM4 namelists.
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Coupling with the Atmosphere
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+With ``LND-LM4``, LM4 imports bottom-layer atmospheric state, radiation, and precipitation and exports only the land fraction (``Sl_lfrin``) for the mediator. With ``ATML-LM4`` (``cpl2atm = .true.``), the LM4 NUOPC cap computes the land surface fluxes analogous to the FMS Coupler: latent and sensible heat fluxes, surface and reference temperature and humidity, exchange coefficients (``Sl_cmm``, ``Sl_chh``, ``Sl_zvfun``), and four-band albedos. Snow fraction (``Sl_sfrac``), ground heat flux (``Fall_gflx``), potential latent heat flux (``Fall_evap``), and surface and subsurface runoff (``Fall_roff``, ``Fall_soff``) are also exported, but are currently zero-filled placeholders; in the ATML-LM4 tests, UFS ATM uses them only for diagnostic output. In the CCPP physics, these replace the land surface model over land points (``cpllnd``, ``cpllnd2atm`` in ``gfs_physics_nml``; ``cpl2atm`` in ``lm4_nml``; test variables ``CPLLND``, ``CPLLND2ATM``, ``CPLLM4``).
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Output
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+LM4 history is written by the FMS diag manager. Fields are requested in the ``diag_table`` (``diag_table_datm_lm4`` for ``LND-LM4``; ``diag_additional_cpld_lm4.IN`` appended for ``ATML-LM4``). The field table additions are in ``field_table_lm4``.
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Regression Tests
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+LM4 tests in ``rt.conf`` run on Ursa, Gaea C6, and Hercules:
+
+.. list-table:: *LM4 regression tests*
+   :widths: 40 60
+   :header-rows: 1
+
+   * - Test
+     - Description
+   * - datm_cdeps_lm4_gswp3
+     - ``LND-LM4``, C96, 48 h cold start from 2000-01-01 00Z with GSWP3 forcing
+   * - datm_cdeps_lm4_gswp3_rst
+     - ``LND-LM4`` restart test, compared with the control
+   * - control_p8_atmlm4_c48
+     - ``ATML-LM4``, C48, GFS v17 P8 physics, 42 h from 2021-03-22 06Z
+   * - control_restart_p8_atmlm4_c48
+     - ``ATML-LM4`` restart test, from the 18 h control restart, compared with the control
+
+Other resolutions are in ``tests/tests`` but commented out in ``rt.conf``: ``datm_cdeps_lm4_gswp3{,_rst}_c48`` / ``datm_cdeps_lm4_gswp3{,_rst}_c24`` and ``control_p8_atmlm4`` / ``control_restart_p8_atmlm4`` 
 
 .. _model-config-files:
 
@@ -1277,7 +1301,6 @@ The configuration files used by the UFS Weather Model are listed here and descri
    * ``suite_[suite_name].xml`` (used only at build time)
    * ``datm.streams`` (used by CDEPS)
    * ``datm_in`` (used by CDEPS)
-   * ``blkdat.input`` (used by HYCOM)
 
 While the ``input.nml`` file is also a configuration file used by the UFS Weather Model, it is described in
 :numref:`Section %s <InputNML>`. The run-time configuration of model output fields is controlled by the combination of ``diag_table`` and ``model_configure``, and is described in detail in :numref:`Section %s <OutputFiles>`.
@@ -1788,6 +1811,7 @@ However, ``ufs.configure`` files for other configurations of the Weather Model a
    * `S2SW <https://github.com/ufs-community/ufs-weather-model/blob/develop/tests/parm/ufs.configure.s2sw.IN>`_ (fully coupled ``S2SW`` configuration)
    * `S2SWA <https://github.com/ufs-community/ufs-weather-model/blob/develop/tests/parm/ufs.configure.s2swa.IN>`_ (coupled GOCART in the S2SAW configuration)
    * `ATM-LND <https://github.com/ufs-community/ufs-weather-model/blob/develop/tests/parm/ufs.configure.atm_lnd.IN>`_ (ATML configuration)
+   * `ATM-LM4 <https://github.com/ufs-community/ufs-weather-model/blob/develop/tests/parm/ufs.configure.atm_lm4.IN>`_ (ATML-LM4 and LND-LM4 configurations)
 
    * For more HAFS, HAFSW, and HAFS-ALL configurations please see the following ``ufs.configure`` templates:
 
@@ -1846,7 +1870,7 @@ There are four SDFs currently supported for the UFS Short Range Weather App conf
    * ``suite_FV3_HRRR.xml``
    * ``suite_FV3_WoFS_v0.xml``
 
-Detailed descriptions of the supported suites can be found with the `CCPP v6.0.0 Scientific Documentation <https://dtcenter.ucar.edu/GMTB/v6.0.0/sci_doc/index.html>`__.
+Detailed descriptions of the supported suites can be found in the `CCPP v7.0.0 Scientific Documentation <https://ncar.github.io/ccpp-physics/V7/>`__.
 
 .. _datm.streams-file:
 
@@ -1966,14 +1990,6 @@ A sample of the data stream namelist file is shown below:
   restfilm = "null"
   /
 
-.. _HYCOM_BlkdatInput:
-
----------------------------------------
-``blkdat.input``
----------------------------------------
-
-The HYCOM model reads parameters from a custom formatted configuraiton file, blkdat.input. The `HYCOM User's Guide <https://www.hycom.org/hycom/documentation>`_ provides an in depth description of the configuration settings.
-
 .. _InputNML:
 
 -----------------------------
@@ -1982,7 +1998,7 @@ Namelist file ``input.nml``
 
 The atmosphere model reads many parameters from a Fortran namelist file, named ``input.nml``. This file contains several Fortran namelist records, some of which are always required, others of which are only used when selected physics options are chosen:
 
-   * The `CCPP Scientific Documentation <https://dtcenter.ucar.edu/GMTB/v6.0.0/sci_doc/>`__ provides an in-depth description of the namelist settings. Information describing the various physics-related namelist records can be viewed `here <https://dtcenter.ucar.edu/GMTB/v6.0.0/sci_doc/_c_c_p_psuite_nml_desp.html>`__. 
+   * The `CCPP Scientific Documentation <https://ncar.github.io/ccpp-physics/V7/>`__ provides an in-depth description of the namelist settings. Information describing the various physics-related namelist records can be viewed `here <https://ncar.github.io/ccpp-physics/V7/_c_c_p_psuite_nml_desp.html>`__. 
    * The `Stochastic Physics Documentation <https://stochastic-physics.readthedocs.io/en/latest/namelist_options.html>`__ describes the stochastic physics namelist records. 
    * The `FV3 Dynamical Core Technical Documentation <https://noaa-emc.github.io/FV3_Dycore_ufs-v2.0.0/html/index.html>`__ describes some of the other namelist records (dynamics, grid, etc). 
    * The namelist section ``&interpolator_nml`` is not used in this release, and any modifications to it will have no effect on the model results.
@@ -2192,7 +2208,8 @@ A sample subset of this namelist is shown below:
      FNABSC   = 'global_mxsnoalb.uariz.t126.384.190.rg.grb'
    /
 
-Additional variables for the ``&namsfc`` namelist can be found in the ``ufsatm/ccpp/physics/physics/Interstitials/UFS_SCM_NEPTUNE/sfcsub.F`` file. 
+Additional variables for the ``&namsfc`` namelist can be found in the ``ufsatm/ccpp/physics/physics/Interstitials/UFS_SCM_NEPTUNE/sfcsub.F90`` file.
+
 .. _atmos_model_nml_section:
 
 ^^^^^^^^^^^^^^^^^^^^
@@ -2375,52 +2392,6 @@ A brief example of the diag_table is shown below.  ``"..."`` denotes where lines
    "ocean_model", "taux",      "taux",          "ocn%4yr%2mo%2dy%2hr","all",.true.,"none",2
    "ocean_model", "tauy",      "tauy",          "ocn%4yr%2mo%2dy%2hr","all",.true.,"none",2
    ...
-
-.. _hycom-out:
-
--------
-HYCOM
--------
-
-HYCOM output configuration is set in the :ref:`blkdat.input<HYCOM_BlkdatInput>` file. A few common configuration options are described in :numref:`Table %s <HYCOM_OutputConfig>`
-
-.. _HYCOM_OutputConfig:
-
-.. list-table:: *The following table describes HYCOM output configuration.*
-   :widths: 10 25
-   :header-rows: 1
-
-   * - Parameter
-     - Description
-   * - dsurfq
-     - Number of days between model diagnostics at the surface
-   * - diagfq
-     - Number of days between model diagnostics
-   * - meanfq
-     - Number of days between model time averaged diagnostics
-   * - rstrfq
-     - Number of days between model restart output
-   * - itest
-     - i grid point where detailed diagnostics are desired
-   * - jtest
-     - j grid point where detailed diagnostics are desired
-
-HYCOM outpus multiple datasets. These datasets contain both dot-a (.a), dot-b (.b), and dot-txt (.txt) files. Dot-a files contain data written as 32-bit IEEE real values (idm*jdm). Dot-b files contain plain text metadata for each field in the dot-a file. Dot-txt files contain plain text data for a single cell for profiling purposes. Post-processing utilties are available in the `HYCOM-tools <https://github.com/HYCOM/HYCOM-tools>`_ repository.
-
-.. _HYCOM_OutputFiles:
-
-.. list-table:: *The following table describes HYCOM output files.*
-   :widths: 10 10
-   :header-rows: 1
-
-   * - Filename
-     - Description
-   * - archs.YYYY_DDD_HH.(a,b,txt)
-     - HYCOM surface archive data
-   * - archv.YYYY_DDD_HH.(a,b,txt)
-     - HYCOM archive data
-   * - restart_out.(a,b)
-     - HYCOM restart files
 
 .. _cice-out:
 

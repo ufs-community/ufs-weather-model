@@ -17,7 +17,7 @@ for those elements, are listed below:
 
    * The `Flexible Modeling System <https://www.gfdl.noaa.gov/fms/>`__ (:term:`FMS`) is a software framework for supporting the efficient development, construction, execution, and scientific interpretation of atmospheric, oceanic, and climate system models. It is used for functions such as parallelization. 
 
-   * `The Common-Community Physics Package <https://dtcenter.org/community-code/common-community-physics-package-ccpp>`__ (:term:`CCPP`), provides a framework and library of physics schemes, or :term:`parameterizations`, that support interoperable atmospheric physics. Atmospheric physics is a set of numerical methods approximating the effects of small-scale processes such as clouds, turbulence, radiation, and their interactions. 
+   * `The Common-Community Physics Package <https://dtcenter.org/software-tools/common-community-physics-package-ccpp>`__ (:term:`CCPP`), provides a framework and library of physics schemes, or :term:`parameterizations`, that support interoperable atmospheric physics. Atmospheric physics is a set of numerical methods approximating the effects of small-scale processes such as clouds, turbulence, radiation, and their interactions. 
 
    * `Stochastic physics <https://stochastic-physics.readthedocs.io/en/latest/>`__ schemes apply randomized perturbations to the physical tendencies, or physical parameters, of a model in order to compensate for model uncertainty. They include the Stochastic Kinetic Backscatter (SKEB) scheme, the Stochastically Perturbed Parameterization Tendencies (SPPT) scheme, the perturbed boundary layer humidity (SHUM) scheme, the Stochastically Perturbed Parameterizations (SPP) scheme, Land Surface Model SPP (LSM-SPP), and the cellular automata method (:cite:t:`BengtssonEtAl2020`).
 
@@ -33,7 +33,7 @@ for those elements, are listed below:
 
 The UFS Weather Model is currently included in two UFS Application releases: The UFS Short-Range Weather (:term:`SRW`) Application v3.0.0 release (April 2025) and the Land Data Assimilation (DA) System v2.0.0 release (November 2024). These UFS apps also contain pre- and post-processing components, a comprehensive build system, and workflows for configuration and execution of the application. The SRW App v3.0.0 documentation and details can be found `here <https://ufs-srweather-app.readthedocs.io/en/release-public-v3.0.0/>`__. The Land DA v2.0.0 documentation and details can be found `here <https://land-da-workflow.readthedocs.io/en/release-public-v2.0.0/>`__.
 
-The UFS WM code is portable and can be used with Linux or Mac operating systems and with Intel or GNU compilers. It has been tested on a variety of platforms widely used by atmospheric scientists, such as the NOAA Research Ursa system, the National Center for Atmospheric Research (:term:`NCAR`) Derecho system, and the Mississippi State University (MSU) Hercules system. 
+The UFS WM code is portable and can be used with Linux or Mac operating systems and with Intel oneAPI or GNU compilers. It has been tested on a variety of platforms widely used by atmospheric scientists, such as the NOAA Research Ursa system, the National Center for Atmospheric Research (:term:`NCAR`) Derecho system, and the Mississippi State University (MSU) Hercules system. 
 
 .. note::
 

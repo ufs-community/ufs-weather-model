@@ -1,6 +1,7 @@
 #!/bin/bash
-set -eux
+set -eu
 set -o pipefail
+[[ "${RTVERBOSE:-false}" == true ]] && set -x
 
 echo "PID=$$"
 SECONDS=0
@@ -52,9 +53,12 @@ cd "${PATHRT}"
 unset MODEL_CONFIGURE
 unset UFS_CONFIGURE
 
+# shellcheck disable=SC1090
 [[ -e ${RUNDIR_ROOT}/run_test_${TEST_ID}.env ]] && source "${RUNDIR_ROOT}/run_test_${TEST_ID}.env"
 source default_vars.sh
+# shellcheck disable=SC1090
 [[ -e ${RUNDIR_ROOT}/run_test_${TEST_ID}.env ]] && source "${RUNDIR_ROOT}/run_test_${TEST_ID}.env"
+# shellcheck disable=SC1090
 source "tests/${TEST_NAME}"
 
 rm -f "${PATHRT}/fail_test_${TEST_ID}"
@@ -79,7 +83,13 @@ echo "Test ${TEST_ID} ${TEST_DESCR}"
 source rt_utils.sh
 source atparse.bash
 
-rm -rf "${RUNDIR}"
+if [[ ${USE_CONTAINER:-false} == true && -d ${RUNDIR} ]]; then
+  # A community platform (-P) reuses a fixed RUNDIR_ROOT across runs; keep
+  # a prior test directory instead of clobbering it.
+  mv "${RUNDIR}" "${RUNDIR}_old_$(date +%Y%m%d%H%M)"
+else
+  rm -rf "${RUNDIR}"
+fi
 mkdir -p "${RUNDIR}"
 cd "${RUNDIR}"
 
@@ -87,57 +97,85 @@ cd "${RUNDIR}"
 # Make configure and run files
 ###############################################################################
 
-# FV3 executable:
-cp "${PATHRT}/fv3_${COMPILE_ID}.exe" "fv3.exe"
+# if this is a dry-run we skip copying the executable and loading modules
+if [[ ${DRY_RUN:-false} == false ]]; then
+  # FV3 executable:
+  cp "${PATHRT}/fv3_${COMPILE_ID}.exe" "fv3.exe"
 
-# modulefile for FV3 prerequisites:
-mkdir -p modulefiles
-if [[ ${MACHINE_ID} == linux ]]; then
-  cp "${PATHRT}/modules.fv3_${COMPILE_ID}" "./modulefiles/modules.fv3"
-else
-  cp "${PATHRT}/modules.fv3_${COMPILE_ID}.lua" "./modulefiles/modules.fv3.lua"
+  # modulefile for FV3 prerequisites:
+  mkdir -p modulefiles
+  if [[ ${MACHINE_ID} == linux ]]; then
+    cp "${PATHRT}/modules.fv3_${COMPILE_ID}" "./modulefiles/modules.fv3"
+  elif [[ ${MACHINE_ID} == container ]]; then
+    # Host-side runtime modulefile — loaded on the host before the container launches.
+    cp "${PATHTR}/modulefiles/ufs_container.runtime.lua"  "./modulefiles/modules.fv3.runtime.lua"
+    # Inside-container build/run modulefile — loaded by job_card inside the container.
+    if [[ -f "${PATHRT}/modules.fv3_${COMPILE_ID}.lua" ]]; then
+      cp "${PATHRT}/modules.fv3_${COMPILE_ID}.lua"                "./modulefiles/modules.fv3.lua"
+    elif [[ -f "${PATHTR}/modulefiles/ufs_container.${RT_COMPILER}.lua" ]]; then
+      cp "${PATHTR}/modulefiles/ufs_container.${RT_COMPILER}.lua"  "./modulefiles/modules.fv3.lua"
+    else
+      echo "ERROR: no inside-container build module found for COMPILE_ID=${COMPILE_ID}" >&2
+      echo "       Provide ${PATHRT}/modules.fv3_${COMPILE_ID}.lua" >&2
+      echo "       or ${PATHTR}/modulefiles/ufs_container.${RT_COMPILER}.lua" >&2
+      exit 1
+    fi
+  else
+    cp "${PATHRT}/modules.fv3_${COMPILE_ID}.lua" "./modulefiles/modules.fv3.lua"
+  fi
+  
+  cp "${PATHTR}/modulefiles/ufs_common.lua" "./modulefiles/."
+  
+  # Get the shell file that loads the "module" command and purges modules:
+  cp "${PATHRT}/module-setup.sh" "module-setup.sh"
+  
+  # Some system module or completion scripts reference unset variables, so
+  # nounset (set -u) is temporarily disabled while they are loaded.
+  set +u
+  case ${MACHINE_ID} in
+    wcoss2)
+      module load intel/19.1.3.304
+      module load craype/2.7.13 cray-mpich/8.1.12
+      module load netcdf-D/4.9.2
+      module load pnetcdf-D/1.12.2
+      module load hdf5-D/1.14.0
+      module load nccmp-D/1.9.0.1
+      ;;
+    nimbus)
+      module use /lfs/work/alexander_richert/stack/spack-stack/envs/nco-sci-oneapi-2026.1.0/modules_flat/Core
+      module use modulefiles
+      module load modules.fv3
+      ;;
+    gaeac5)
+      module use /ncrc/proj/epic/spack-stack/spack-stack-1.6.0/envs/unified-env/install/modulefiles/Core
+      module load stack-intel/2023.2.0 stack-cray-mpich/8.1.28
+      module load nccmp/1.9.0.1
+      ;;
+    gaeac6)
+      module use /ncrc/proj/epic/spack-stack/c6/spack-stack-1.9.2/envs/ue-intel-2023.2.0/install/modulefiles/Core
+      module load stack-intel/2023.2.0 stack-cray-mpich/8.1.30
+      module load nccmp/1.9.0.1
+      #module use modulefiles
+      #module load modules.fv3
+      #module load gcc-native/12.3
+      ;;
+    gaeac7)
+      module use /ncrc/proj/epic/spack-stack/c7/spack-stack-2.1.1/envs/ue-oneapi-2025.3.1/modules/Core
+      module load stack-intel-oneapi-compilers/2025.3.1
+      module load stack-cray-mpich/9.2.0
+      module load nccmp/1.11.0.0
+      ;;
+    container)
+      module use modulefiles
+      module load modules.fv3.runtime
+      ;;
+    *)
+      module use modulefiles
+      module load modules.fv3
+      ;;
+  esac
+  set -u
 fi
-cp "${PATHTR}/modulefiles/ufs_common.lua" "./modulefiles/."
-
-# Get the shell file that loads the "module" command and purges modules:
-cp "${PATHRT}/module-setup.sh" "module-setup.sh"
-
-case ${MACHINE_ID} in
-  wcoss2|acorn)
-    module load intel/19.1.3.304
-    module load craype/2.7.13 cray-mpich/8.1.12
-    module load netcdf-D/4.9.2
-    module load pnetcdf-D/1.12.2
-    module load hdf5-D/1.14.0
-    module load nccmp-D/1.9.0.1
-    ;;
-  s4)
-    module use /data/prod/jedi/spack-stack/spack-stack-1.4.1/envs/ufs-pio-2.5.10/install/modulefiles/Core
-    module load stack-intel/2021.5.0 stack-intel-oneapi-mpi/2021.5.0
-    module load miniconda/3.9.12
-    module load nccmp/1.9.0.1
-    ;;
-  noaacloud|frontera)
-    echo "No special nccmp load necessary"
-    ;;
-  gaeac5)
-    module use /ncrc/proj/epic/spack-stack/spack-stack-1.6.0/envs/unified-env/install/modulefiles/Core
-    module load stack-intel/2023.2.0 stack-cray-mpich/8.1.28
-    module load nccmp/1.9.0.1
-    ;;
-  gaeac6)
-    module use /ncrc/proj/epic/spack-stack/c6/spack-stack-1.9.2/envs/ue-intel-2023.2.0/install/modulefiles/Core
-    module load stack-intel/2023.2.0 stack-cray-mpich/8.1.30
-    module load nccmp/1.9.0.1
-    #module use modulefiles
-    #module load modules.fv3
-    #module load gcc-native/12.3
-    ;;
-  *)
-    module use modulefiles
-    module load modules.fv3
-    ;;
-esac
 
 # FV3_RUN could have multiple entry seperated by space
 if [[ -n "${FV3_RUN}" ]]; then
@@ -157,6 +195,12 @@ if [[ ${DO_UGWP_V1:-.false.} == .true. ]] ; then
 else
   export HIDE_UGWPV0=' '
   export HIDE_UGWPV1='!'
+fi
+
+if [[ ${GFSv17opn} == .true. && -z ${INPUTDATA_GFSv17opn:-} ]]; then
+  echo "ERROR: ${TEST_NAME} needs GFSv17 operational input data:" >&2
+  echo "       set INPUTDATA_GFSv17opn in the platform definition file (-P)" >&2
+  exit 1
 fi
 
 # Set IAU Global workflow related tags to ' '
@@ -268,6 +312,7 @@ if [[ "Q${FIELD_TABLE:-}" != Q ]]; then
   cp "${PATHRT}/parm/field_table/${FIELD_TABLE}" field_table
 fi
 
+if [[ ${DRY_RUN:-false} == false ]]; then
 # fix files
 if [[ ${FV3} == true ]]; then
   cp "${INPUTDATA_ROOT}"/FV3_fix/*.txt .
@@ -278,7 +323,7 @@ if [[ ${FV3} == true ]]; then
     cp "${INPUTDATA_ROOT}"/FV3_fix/*.grb .
   fi
 fi
-
+fi
 # NoahMP table file
 if [[ ${BMIC} == .true. ]]; then
   cp "${PATHRT}/parm/noahmptable-gefs.tbl" noahmptable.tbl
@@ -294,8 +339,15 @@ fi
 # Field Dictionary
 cp "${PATHRT}/parm/fd_ufs.yaml" fd_ufs.yaml
 
-# Set up the run directory
-source ./fv3_run
+if [[ ${DRY_RUN:-false} == false ]]; then
+   # Set up the run directory
+   # shellcheck disable=SC1091
+   source ./fv3_run
+else
+   # we need this because MOM_input is located in INPUT (see below)
+   # which is created in ./fv3_run, which we just skipped
+   mkdir -p INPUT
+fi
 
 if [[ ${CPLWAV} == .true. ]]; then
     if [[ ${GFSv17opn} == .false. ]]; then
@@ -364,6 +416,16 @@ if [[ ${CICE_PRESCRIBED} = 'true' ]]; then
   atparse < "${PATHRT}"/parm/ice_in.IN > ice_in
 fi
 
+if [[ -n "${CICE_NML_OVERRIDES:-}" ]]; then
+    for opt_file in ${CICE_NML_OVERRIDES}; do
+        if [[ -f "${opt_file}" ]]; then
+            "${PATHRT}"/parm/CICE_override.sh ice_in < "${opt_file}"
+        else
+            echo "WARNING: CICE_NML_OVERRIDE file not found: ${opt_file}"
+        fi
+    done
+fi
+
 if [[ ${CDEPS_INLINE} = 'true' ]]; then
   atparse < "${PATHRT}/parm/${CDEPS_INLINE_CONFIGURE:-stream.config.IN}" > stream.config
 fi
@@ -423,7 +485,7 @@ if [[ ${SCHEDULER} = 'pbs' ]]; then
   if [[ ${EXCLUSIVE_NODES} == .true. ]]; then
     export EXCLUSIVE_NODES_OPT="#PBS -l place=excl"
   fi
-    	  
+
   if [[ -e ${PATHRT}/fv3_conf/fv3_qsub.IN_${MACHINE_ID} ]]; then
     atparse < "${PATHRT}/fv3_conf/fv3_qsub.IN_${MACHINE_ID}" > job_card
   else
@@ -431,7 +493,7 @@ if [[ ${SCHEDULER} = 'pbs' ]]; then
     exit 1
   fi
 elif [[ ${SCHEDULER} = 'slurm' ]]; then
-  if [[ ${EXCLUSIVE_NODES} == .true. ]]; then 
+  if [[ ${EXCLUSIVE_NODES} == .true. ]]; then
     export EXCLUSIVE_NODES_OPT="#SBATCH --exclusive"
   fi
 
@@ -441,6 +503,46 @@ elif [[ ${SCHEDULER} = 'slurm' ]]; then
     echo "Looking for fv3_conf/fv3_slurm.IN_${MACHINE_ID} but it is not found. Exiting"
     exit 1
   fi
+elif [[ ${SCHEDULER:-none} = 'none' && ${MACHINE_ID} = 'container' ]]; then
+  # No job scheduler: write a run script with no scheduler headers.
+  # container_exec runs it inside the container.
+  MPI_LAUNCH=${MPI_LAUNCH:-mpirun}
+  # MPI/libfabric settings for the model run (not needed for compile).
+  # Host-dependent values are checked here, on the host, and written into job_card.
+  MPI_ENV="export FI_PROVIDER=tcp"
+  if [[ "${RT_COMPILER}" == oneapi ]]; then
+    if [[ -n "${FI_PROVIDER_PATH:-}" ]]; then
+      MPI_ENV+=$'\n'"export FI_PROVIDER_PATH=${FI_PROVIDER_PATH}"
+    fi
+  elif [[ "${RT_COMPILER}" == gnu ]]; then
+    MPI_ENV+=$'\n'"export PMIX_MCA_gds=hash"
+    MPI_ENV+=$'\n'"export PMIX_MCA_psec=native"
+    MPI_ENV+=$'\n'"export OMPI_MCA_btl=^openib"
+    if ip link show eth0 &>/dev/null; then
+      MPI_ENV+=$'\n'"export OMPI_MCA_btl_tcp_if_include=eth0"
+      MPI_ENV+=$'\n'"export OMPI_MCA_oob_tcp_if_include=eth0"
+    fi
+    MPI_ENV+=$'\n'"export OMPI_MCA_pml=ob1"
+    MPI_ENV+=$'\n'"export OMPI_MCA_btl_vader_single_copy_mechanism=none"
+    MPI_ENV+=$'\n'"export OMPI_MCA_mca_base_component_show_load_errors=0"
+  fi
+  # Unquoted heredoc: ${...} variables expand at write time.
+  cat > job_card << RUN_EOF
+#!/bin/bash
+set -e
+[[ "\${RTVERBOSE:-false}" == true ]] && set -x
+MACHINE_ID=container
+export OMP_NUM_THREADS=${THRD}
+export OMP_STACKSIZE=512M
+${MPI_ENV}
+source ${PWD}/module-setup.sh
+module purge
+module use ${PWD}/modulefiles
+module load modules.fv3
+module list
+${MPI_LAUNCH} -n ${TASKS} ./fv3.exe
+RUN_EOF
+  chmod u+x job_card
 fi
 
 # This "if" block is part of the rt.sh self-tests in error-test.conf.
@@ -451,27 +553,30 @@ if [[ "${JOB_SHOULD_FAIL:-NO}" == WHEN_COPYING ]] ; then
     false
 fi
 
+if [[ ${DRY_RUN:-false} == true ]]; then
+  exit 0
+fi
+
 ################################################################################
 # Submit test job
 ################################################################################
 export OMP_ENV=${OMP_ENV:-""}
-if [[ ${SCHEDULER} = 'none' ]]; then
+if [[ ${SCHEDULER:-none} = 'none' ]]; then
   ulimit -s unlimited
-  if [[ ${CI_TEST} = 'true' ]]; then
+  if [[ ${MACHINE_ID} = 'container' ]]; then
+    # No scheduler: run the model on this host, inside the container.
+    echo "NOTE: running ${TASKS} MPI tasks interactively inside container via ${MPI_LAUNCH}"
+    container_exec job_card
+  elif [[ ${CI_TEST} = 'true' ]]; then
     eval "${OMP_ENV}" redirect_out_err mpiexec -n "${TASKS}" ./fv3.exe
   else
     redirect_out_err mpiexec -n "${TASKS}" ./fv3.exe
   fi
-
+elif [[ ${ROCOTO} = 'false' ]]; then
+  submit_and_wait job_card
 else
-
-  if [[ ${ROCOTO} = 'false' ]]; then
-    submit_and_wait job_card
-  else
-    chmod u+x job_card
-    redirect_out_err ./job_card
-  fi
-
+  chmod u+x job_card
+  redirect_out_err ./job_card
 fi
 skip_check_results=${skip_check_results:-false}
 if [[ ${skip_check_results} == false ]]; then
@@ -493,6 +598,12 @@ if [[ ${skip_check_results} == false ]]; then
     #
     # --- regression test comparison
     #
+
+    # nccmp lives inside the container; run it there when applicable.
+    if [[ -n ${CONTAINER_IMG:-} ]]; then
+      find_container_bin
+    fi
+
     for i in ${LIST_FILES} ; do
       printf %s " Comparing ${i} ....." >> "${RT_LOG}"
       printf %s " Comparing ${i} ....."
@@ -511,14 +622,28 @@ if [[ ${skip_check_results} == false ]]; then
 
       else
         if [[ ${i##*.} == nc* ]] ; then
-          if [[ " orion hercules hera ursa wcoss2 acorn derecho gaeac5 gaeac6 jet s4 noaacloud frontera " =~ ${MACHINE_ID} ]]; then
+          # A container run (-P, MACHINE_ID=container) also uses nccmp, from
+          # inside the container (see the branch right below).
+          if [[ " orion hercules hera ursa wcoss2 nimbus derecho gaeac5 gaeac6 gaeac7 noaacloud container " =~ ${MACHINE_ID} ]]; then
             printf "USING NCCMP.." >> "${RT_LOG}"
             printf "USING NCCMP.."
               nccmp_args=(-d -S -q -f -B --Attribute=checksum --warn=format)
               if [[ ${CMP_DATAONLY} == false ]]; then nccmp_args+=("-g"); fi
               if [[ -n "${nccmp_exclude// }" ]]; then nccmp_args+=("${nccmp_exclude}"); fi
               if [[ -n "${nccmp_exclude_attr// }" ]]; then nccmp_args+=("${nccmp_exclude_attr}"); fi
-              nccmp "${nccmp_args[@]}" "${RTPWD}/${CNTL_DIR}_${RT_COMPILER}/${i}" "${RUNDIR}/${i}" > "${i}_nccmp.log" 2>&1 && d=$? || d=$?
+              if [[ -n ${CONTAINER_IMG:-} ]]; then
+                "${CONTAINERBIN}" exec "${BIND_FLAGS[@]}" "${CONTAINER_IMG}" bash -c "
+                  set -e
+                  MACHINE_ID=container
+                  source ${PWD}/module-setup.sh
+                  module purge
+                  module use ${PWD}/modulefiles
+                  module load modules.fv3
+                  nccmp ${nccmp_args[*]} '${RTPWD}/${CNTL_DIR}_${RT_COMPILER}/${i}' '${RUNDIR}/${i}'
+                " > "${i}_nccmp.log" 2>&1 && d=$? || d=$?
+              else
+                nccmp "${nccmp_args[@]}" "${RTPWD}/${CNTL_DIR}_${RT_COMPILER}/${i}" "${RUNDIR}/${i}" > "${i}_nccmp.log" 2>&1 && d=$? || d=$?
+              fi
               if [[ ${d} -ne 0 && ${d} -ne 1 ]]; then
                 printf "....ERROR" >> "${RT_LOG}"
                 printf "....ERROR"
@@ -602,7 +727,8 @@ else
   } >> "${RT_LOG}"
 fi
 
-if [[ ${SCHEDULER} != 'none' ]]; then
+# Written by the batch job card, or by container_exec when there is no scheduler.
+if [[ -f ${RUNDIR}/job_timestamp.txt ]]; then
   cat "${RUNDIR}/job_timestamp.txt" >> "${LOG_DIR}/${JBNME}_timestamp.txt"
 fi
 

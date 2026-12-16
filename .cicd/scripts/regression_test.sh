@@ -7,9 +7,6 @@ export ACCNR=epic
 
 export account="-a ${ACCNR}"
 export workflow="-e"
-	#[[ ${UFS_PLATFORM} =  jet         ]] && workflow="-r"
-	#[[ ${UFS_PLATFORM} =  hera        ]] && workflow="-r"
-	#[[ ${UFS_PLATFORM} =~ clusternoaa ]] && workflow=""
 
 export opt="-l"
 export suite="rt.conf"
@@ -29,16 +26,10 @@ UFS_MODEL_DIR=$(realpath "${SCRIPTS_DIR}/../..")
 readonly UFS_MODEL_DIR
 echo "UFS MODEL DIR: ${UFS_MODEL_DIR}"
 
-export CC=${CC:-mpicc}
-export CXX=${CXX:-mpicxx}
-export FC=${FC:-mpif90}
-
 BUILD_DIR=${BUILD_DIR:-${UFS_MODEL_DIR}/build}
 TESTS_DIR=${TESTS_DIR:-${UFS_MODEL_DIR}/tests}
 
 pwd
-ls -al .cicd/*
-ls -al ${TESTS_DIR}/rt.sh
 
 function regression_test() {
 	local machine=${1:-${NODE_NAME}}
@@ -53,22 +44,7 @@ function regression_test() {
 	cd tests
 		pwd
 
-		[[ ${UFS_PLATFORM} =~ clusternoaa ]] && echo "export BL_DATE=20240426" > bl_date.conf || cat bl_date.conf
-
-		mkdir -p logs/
-		BL_DATE=$(cut -d '=' -f2 bl_date.conf)
-		export BL_DATE
-
-		if [[ ${machine} =~ "Jet" ]]
-		then
-		    echo "Running regression tests on ${machine}"
-		    export dprefix=/lfs5/NAGAPE/${ACCNR}/${USER}
-		    sed 's|/lfs4/HFIP/${ACCNR}/${USER}|/lfs4/HFIP/hfv3gfs/${USER}|g' -i rt.sh
-		    sed 's|/lfs5/HFIP/${ACCNR}/${USER}|/lfs5/NAGAPE/${ACCNR}/${USER}|g' -i rt.sh
-		    local workflow="-r"
-		    ./rt.sh -a "${ACCNR}" "${workflow}" "${opt}" "${suite}" | tee "${WORKSPACE}/tests/logs/RT-run-${machine}.log"
-		    status=${PIPESTATUS[0]}
-		elif [[ ${machine} =~ "Hercules" ]]
+		if [[ ${machine} =~ "Hercules" ]]
 		then
 		    echo "Running regression tests on ${machine}"
 		    export dprefix=/work2/noaa/${ACCNR}/${USER}
@@ -81,16 +57,15 @@ function regression_test() {
 		    git remote -v
 		    git fetch --no-recurse-submodules origin
 		    git reset FETCH_HEAD --hard
-		    cd .. && cd .. && cd ..
+		    cd ../../..
 		    pwd
 		    cp "$(dirname "${WORKSPACE}")/RegressionTests_${machine_id}.log" "${WORKSPACE}/tests/logs/"
-		    cd ${WORKSPACE}/tests/
+		    cd "${WORKSPACE}/tests/"
 		elif [[ ${machine} =~ "Orion" ]]
 		then
 		    echo "Running regression tests on ${machine}"
 		    cd ..
-		    #module load git/2.28.0
-			git --version
+		    git --version
 		    git submodule update --init --recursive
 		    cd tests
 		    export dprefix=/work2/noaa/${ACCNR}/${USER}
@@ -102,10 +77,10 @@ function regression_test() {
 		    git remote -v
 		    git fetch --no-recurse-submodules origin
 		    git reset FETCH_HEAD --hard
-		    cd .. && cd .. && cd ..
+		    cd ../../..
 		    pwd
 		    cp "$(dirname "${WORKSPACE}")/RegressionTests_${machine_id}.log" "${WORKSPACE}/tests/logs/"
-		    cd ${WORKSPACE}/tests/
+		    cd "${WORKSPACE}/tests/"
 		elif [[ ${machine} =~ "Gaea" ]]
 		then
 		    echo "Running regression tests on ${machine}"
@@ -117,16 +92,15 @@ function regression_test() {
 		    git remote -v
 		    git fetch --no-recurse-submodules origin
 		    git reset FETCH_HEAD --hard
-		    cd .. && cd .. && cd ..
+		    cd ../../..
 		    pwd
 		    cp "$(dirname "${WORKSPACE}")/RegressionTests_${machine_id}.log" "${WORKSPACE}/tests/logs/"
-		    cd ${WORKSPACE}/tests/
-		elif [[ ${machine} =~ "Hera" ]]
+		    cd "${WORKSPACE}/tests/"
+		elif [[ ${machine} =~ "Ursa" ]]
 		then
 		    echo "Running regression tests on ${machine}"
 		    export ACCNR=epic
-		    sed "s|QUEUE=batch|QUEUE=windfall|g" -i rt.sh
-		    local workflow="-r"
+		    local workflow="-e"
 		    ./rt.sh -a "${ACCNR}" "${workflow}" "${opt}" "${suite}" | tee "${WORKSPACE}/tests/logs/RT-run-${machine}.log"
 		    status=${PIPESTATUS[0]}
 		    cd logs/
@@ -134,14 +108,15 @@ function regression_test() {
 		    git remote -v
 		    git fetch --no-recurse-submodules origin
 		    git reset FETCH_HEAD --hard
-		    cd .. && cd .. && cd ..
+		    cd ../../..
 		    pwd
 		    cp "$(dirname "${WORKSPACE}")/RegressionTests_${machine_id}.log" "${WORKSPACE}/tests/logs/"
-		    cd ${WORKSPACE}/tests/
+		    cd "${WORKSPACE}/tests/"
 		elif [[ ${machine} =~ "Derecho" ]]
 		then
 		    echo "Running regression tests on ${machine}"
 		    export ACCNR=nral0032
+		    local workflow="-e"
 		    ./rt.sh -a "${ACCNR}" "${workflow}" "${opt}" "${suite}" | tee "${WORKSPACE}/tests/logs/RT-run-${machine}.log"
 		    status=${PIPESTATUS[0]}
 		    cd logs/
@@ -149,10 +124,10 @@ function regression_test() {
 		    git remote -v
 		    git fetch --no-recurse-submodules origin
 		    git reset FETCH_HEAD --hard
-		    cd .. && cd .. && cd ..
+		    cd ../../..
 		    pwd
 		    cp "$(dirname "${WORKSPACE}")/RegressionTests_${machine_id}.log" "${WORKSPACE}/tests/logs/"
-		    cd ${WORKSPACE}/tests/
+		    cd "${WORKSPACE}/tests/"
 		else
 		    echo "Running regression tests on ${machine}"
 		    local workflow="-r"
@@ -160,10 +135,10 @@ function regression_test() {
 		    status=${PIPESTATUS[0]}
 		fi
 
-	cd ${WORKSPACE}
+	cd "${WORKSPACE}"
 
 	echo "Testing concluded for ${machine}. status=${status}"
-	return ${status}
+	return "${status}"
 }
 
 regression_test "${machine}"

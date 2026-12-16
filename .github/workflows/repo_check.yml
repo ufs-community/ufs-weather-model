@@ -1,0 +1,46 @@
+name: Repo Check
+on:
+  pull_request:
+    branches:
+      - develop
+env:
+  app: Accept:application/vnd.github.v3+json
+  base_url: $GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs
+  AUTH: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  pre:
+    name: Preprocess
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Share helper id
+        run: echo -n ${{ github.run_id }} >~/id_file
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 #v6.1.0
+        with:
+          path: ~/id_file
+          key: helperid-${{ github.event.workflow_run.id }}
+
+  repocheck:
+    name: Repo check
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Check up-to-dateness and post comment
+        run: |
+          trap 'echo "exit-code=$?" >> "$GITHUB_OUTPUT"' EXIT
+          head_sha=${{ github.event.pull_request.head.sha }}
+          head_brc=${{ github.event.pull_request.head.ref }}
+          head_url=${{ github.event.pull_request.head.repo.html_url }}
+          git clone -q -b $head_brc $head_url .
+          git checkout -q $head_sha
+          git submodule -q update --init --recursive
+          cd ${{ github.workspace }}/tests/ci
+          url=$GITHUB_API_URL/repos/$GITHUB_REPOSITORY
+          pr_number=$(curl -sS -H $app $url/pulls \
+            | jq -r '.[] | select(.head.sha == "'"$head_sha"'") | .number')
+          echo "pr_number is $pr_number"
+          pr_uid=${{ github.event.pull_request.head.repo.owner.login }}
+          echo "pr_uid is $pr_uid"
+          ./repo_check.sh

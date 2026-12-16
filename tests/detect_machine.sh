@@ -19,9 +19,6 @@ fi
 
 # First detect w/ hostname
 case $(hostname -f) in
-
-  adecflow0[12].acorn.wcoss2.ncep.noaa.gov)  MACHINE_ID=acorn ;; ### acorn
-  alogin0[123].acorn.wcoss2.ncep.noaa.gov)    MACHINE_ID=acorn ;; ### acorn
   clogin0[1-9].cactus.wcoss2.ncep.noaa.gov)  MACHINE_ID=wcoss2 ;; ### cactus01-9
   clogin10.cactus.wcoss2.ncep.noaa.gov)      MACHINE_ID=wcoss2 ;; ### cactus10
   dlogin0[1-9].dogwood.wcoss2.ncep.noaa.gov) MACHINE_ID=wcoss2 ;; ### dogwood01-9
@@ -31,6 +28,8 @@ case $(hostname -f) in
   gaea5[1-8].ncrc.gov) MACHINE_ID=gaeac5 ;; ### gaea51-58
   gaea6[1-8])          MACHINE_ID=gaeac6 ;; ### gaea61-68
   gaea6[1-8].ncrc.gov) MACHINE_ID=gaeac6 ;; ### gaea61-68
+  gaea7[1-8])          MACHINE_ID=gaeac7 ;; ### gaea71-78
+  gaea7[1-8].ncrc.gov) MACHINE_ID=gaeac7 ;; ### gaea71-78
 
   hfe0[1-9]) MACHINE_ID=hera ;; ### hera01-09
   hfe1[0-2]) MACHINE_ID=hera ;; ### hera10-12
@@ -41,11 +40,6 @@ case $(hostname -f) in
   ufe03) MACHINE_ID=ursa ;; ### ursa
   ufe04) MACHINE_ID=ursa ;; ### ursa
   uecflow01) MACHINE_ID=ursa ;; ### ursaecflow01
-
-  s4-submit.ssec.wisc.edu) MACHINE_ID=s4 ;; ### s4
-
-  fe[1-8]) MACHINE_ID=jet ;; ### jet01-8
-  tfe[12]) MACHINE_ID=jet ;; ### tjet1-2
 
   Orion-login-[1-4].HPC.MsState.Edu) MACHINE_ID=orion ;; ### orion1-4
 
@@ -60,10 +54,14 @@ case $(hostname -f) in
   derecho7.hsn.de.hpc.ucar.edu) MACHINE_ID=derecho ;; ### derecho7
   derecho8.hsn.de.hpc.ucar.edu) MACHINE_ID=derecho ;; ### derecho8
   
-  login[1-4].frontera.tacc.utexas.edu) MACHINE_ID=frontera ;; ### frontera1-4
-  c*.frontera.tacc.utexas.edu) MACHINE_ID=frontera ;; ### frontera compute 
+  ip-*) MACHINE_ID=aws-ec2 ;; ### aws-ec2
+  compute-dy-*) MACHINE_ID=aws-ec2 ;; ### aws-ec2
+  processing-dy-*) MACHINE_ID=aws-ec2 ;; ### aws-ec2
 
   discover3[1-5].prv.cube) MACHINE_ID=discover ;; ### discover31-35
+
+  wcoss3-login-*.internal) MACHINE_ID=nimbus ;; ### nimbus
+
   *) MACHINE_ID=UNKNOWN ;;  # Unknown platform
 esac
 
@@ -82,22 +80,14 @@ if [[ -d /opt/spack-stack && -v SINGULARITY_CONTAINER ]]; then
   # We are in a container
   MACHINE_ID=container
 fi
-
 # If MACHINE_ID is no longer UNKNNOWN, return it
 if [[ "${MACHINE_ID}" != "UNKNOWN" ]]; then
   return
 fi
-
 # Try searching based on paths since hostname may not match on compute nodes
 if [[ -d /lfs/h3 ]]; then
   # We are on NOAA Cactus or Dogwood
   MACHINE_ID=wcoss2
-elif [[ -d /lfs/h1 && ! -d /lfs/h3 ]]; then
-  # We are on NOAA TDS Acorn
-  MACHINE_ID=acorn
-elif [[ -d /mnt/lfs1 ]]; then
-  # We are on NOAA Jet
-  MACHINE_ID=jet
 elif [[ -d /scratch3 ]]; then
   # We are on NOAA Hera or Ursa
   mount=$(findmnt -n -o SOURCE /home)   
@@ -122,12 +112,15 @@ elif [[ -d /gpfs/f5 && -d /ncrc ]]; then
 elif [[ -d /gpfs/f6 && -d /ncrc ]]; then
   # We are on GAEA C6.
   MACHINE_ID=gaeac6
-elif [[ -d /data/prod ]]; then
-  # We are on SSEC's S4
-  MACHINE_ID=s4
+elif [[ -d /gpfs/f7 && -d /ncrc ]]; then
+  # We are on GAEA C7.
+  MACHINE_ID=gaeac7
 elif [[ -d /opt/spack-stack && -v SINGULARITY_CONTAINER ]]; then
   # We are in a container
   MACHINE_ID=container
+elif [[ -d /opt/spack-stack && -d /lustre ]]; then
+  # We are on aws-ec2.
+  MACHINE_ID=aws-ec2
 else
   echo WARNING: UNKNOWN PLATFORM 1>&2
 fi

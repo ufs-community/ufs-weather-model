@@ -11,10 +11,9 @@ die() { echo "$@" >&2; exit 1; }
 usage() {
   set +x #No reason to print out a bunch of echo statements here
   echo
-  echo "Usage: $0 -a <account> | -b <file> | -c | -d | -e | -h | -k | -l <file> | -m | -n <name> | -o | -r | -v | -w"
+  echo "Usage: $0 -a <account> | -c | -d | -e | -h | -k | -l <file> | -m | -n <name> | -o | -P <container.def> | -r | -s <file> | -v | -w | -x"
   echo
   echo "  -a  <account> to use on for HPC queue"
-  echo "  -b  create new baselines only for tests listed in <file>"
   echo "  -c  create new baseline results"
   echo "  -d  delete run directories that are not used by other tests"
   echo "  -e  use ecFlow workflow manager"
@@ -24,9 +23,15 @@ usage() {
   echo "  -m  compare against new baseline results"
   echo "  -n  run single test <name>"
   echo "  -o  compile only, skip tests"
+  echo "  -P  <container.def> build and run in a container on a platform defined"
+  echo "      in <container.def>. By default this option is a portability"
+  echo "      check only (no baseline comparison); -c/-m create/compare against a"
+  echo "      baseline under that platform's own \$RUNDIR_ROOT/REGRESSION_TEST"
   echo "  -r  use Rocoto workflow manager"
+  echo "  -s  run only the subset of tests listed in <file>"
   echo "  -v  verbose output"
   echo "  -w  for weekly_test, skip comparing baseline results"
+  echo "  -x  dry-run"
   echo
 }
 
@@ -54,13 +59,13 @@ update_rtconf() {
   }
 
   # This script will update the rt.conf ($TESTS_FILE) if needed by the
-  # -b or -n options being called/used.
+  # -s or -n options being called/used.
 
-  # THE USER CHOSE THE -b OPTION
-  if [[ ${NEW_BASELINES_FILE} != '' ]]; then
-    [[ -s "${NEW_BASELINES_FILE}" ]] || die "${NEW_BASELINES_FILE} is empty, exiting..."
+  # THE USER CHOSE THE -s OPTION
+  if [[ ${TEST_SUBSET_FILE} != '' ]]; then
+    [[ -s "${TEST_SUBSET_FILE}" ]] || die "${TEST_SUBSET_FILE} is empty, exiting..."
     TEST_WITH_COMPILE=()
-    readarray -t TEST_WITH_COMPILE < "${NEW_BASELINES_FILE}"
+    readarray -t TEST_WITH_COMPILE < "${TEST_SUBSET_FILE}"
   # else USER CHOSE THE -n OPTION
   elif [[ ${RUN_SINGLE_TEST} == true ]]; then
     TEST_WITH_COMPILE=("${SRT_NAME} ${SRT_COMPILER}")
@@ -131,7 +136,7 @@ update_rtconf() {
               CORRECT_LINE[1]=$(awk -F'RUN|RUN' '{print $2}' <<< "${dep_line}")
               CORRECT_LINE[2]=$(awk -F'RUN|RUN' '{print $3}' <<< "${dep_line}")
 
-              if [[ ${RT_COMPILER_IN} == "intel" ]]; then
+              if [[ ${RT_COMPILER_IN} == "intel" || ${RT_COMPILER_IN} == "oneapi" ]]; then
                 echo "RUN ${CORRECT_LINE[1]}" >> "${RT_TEMP_CONF}"
               elif [[ ${RT_COMPILER_IN} == "gnu" ]]; then
                 echo "RUN ${CORRECT_LINE[2]}" >> "${RT_TEMP_CONF}"
@@ -152,16 +157,46 @@ update_rtconf() {
   fi
 }
 
+print_results() {
+  [[ -z "${1:-}" ]] && return 0
+  local -n failures="${1}"
+  if [[ "${#failures[@]}" -ne "0" ]]; then
+    if [[ "${1}" == "ASSOCIATED_COMPILE_FAILED" ]]; then
+      local category="ASSOCIATED COMPILE FAILED: TESTS NOT RUN"
+    else
+      local category="${1//_/ }"
+    fi
+
+    echo "${category} " >> "${REGRESSIONTEST_LOG}"
+    echo "" >> "${REGRESSIONTEST_LOG}"
+    for item in "${failures[@]}"; do
+      echo "  * ${item}" >> "${REGRESSIONTEST_LOG}"
+    done
+    echo "" >> "${REGRESSIONTEST_LOG}"
+  fi
+}
+
 generate_log() {
   echo "rt.sh: Generating Regression Testing Log..."
   COMPILE_COUNTER=0
-  FAILED_COMPILES=()
+  FAILED_COMPILES=0
   TEST_COUNTER=0
-  FAILED_TESTS=()
-  SKIPPED_TESTS=()
+  FAILED_TESTS=0
+  SKIPPED_TESTS=0
   FAILED_TEST_ID=()
-  FAILED_COMPILE_LOGS=()
-  FAILED_TEST_LOGS=()
+  UNABLE_TO_START_COMPILE=()
+  UNABLE_TO_FINISH_COMPILE=()
+  COMPILE_DISK_QUOTA_ISSUE=()
+  COMPILE_TIMED_OUT=()
+  TESTS_SKIPPED_FOR_COMPILE_FAIL=()
+  DOES_NOT_GENERATE_BASELINE=()
+  ASSOCIATED_COMPILE_FAILED=()
+  UNABLE_TO_START_TEST=()
+  MISSING_BASELINE=()
+  BASELINE_NOT_IDENTICAL=()
+  RUN_DID_NOT_COMPLETE=()
+  TEST_DISK_QUOTA_ISSUE=()
+  TEST_TIMED_OUT=()
   TEST_CHANGES_LOG="test_changes.list"
   TEST_END_TIME="$(date '+%Y%m%d %T')"
   GIT_HASHES=$(git rev-parse HEAD)
@@ -197,14 +232,20 @@ RT.SH OPTIONS USED:
 EOF
 
   [[ -n ${ACCNR} ]] && echo "* (-a) - HPC PROJECT ACCOUNT: ${ACCNR}" >> "${REGRESSIONTEST_LOG}"
-  [[ -n ${NEW_BASELINES_FILE} ]] && echo "* (-b) - NEW BASELINES FROM FILE: ${NEW_BASELINES_FILE}" >> "${REGRESSIONTEST_LOG}"
+  [[ -n ${TEST_SUBSET_FILE} ]] && echo "* (-s) - RUN TESTS FROM FILE: ${TEST_SUBSET_FILE}" >> "${REGRESSIONTEST_LOG}"
   [[ ${CREATE_BASELINE} == true ]] && echo "* (-c) - CREATE NEW BASELINES" >> "${REGRESSIONTEST_LOG}"
   [[ ${DEFINE_CONF_FILE} == true ]] && echo "* (-l) - USE CONFIG FILE: ${TESTS_FILE}" >> "${REGRESSIONTEST_LOG}"
   [[ ${RTPWD_NEW_BASELINE} == true ]] && echo "* (-m) - COMPARE AGAINST CREATED BASELINES" >> "${REGRESSIONTEST_LOG}"
   [[ ${RUN_SINGLE_TEST} == true ]] && echo "* (-n) - RUN SINGLE TEST: ${SINGLE_OPTS}" >> "${REGRESSIONTEST_LOG}"
   [[ ${COMPILE_ONLY} == true ]]&& echo "* (-o) - COMPILE ONLY, SKIP TESTS" >> "${REGRESSIONTEST_LOG}"
+  if [[ ${USE_CONTAINER} == true ]]; then
+    platform_baseline_note="no baseline comparison (portability check)"
+    [[ ${CREATE_BASELINE} == true ]] && platform_baseline_note="creating baseline at ${NEW_BASELINE}"
+    [[ ${RTPWD_NEW_BASELINE} == true ]] && platform_baseline_note="comparing against baseline at ${RTPWD}"
+    echo "* (-P) - COMMUNITY PLATFORM: ${MACHINE_ID} (${CONTAINER_DEF_FILE}); ${platform_baseline_note}" >> "${REGRESSIONTEST_LOG}"
+  fi
   [[ ${delete_rundir} == true ]] && echo "* (-d) - DELETE RUN DIRECTORY" >> "${REGRESSIONTEST_LOG}"
-  [[ ${skip_check_results} == true ]] && echo "* (-w) - SKIP RESULTS CHECK" >> "${REGRESSIONTEST_LOG}"
+  [[ ${skip_check_results} == true && ${USE_CONTAINER} == false ]] && echo "* (-w) - SKIP RESULTS CHECK" >> "${REGRESSIONTEST_LOG}"
   [[ ${KEEP_RUNDIR} == true ]] && echo "* (-k) - KEEP RUN DIRECTORY" >> "${REGRESSIONTEST_LOG}"
   [[ ${ROCOTO} == true ]] && echo "* (-r) - USE ROCOTO" >> "${REGRESSIONTEST_LOG}"
   [[ ${ECFLOW} == true ]] && echo "* (-e) - USE ECFLOW" >> "${REGRESSIONTEST_LOG}"
@@ -242,6 +283,11 @@ EOF
         [[ ${CMACHINES} =~ ${MACHINE_ID} ]] && valid_compile=true
       fi
 
+      if [[ ${USE_CONTAINER} == true && ${valid_compile} == true ]]; then
+        RT_COMPILER=${COMPILER}
+        resolve_container_image || valid_compile=false
+      fi
+
       if [[ ${valid_compile} == true ]]; then
         COMPILE_COUNTER=$((COMPILE_COUNTER+1))
         FAIL_LOG=""
@@ -250,28 +296,61 @@ EOF
         COMPILE_TIME=""
         RT_COMPILE_TIME=""
         COMPILE_WARNINGS=""
-        if [[ ! -f "${LOG_DIR}/compile_${COMPILE_ID}.log" ]]; then
+
+        if [[ ${USE_CONTAINER} == true && ! -f "${LOG_DIR}/compile_${COMPILE_ID}.log" \
+              && -x "${PATHTR}/tests/fv3_${COMPILE_ID}.exe" ]]; then
+          # A community platform (-P) run skips a compile whose executable is
+          # already present; this is not a failure, and its tests still run.
+          COMPILE_RESULT="SKIPPED: EXECUTABLE ALREADY PRESENT"
+          COMPILE_COUNTER=$((COMPILE_COUNTER-1))
+        elif [[ ! -f "${LOG_DIR}/compile_${COMPILE_ID}.log" ]]; then
           COMPILE_RESULT="FAILED: UNABLE TO START COMPILE"
           FAIL_LOG="N/A"
+          UNABLE_TO_START_COMPILE+=("${COMPILE_ID}")
         elif [[ -f fail_compile_${COMPILE_ID} ]]; then
           COMPILE_RESULT="FAILED: UNABLE TO FINISH COMPILE"
           FAIL_LOG="${LOG_DIR}/compile_${COMPILE_ID}.log"
+          UNABLE_TO_FINISH_COMPILE+=("${COMPILE_ID}")
           if grep -q "quota" "${LOG_DIR}/compile_${COMPILE_ID}.log"; then
             COMPILE_RESULT="FAILED: DISK QUOTA ISSUE"
             FAIL_LOG="${LOG_DIR}/compile_${COMPILE_ID}.log"
+            COMPILE_DISK_QUOTA_ISSUE+=("${COMPILE_ID}")
           elif grep -q "TIME LIMIT" "${RUNDIR_ROOT}/compile_${COMPILE_ID}/err"; then
             COMPILE_RESULT="FAILED: COMPILE TIMED OUT"
             FAIL_LOG="${RUNDIR_ROOT}/compile_${COMPILE_ID}/err"
+            COMPILE_TIMED_OUT+=("${COMPILE_ID}")
           fi
         else
           COMPILE_RESULT="PASS"
-          if [[ ${COMPILER} == "intel" ]]; then
+          if [[ ${COMPILER} == "oneapi" ]]; then
+            # Fortran (ifort/ifx) uses Intel-style messages: "file.F90(12): warning #6843: ..."
+            COMPILE_NUM_WARNINGS=$(grep -c ": warning #" "${RUNDIR_ROOT}/compile_${COMPILE_ID}/err" || true)
+            COMPILE_NUM_REMARKS=$(grep -c ": remark #" "${RUNDIR_ROOT}/compile_${COMPILE_ID}/err" || true)
+            # C/C++ (icx/icpx) is Clang-based: "file.c:12:5: warning: ..."
+            COMPILE_NUM_C_WARNINGS=$(grep -cE "^[^ ]+:[0-9]+:[0-9]+: warning: " "${RUNDIR_ROOT}/compile_${COMPILE_ID}/err" || true)
+            if [[ ${COMPILE_NUM_WARNINGS} -gt 0 || ${COMPILE_NUM_REMARKS} -gt 0 || ${COMPILE_NUM_C_WARNINGS} -gt 0 ]]; then
+               COMPILE_WARNINGS+=" ("
+               [[ ${COMPILE_NUM_WARNINGS}   -gt 0 ]] && COMPILE_WARNINGS+=" ${COMPILE_NUM_WARNINGS} warnings"
+               [[ ${COMPILE_NUM_REMARKS}    -gt 0 ]] && COMPILE_WARNINGS+=" ${COMPILE_NUM_REMARKS} remarks"
+               [[ ${COMPILE_NUM_C_WARNINGS} -gt 0 ]] && COMPILE_WARNINGS+=" ${COMPILE_NUM_C_WARNINGS} C/C++ warnings"
+               COMPILE_WARNINGS+=" )"
+            fi
+          elif [[ ${COMPILER} == "intel" ]]; then
+            # Legacy Intel classic (ifort/icc), kept for backward compatibility:
+            # both use Intel-style messages: "file.F90(12): warning #6843: ..."
             COMPILE_NUM_WARNINGS=$(grep -c ": warning #" "${RUNDIR_ROOT}/compile_${COMPILE_ID}/err" || true)
             COMPILE_NUM_REMARKS=$(grep -c ": remark #" "${RUNDIR_ROOT}/compile_${COMPILE_ID}/err" || true)
             if [[ ${COMPILE_NUM_WARNINGS} -gt 0 || ${COMPILE_NUM_REMARKS} -gt 0 ]]; then
                COMPILE_WARNINGS+=" ("
                [[ ${COMPILE_NUM_WARNINGS} -gt 0 ]] && COMPILE_WARNINGS+=" ${COMPILE_NUM_WARNINGS} warnings"
                [[ ${COMPILE_NUM_REMARKS}  -gt 0 ]] && COMPILE_WARNINGS+=" ${COMPILE_NUM_REMARKS} remarks"
+               COMPILE_WARNINGS+=" )"
+            fi
+          elif [[ ${COMPILER} == "gnu" ]]; then
+            COMPILE_NUM_WARNINGS=$(grep -c "^Warning: " "${RUNDIR_ROOT}/compile_${COMPILE_ID}/err" || true)
+            if [[ ${COMPILE_NUM_WARNINGS} -gt 0 ]]; then
+               COMPILE_WARNINGS+=" ("
+               [[ ${COMPILE_NUM_WARNINGS} -gt 0 ]] && COMPILE_WARNINGS+=" ${COMPILE_NUM_WARNINGS} warnings"
                COMPILE_WARNINGS+=" )"
             fi
           fi
@@ -294,8 +373,7 @@ EOF
         fi
         echo >> "${REGRESSIONTEST_LOG}"
         echo "${COMPILE_RESULT} -- COMPILE '${COMPILE_ID}' [${RT_COMPILE_TIME}, ${COMPILE_TIME}]${COMPILE_WARNINGS}" >> "${REGRESSIONTEST_LOG}"
-        [[ -n ${FAIL_LOG} ]] && FAILED_COMPILES+=("COMPILE ${COMPILE_ID}: ${COMPILE_RESULT}")
-        [[ -n ${FAIL_LOG} ]] && FAILED_COMPILE_LOGS+=("${FAIL_LOG}")
+        [[ -n ${FAIL_LOG} ]] && ((FAILED_COMPILES+=1))
       fi
 
     elif [[ ${line} =~ RUN ]]; then
@@ -319,6 +397,11 @@ EOF
         [[ ${RMACHINES} =~ ${MACHINE_ID} ]] && valid_test=true
       fi
 
+      if [[ ${USE_CONTAINER} == true && ${valid_test} == true ]]; then
+        RT_COMPILER=${COMPILER}
+        resolve_container_image || valid_test=false
+      fi
+
       if [[ ${valid_test} == true ]]; then
         TEST_COUNTER=$((TEST_COUNTER+1))
         GETMEMFROMLOG=""
@@ -330,36 +413,45 @@ EOF
         RT_TEST_MEM=""
         if [[ ${CREATE_BASELINE} == true && ${GEN_BASELINE} != "baseline" ]]; then
           TEST_RESULT="SKIPPED: TEST DOES NOT GENERATE BASELINE"
-          SKIPPED_TESTS+=("TEST ${TEST_NAME}_${COMPILER}: ${TEST_RESULT}")
+          ((SKIPPED_TESTS+=1))
+          DOES_NOT_GENERATE_BASELINE+=("${TEST_NAME}_${COMPILER}")
         elif [[ ${COMPILE_RESULT} =~ FAILED ]]; then
           TEST_RESULT="SKIPPED: ASSOCIATED COMPILE FAILED"
-          SKIPPED_TESTS+=("TEST ${TEST_NAME}_${COMPILER}: ${TEST_RESULT}")
+          ((SKIPPED_TESTS+=1))
+          TESTS_SKIPPED_FOR_COMPILE_FAIL+=("${TEST_NAME} ${COMPILER}")
+          ASSOCIATED_COMPILE_FAILED+=("${TEST_NAME}_${COMPILER}")
+          # Switch to associated_compile_failed? ^
         elif [[ ! -f "${LOG_DIR}/run_${TEST_NAME}_${COMPILER}.log" ]]; then
           TEST_RESULT="FAILED: UNABLE TO START TEST"
           FAIL_LOG="N/A"
+          UNABLE_TO_START_TEST+=("${TEST_NAME} ${COMPILER}")
         elif [[ -f fail_test_${TEST_NAME}_${COMPILER} ]]; then
-          if [[ -f "${LOG_DIR}/rt_${TEST_NAME}_${COMPILER}.log" ]]; then
-            if grep -q "FAIL" "${LOG_DIR}/rt_${TEST_NAME}_${COMPILER}.log"; then
-              TEST_RESULT="FAILED: UNABLE TO COMPLETE COMPARISON"
+          if grep -q "quota" "${LOG_DIR}/run_${TEST_NAME}_${COMPILER}.log"; then
+            TEST_RESULT="FAILED: DISK QUOTA ISSUE"
+            FAIL_LOG="${LOG_DIR}/run_${TEST_NAME}_${COMPILER}.log"
+            TEST_DISK_QUOTA_ISSUE+=("${TEST_NAME} ${COMPILER}")
+          elif grep -q "TIME LIMIT" "${RUNDIR_ROOT}/${TEST_NAME}_${COMPILER}/err"; then
+            TEST_RESULT="FAILED: TEST TIMED OUT"
+            FAIL_LOG="${RUNDIR_ROOT}/${TEST_NAME}_${COMPILER}/err"
+            TEST_TIMED_OUT+=("${TEST_NAME} ${COMPILER}")
+          elif [[ -f "${LOG_DIR}/rt_${TEST_NAME}_${COMPILER}.log" ]]; then
+            if grep -q "MISSING baseline" "${LOG_DIR}/rt_${TEST_NAME}_${COMPILER}.log"; then
+              TEST_RESULT="FAILED: MISSING BASELINE"
               FAIL_LOG="${LOG_DIR}/run_${TEST_NAME}_${COMPILER}.log"
+              MISSING_BASELINE+=("${TEST_NAME} ${COMPILER}")
+            elif grep -q "NOT IDENTICAL" "${LOG_DIR}/rt_${TEST_NAME}_${COMPILER}.log"; then
+              TEST_RESULT="FAILED: BASELINE NOT IDENTICAL"
+              FAIL_LOG="${LOG_DIR}/rt_${TEST_NAME}_${COMPILER}.log"
+              BASELINE_NOT_IDENTICAL+=("${TEST_NAME} ${COMPILER}")
             # We need to catch a "PASS" in rt_*.log even if a fail_test_* files exists
             # I am not sure why this can happen.
             elif grep -q "PASS" "${LOG_DIR}/rt_${TEST_NAME}_${COMPILER}.log"; then
               TEST_RESULT="PASS"
-            else
-              TEST_RESULT="FAILED: UNSUCCESSFUL BASELINE COMPARISON"
-              FAIL_LOG="${LOG_DIR}/rt_${TEST_NAME}_${COMPILER}.log"
             fi
           else
             TEST_RESULT="FAILED: RUN DID NOT COMPLETE"
             FAIL_LOG="${LOG_DIR}/run_${TEST_NAME}_${COMPILER}.log"
-          fi
-          if grep -q "quota" "${LOG_DIR}/run_${TEST_NAME}_${COMPILER}.log"; then
-            TEST_RESULT="FAILED: DISK QUOTA ISSUE"
-            FAIL_LOG="${LOG_DIR}/run_${TEST_NAME}_${COMPILER}.log"
-          elif grep -q "TIME LIMIT" "${RUNDIR_ROOT}/${TEST_NAME}_${COMPILER}/err"; then
-            TEST_RESULT="FAILED: TEST TIMED OUT"
-            FAIL_LOG="${RUNDIR_ROOT}/${TEST_NAME}_${COMPILER}/err"
+            RUN_DID_NOT_COMPLETE+=("${TEST_NAME} ${COMPILER}")
           fi
         else
           TEST_RESULT="PASS"
@@ -386,8 +478,7 @@ EOF
         fi
 
         echo "${TEST_RESULT} -- TEST '${TEST_NAME}_${COMPILER}' [${RT_TEST_TIME}, ${TEST_TIME}](${RT_TEST_MEM} MB)" >> "${REGRESSIONTEST_LOG}"
-        [[ -n ${FAIL_LOG} ]] && FAILED_TESTS+=("TEST ${TEST_NAME}_${COMPILER}: ${TEST_RESULT}")
-        [[ -n ${FAIL_LOG} ]] && FAILED_TEST_LOGS+=("${FAIL_LOG}")
+        [[ -n ${FAIL_LOG} ]] && ((FAILED_TESTS+=1))
         [[ -n ${FAIL_LOG} ]] && FAILED_TEST_ID+=("${TEST_NAME} ${COMPILER}")
       fi
     fi
@@ -401,37 +492,62 @@ SYNOPSIS:
 Starting Date/Time: ${TEST_START_TIME}
 Ending Date/Time: ${TEST_END_TIME}
 Total Time: ${elapsed_time}
-Compiles Completed: $((COMPILE_COUNTER-${#FAILED_COMPILES[@]}))/${COMPILE_COUNTER}
-Tests Completed: $((TEST_COUNTER-${#FAILED_TESTS[@]}-${#SKIPPED_TESTS[@]}))/${TEST_COUNTER}
+Compiles Completed: $((COMPILE_COUNTER-FAILED_COMPILES))/${COMPILE_COUNTER}
+Tests Completed: $((TEST_COUNTER-FAILED_TESTS-SKIPPED_TESTS))/${TEST_COUNTER}
+
+LOGPATH: ${LOG_DIR}
+  * Compile logs located at: compile_<compile_name>_<compiler>.log
+  * Test logs located at: run_<test_name>_<compiler>.log
+
 EOF
   # PRINT FAILED COMPILES
-  if [[ "${#FAILED_COMPILES[@]}" -ne "0" ]]; then
-    echo "Failed Compiles:" >> "${REGRESSIONTEST_LOG}"
-    for i in "${!FAILED_COMPILES[@]}"; do
-      echo "* ${FAILED_COMPILES[${i}]}" >> "${REGRESSIONTEST_LOG}"
-      echo "-- LOG: ${FAILED_COMPILE_LOGS[${i}]}" >> "${REGRESSIONTEST_LOG}"
-    done
+  if [[ ${FAILED_COMPILES} -gt 0 ]]; then
+    {
+      echo ""
+      echo "*** FAILED COMPILES ***"
+      echo "" 
+    } >> "${REGRESSIONTEST_LOG}"
   fi
+
+  print_results UNABLE_TO_START_COMPILE
+  print_results UNABLE_TO_FINISH_COMPILE
+  print_results COMPILE_DISK_QUOTA_ISSUE
+  print_results COMPILE_TIMED_OUT
+
 
   # PRINT FAILED TESTS
-  if [[ "${#FAILED_TESTS[@]}" -ne "0" ]]; then
-
-    echo "Failed Tests:" >> "${REGRESSIONTEST_LOG}"
-    for j in "${!FAILED_TESTS[@]}"; do
-      echo "* ${FAILED_TESTS[${j}]}" >> "${REGRESSIONTEST_LOG}"
-      echo "-- LOG: ${FAILED_TEST_LOGS[${j}]}" >> "${REGRESSIONTEST_LOG}"
-    done
-
+  if [[ ${FAILED_TESTS} -gt 0 ]]; then
+    {
+      echo ""
+      echo "*** FAILED TESTS ***"
+      echo ""
+    } >> "${REGRESSIONTEST_LOG}"
   fi
 
+  print_results RUN_DID_NOT_COMPLETE
+  print_results TEST_DISK_QUOTA_ISSUE
+  print_results TEST_TIMED_OUT
+  print_results UNABLE_TO_START_TEST
+  print_results BASELINE_NOT_IDENTICAL
+  print_results MISSING_BASELINE
+  print_results ASSOCIATED_COMPILE_FAILED
+  print_results DOES_NOT_GENERATE_BASELINE
+
   # WRITE FAILED_TEST_ID LIST TO TEST_CHANGES_LOG
-  if [[ "${#FAILED_TESTS[@]}" -ne "0" ]]; then
+  if [[ ${FAILED_TESTS} -gt 0 ]]; then
     for item in "${FAILED_TEST_ID[@]}"; do
       echo "${item}" >> "${TEST_CHANGES_LOG}"
     done
   fi
 
-  if [[ "${#FAILED_COMPILES[@]}" -eq "0" && "${#FAILED_TESTS[@]}" -eq "0" ]]; then
+  # WRITE TESTS WHOSE ASSOCIATED COMPILE FAILED TO TEST_CHANGES_LOG
+  if [[ "${#TESTS_SKIPPED_FOR_COMPILE_FAIL[@]}" -ne "0" ]]; then
+    for item in "${TESTS_SKIPPED_FOR_COMPILE_FAIL[@]}"; do
+      echo "${item}" >> "${TEST_CHANGES_LOG}"
+    done
+  fi
+
+  if [[ ${FAILED_COMPILES} -eq 0 && ${FAILED_TESTS} -eq 0 ]]; then
     cat << EOF >> "${REGRESSIONTEST_LOG}"
 
 NOTES:
@@ -443,26 +559,107 @@ Result: SUCCESS
 ====END OF ${MACHINE_ID^^} REGRESSION TESTING LOG====
 EOF
     echo "Performing Cleanup..."
-    rm -f fv3_*.x fv3_*.exe modules.fv3_* modulefiles/modules.fv3_* keep_tests.tmp
-    [[ ${KEEP_RUNDIR} == false ]] && rm -rf "${RUNDIR_ROOT}" && rm "${PATHRT}/run_dir"
+    # With -P -k, keep fv3_*.exe and their modules.fv3_* files in ./tests so
+    # that a later -P run can reuse them and skip the compile step.
+    if [[ ${USE_CONTAINER} == true && ${KEEP_RUNDIR} == true ]]; then
+      rm -f fv3_*.x keep_tests.tmp
+    else
+      rm -f fv3_*.x fv3_*.exe modules.fv3_* modulefiles/modules.fv3_* keep_tests.tmp
+    fi
+    # A community platform's (-P) RUNDIR_ROOT is the user's own persistent
+    # platform directory, not a throwaway rt_$$ one -- and NEW_BASELINE now
+    # lives under it, so auto-deleting it here would destroy a baseline a
+    # -c run just created. Never auto-delete it; -k is irrelevant for -P.
+    [[ ${KEEP_RUNDIR} == false && ${USE_CONTAINER} == false ]] && rm -rf "${RUNDIR_ROOT}" && rm "${PATHRT}/run_dir"
     [[ ${ROCOTO} == true ]] && rm -f "${ROCOTO_XML}" "${ROCOTO_DB}" "${ROCOTO_STATE}" ./*_lock.db
     [[ ${TEST_35D} == true ]] && rm -f tests/cpld_bmark*_20*
-    echo "REGRESSION TEST RESULT: SUCCESS"
+    # A community platform (-P) reports per-compile/per-test PASS/FAIL to the
+    # console (see the COMPILE/TEST SUMMARY block above) and the full
+    # per-item + SYNOPSIS breakdown to ${REGRESSIONTEST_LOG} above, same as
+    # Tier-1 -- but not this one aggregate console verdict.
+    [[ ${USE_CONTAINER} == true ]] || echo "REGRESSION TEST RESULT: SUCCESS"
   else
     cat << EOF >> "${REGRESSIONTEST_LOG}"
 
 NOTES:
 A file '${TEST_CHANGES_LOG}' was generated with list of all failed tests.
-You can use './rt.sh -c -b test_changes.list' to create baselines for the failed tests.
+You can use './rt.sh -c -s test_changes.list' to create baselines for the failed tests.
 If you are using this log as a pull request verification, please commit '${TEST_CHANGES_LOG}'.
 
 Result: FAILURE
 
 ====END OF ${MACHINE_ID^^} REGRESSION TESTING LOG====
 EOF
-    echo "REGRESSION TEST RESULT: FAILURE"
+    [[ ${USE_CONTAINER} == true ]] || echo "REGRESSION TEST RESULT: FAILURE"
   fi
 
+}
+
+# Resolves RT_CONTAINER_IMG and MPI_LAUNCH for the current RT_COMPILER;
+# returns 1 if no container image is set for the line's compiler.
+resolve_container_image() {
+  case ${RT_COMPILER} in
+    oneapi)
+      RT_CONTAINER_IMG=${RT_CONTAINER_IMG_ONEAPI}
+      MPI_LAUNCH=${RT_MPI_LAUNCH_ONEAPI}
+      ;;
+    gnu)
+      RT_CONTAINER_IMG=${RT_CONTAINER_IMG_GNU}
+      MPI_LAUNCH=${RT_MPI_LAUNCH_GNU}
+      ;;
+    *)
+      RT_CONTAINER_IMG=''
+      ;;
+  esac
+
+  [[ -n ${RT_CONTAINER_IMG} ]] || return 1
+  [[ -f ${PATHTR}/modulefiles/ufs_container.${RT_COMPILER}.lua ]] \
+    || die "modulefiles/ufs_container.${RT_COMPILER}.lua not found under ${PATHTR}"
+  [[ -f ${PATHTR}/modulefiles/ufs_container.runtime.lua ]] \
+    || die "modulefiles/ufs_container.runtime.lua not found under ${PATHTR}"
+  return 0
+}
+
+# Sources a -P platform definition file (KEY=value assignments) and checks
+# its required keys. A few keys are copied to rt.sh's own names, e.g.
+# CONTAINER_IMG_ONEAPI -> RT_CONTAINER_IMG_ONEAPI.
+parse_platform_def() {
+  local file=$1
+  # shellcheck disable=SC1090
+  source "${file}" || die "${file}: failed to source platform definition file"
+
+  MACHINE_ID=${PLATFORM_NAME:-}
+  RT_CONTAINER_IMG_ONEAPI=${CONTAINER_IMG_ONEAPI:-}
+  RT_CONTAINER_IMG_GNU=${CONTAINER_IMG_GNU:-}
+  CONTAINER_BIND_DIRS=${BIND_DIRS:-}
+  PLATFORM_TPN=${TPN:-}
+  SCHEDULER=${SCHEDULER:-}
+  PARTITION=${PARTITION:-}
+  QUEUE=${QUEUE:-}
+  RT_MPI_LAUNCH_ONEAPI=${MPI_LAUNCH_ONEAPI:-mpiexec}
+  RT_MPI_LAUNCH_GNU=${MPI_LAUNCH_GNU:-mpirun}
+  RUNDIR_ROOT=${RUNDIR_ROOT:-}
+  INPUTDATA_ROOT=${INPUTDATA_ROOT:-}
+  INPUTDATA_ROOT_WW3=${INPUTDATA_ROOT_WW3:-}
+  INPUTDATA_LM4=${INPUTDATA_LM4:-}
+  INPUTDATA_GFSv17opn=${INPUTDATA_GFSv17opn:-}
+  # Optional: only needed to use -r/-e with -P.
+  ROCOTO_SCHEDULER=${ROCOTO_SCHEDULER:-}
+  WORKFLOW_MODULE_CMD=${WORKFLOW_MODULE_CMD:-}
+
+  [[ ${MACHINE_ID} == container ]] || die "${file}: PLATFORM_NAME must be 'container', got '${MACHINE_ID}'"
+  [[ -n ${RT_CONTAINER_IMG_ONEAPI}${RT_CONTAINER_IMG_GNU} ]] \
+    || die "${file}: set at least one of CONTAINER_IMG_ONEAPI, CONTAINER_IMG_GNU"
+  # A wrong path must stop the run here, not silently skip that compiler's tests.
+  local img
+  for img in "${RT_CONTAINER_IMG_ONEAPI}" "${RT_CONTAINER_IMG_GNU}"; do
+    [[ -z ${img} || -f ${img} ]] || die "${file}: container image not found: ${img}"
+  done
+  [[ -n ${PLATFORM_TPN} ]] || die "${file}: TPN is required"
+  [[ ${PLATFORM_TPN} =~ ^[0-9]+$ ]] || die "${file}: TPN must be numeric, got '${PLATFORM_TPN}'"
+  [[ -n ${SCHEDULER} ]] || die "${file}: SCHEDULER is required"
+  [[ -n ${RUNDIR_ROOT} ]] || die "${file}: RUNDIR_ROOT is required"
+  [[ -n ${INPUTDATA_ROOT} ]] || die "${file}: INPUTDATA_ROOT is required"
 }
 
 create_or_run_compile_task() {
@@ -481,7 +678,16 @@ export ECFLOW=${ECFLOW}
 export REGRESSIONTEST_LOG=${REGRESSIONTEST_LOG}
 export LOG_DIR=${LOG_DIR}
 export RTVERBOSE=${RTVERBOSE}
+export CONTAINER_IMG=${RT_CONTAINER_IMG}
+export CONTAINER_BIND_FLAGS="${CONTAINER_BIND_FLAGS}"
+export USE_CONTAINER=${USE_CONTAINER}
 EOF
+
+  if [[ ${USE_CONTAINER} == true ]]; then
+    cat << EOF >> "${RUNDIR_ROOT}/compile_${COMPILE_ID}.env"
+export TPN=${PLATFORM_TPN:-}
+EOF
+  fi
 
   if [[ ${ROCOTO} == true ]]; then
     rocoto_create_compile_task
@@ -490,7 +696,13 @@ EOF
   else
     echo "rt.sh: Running compile ${COMPILE_ID}"
     ./run_compile.sh "${PATHRT}" "${RUNDIR_ROOT}" "${MAKE_OPT}" "${COMPILE_ID}" > "${LOG_DIR}/compile_${COMPILE_ID}.log" 2>&1
-    echo "rt.sh: Compile ${COMPILE_ID} completed."
+    if [[ -f "${PATHRT}/fail_compile_${COMPILE_ID}" ]]; then
+      echo "rt.sh: Compile ${COMPILE_ID} FAIL -- see ${LOG_DIR}/compile_${COMPILE_ID}.log"
+      COMPILE_FAILED+=("${COMPILE_ID}")
+    else
+      echo "rt.sh: Compile ${COMPILE_ID} PASS"
+      COMPILE_PASSED+=("${COMPILE_ID}")
+    fi
   fi
 
   RT_SUFFIX=""
@@ -533,8 +745,10 @@ rt_trap() {
 
 cleanup() {
   echo "rt.sh: Cleaning up..."
-  awk_info=$(awk '{print $2}' < "${LOCKDIR}/PID")
-  [[ ${awk_info} == "$$" ]] && rm -rf "${LOCKDIR}"
+  if [[ -e ${LOCKDIR}/PID ]]; then
+    awk_info=$(awk '{print $2}' < "${LOCKDIR}/PID")
+    [[ ${awk_info} == "$$" ]] && rm -rf "${LOCKDIR}"
+  fi
   [[ ${ECFLOW:-false} == true ]] && ecflow_stop
   trap 0
   echo "rt.sh: Exiting."
@@ -557,20 +771,13 @@ cd "${PATHRT}"
 PATHTR=$( cd "${PATHRT}/.." && pwd )
 readonly PATHTR
 
-# make sure only one instance of rt.sh is running
+# Single-instance lock path; created below once -P is known (a
+# community platform run does not use it -- see near ACCNR check).
 readonly LOCKDIR="${PATHRT}"/lock
 HOSTNAME_IN=$(hostname)
-if mkdir "${LOCKDIR}" ; then
-  echo "${HOSTNAME_IN}" $$ > "${LOCKDIR}/PID"
-else
-  echo "Only one instance of rt.sh can be running at a time"
-  exit 1
-fi
 
-source detect_machine.sh
+ls -l detect_machine.sh rt_utils.sh
 source rt_utils.sh
-# shellcheck disable=SC1091
-source module-setup.sh
 
 CREATE_BASELINE=false
 ROCOTO=false
@@ -583,21 +790,39 @@ export delete_rundir=false
 COMPILE_ONLY=false
 RTPWD_NEW_BASELINE=false
 TESTS_FILE='rt.conf'
-NEW_BASELINES_FILE=''
+TEST_SUBSET_FILE=''
 DEFINE_CONF_FILE=false
 RUN_SINGLE_TEST=false
 RTVERBOSE=false
 export RTVERBOSE
 export STOP_ECFLOW_AT_END=false
+export DRY_RUN=false
 ACCNR=${ACCNR:-""}
 
-while getopts ":a:b:cl:mn:dwkreovh" opt; do
+# -P <container.def>: build/run in a container on a platform defined in
+# <container.def>, with MACHINE_ID=container.
+CONTAINER_BIND_DIRS=''
+PLATFORM_TPN=''
+RT_CONTAINER_IMG=''
+RT_CONTAINER_IMG_ONEAPI=''
+RT_CONTAINER_IMG_GNU=''
+RT_MPI_LAUNCH_ONEAPI=''
+RT_MPI_LAUNCH_GNU=''
+
+USE_CONTAINER=false
+CONTAINER_DEF_FILE=''
+# Optional; only set if -P's file declares them, needed
+# only to use -r/-e with -P.
+ROCOTO_SCHEDULER=''
+WORKFLOW_MODULE_CMD=''
+
+while getopts ":a:cl:mn:dwkP:reovhxs:" opt; do
   case ${opt} in
     a)
       ACCNR=${OPTARG}
       ;;
-    b)
-      NEW_BASELINES_FILE=${OPTARG}
+    s)
+      TEST_SUBSET_FILE=${OPTARG}
       ;;
     c)
       CREATE_BASELINE=true
@@ -609,6 +834,11 @@ while getopts ":a:b:cl:mn:dwkreovh" opt; do
       ;;
     o)
       COMPILE_ONLY=true
+      ;;
+    P)
+      USE_CONTAINER=true
+      CONTAINER_DEF_FILE=${OPTARG}
+      [[ -s ${CONTAINER_DEF_FILE} ]] || die "${CONTAINER_DEF_FILE} empty or not found, exiting..."
       ;;
     m)
       # redefine RTPWD to point to newly created baseline outputs
@@ -625,8 +855,8 @@ while getopts ":a:b:cl:mn:dwkreovh" opt; do
       SRT_NAME="${SINGLE_OPTS[0]}"
       SRT_COMPILER="${SINGLE_OPTS[1]}"
 
-      if [[ "${SRT_COMPILER}" != "intel" ]] && [[ "${SRT_COMPILER}" != "intelllvm" ]] && [[ "${SRT_COMPILER}" != "gnu" ]]; then
-        die "COMPILER MUST BE 'intel' OR 'intelllvm' OR 'gnu'"
+      if [[ "${SRT_COMPILER}" != "intel" ]] && [[ "${SRT_COMPILER}" != "oneapi" ]] && [[ "${SRT_COMPILER}" != "gnu" ]]; then
+        die "COMPILER MUST BE 'intel' OR 'oneapi' OR 'gnu'"
       fi
       ;;
     d)
@@ -651,6 +881,9 @@ while getopts ":a:b:cl:mn:dwkreovh" opt; do
     v)
       RTVERBOSE=true
       ;;
+    x)
+      DRY_RUN=true
+      ;;
     h)
       usage
       die ""
@@ -674,8 +907,23 @@ done
 [[ ${KEEP_RUNDIR} == true && ${delete_rundir} == true ]] && die "-k and -d options cannot be used at the same time"
 [[ ${ECFLOW} == true && ${ROCOTO} == true ]] && die "-r and -e options cannot be used at the same time"
 [[ ${CREATE_BASELINE} == true && ${RTPWD_NEW_BASELINE} == true ]] && die "-c and -m options cannot be used at the same time"
-#B&N not run together
-[[ ${NEW_BASELINES_FILE} != '' && ${RUN_SINGLE_TEST} == true ]] && die "-b and -n options cannot be used at the same time"
+#S&N not run together
+[[ ${TEST_SUBSET_FILE} != '' && ${RUN_SINGLE_TEST} == true ]] && die "-s and -n options cannot be used at the same time"
+# A community platform (-P) run is sequential by default; -c/-m create/
+# compare a baseline under the platform's own RUNDIR_ROOT rather than a
+# Tier-1 DISKNM baseline area. -r/-e are also allowed (see the
+# ROCOTO_SCHEDULER check once the -P file itself is parsed, below).
+
+if [[ ${DRY_RUN} == true ]]; then
+   [[ ${TEST_SUBSET_FILE} == '' ]] || die "-x should not be used with -s"
+   [[ ${CREATE_BASELINE} == false ]] || die "-x should not be used with -c"
+   [[ ${delete_rundir} == false ]] || die "-x should not be used with -d"
+   [[ ${ECFLOW} == false ]] || die "-x should not be used with -e"
+   [[ ${RTPWD_NEW_BASELINE} == false ]] || die "-x should not be used with -m"
+   [[ ${COMPILE_ONLY} == false ]] || die "-x should not be used with -o"
+   [[ ${ROCOTO} == false ]] || die "-x should not be used with -r"
+   [[ ${skip_check_results} == false ]] || die "-x should not be used with -w"
+fi
 
 if [[ ${RTVERBOSE} == true ]]; then
   set -x
@@ -686,13 +934,51 @@ if [[ -z "${ACCNR}" ]]; then
   exit 1
 fi
 
+# make sure only one instance of rt.sh is running 
+if [[ ${USE_CONTAINER} == false ]]; then
+  if mkdir "${LOCKDIR}" ; then
+    echo "${HOSTNAME_IN}" $$ > "${LOCKDIR}/PID"
+  else
+    echo "Only one instance of rt.sh can be running at a time"
+    exit 1
+  fi
+fi
+
+if [[ ${USE_CONTAINER} == true ]]; then
+  parse_platform_def "${CONTAINER_DEF_FILE}"
+  if [[ ${ROCOTO} == true && -z ${ROCOTO_SCHEDULER:-} ]]; then
+    die "-P with -r requires ROCOTO_SCHEDULER in ${CONTAINER_DEF_FILE}"
+  fi
+else
+  source detect_machine.sh
+  # shellcheck disable=SC1091
+  source module-setup.sh
+fi
+
 # Display the machine and account using the format detect_machine.sh used:
 echo "Machine: ${MACHINE_ID}"
 echo "Account: ${ACCNR}"
 
+if [[ ${USE_CONTAINER} == true ]]; then
+  # Community platform: no per-host case block -- everything came from the
+  # -P file. Fill in what unrelated downstream code still references.
+  DISKNM=''
+  STMP=${RUNDIR_ROOT}
+  PTMP=${RUNDIR_ROOT}
+  COMPILE_QUEUE=${QUEUE}
+  TPN=${PLATFORM_TPN}
+  # Default -P behavior is a pure portability check (build+run only, no
+  # comparison). -c (create a baseline) and -m (compare against one) opt
+  # into real baseline interaction; otherwise comparison stays skipped.
+  if [[ ${CREATE_BASELINE} == true || ${RTPWD_NEW_BASELINE} == true ]]; then
+    export skip_check_results=false
+  else
+    export skip_check_results=true
+  fi
+else
 case ${MACHINE_ID} in
-  wcoss2|acorn)
-    echo "rt.sh: Setting up WCOSS2/Acorn"
+  wcoss2)
+    echo "rt.sh: Setting up WCOSS2"
     if [[ "${ECFLOW:-false}" == true ]] ; then
       module load ecflow/5.6.0.13
     fi
@@ -709,6 +995,26 @@ case ${MACHINE_ID} in
     PTMP="/lfs/h2/emc/ptmp"
     SCHEDULER="pbs"
     ;;
+  nimbus)
+    echo "rt.sh: Setting up NIMBUS..."
+    if [[ "${ECFLOW:-false}" == true ]] ; then
+      module use /lfs/work/alexander_richert/stack/spack-stack/envs/nco-core-gcc-11.5.0/modules_flat/Core
+      module load python
+      module load python-venv
+      module load ecflow
+      ECF_HOST=$(hostname) 
+      ECF_PORT="$(( 1500 + $(id -u) % 30000 ))"
+    fi
+    QUEUE="compute"
+    COMPILE_QUEUE="compute"
+    PARTITION="compute"
+    dprefix=${dprefix:-"/home/${USER}"}
+    DISKNM="/work/data"
+    STMP="${dprefix}/RT_BASELINE"
+    PTMP="${dprefix}/RT_RUNDIRS"
+    SCHEDULER="slurm"
+  ;;
+
   gaeac5)
     echo "rt.sh: Setting up gaea c5..."
     if [[ "${ROCOTO:-false}" == true ]] ; then
@@ -771,6 +1077,36 @@ case ${MACHINE_ID} in
 
     SCHEDULER="slurm"
     ;;
+  gaeac7)
+    echo "rt.sh: Setting up gaea c7..."
+    if [[ "${ROCOTO:-false}" == true ]] ; then
+      module use /ncrc/proj/epic/c7/modulefiles
+      module load rocoto/1.3.7
+      ROCOTO_SCHEDULER="slurm"
+    fi
+
+    module use /ncrc/proj/epic/spack-stack/c7/spack-stack-2.2.0/envs/ue-oneapi-2025.3.1/modules/Core/
+    module load stack-intel-oneapi-compilers/2025.3.1
+    module load stack-cray-mpich/9.2.0
+    module load python/3.13.13
+
+    if [[ "${ECFLOW:-false}" == true ]] ; then
+      module load ecflow/5.18.0
+      ECF_HOST=$(hostname)
+      ECF_PORT=$(( $(id -u) + 1500 ))
+      export ECF_PORT ECF_HOST
+    fi
+
+    DISKNM=/gpfs/f7/epic/world-shared/role.epic/UFS-WM_RT
+    QUEUE=normal
+    COMPILE_QUEUE=normal
+    PARTITION=c7
+    dprefix=${dprefix:-/gpfs/f7/${ACCNR}/proj-shared/${USER}}
+    STMP=${STMP:-${dprefix}/RT_BASELINE}
+    PTMP=${PTMP:-${dprefix}/RT_RUNDIRS}
+
+    SCHEDULER="slurm"
+    ;;
   hera)
     echo "rt.sh: Setting up hera..."
     if [[ "${ROCOTO:-false}" == true ]] ; then
@@ -820,7 +1156,6 @@ case ${MACHINE_ID} in
     PTMP="${PTMP:-${dprefix}/RT_RUNDIRS}"
 
     SCHEDULER=slurm
-
     ;;
   orion)
     echo "rt.sh: Setting up orion..."
@@ -878,67 +1213,6 @@ case ${MACHINE_ID} in
     cp fv3_conf/fv3_slurm.IN_hercules fv3_conf/fv3_slurm.IN
     cp fv3_conf/compile_slurm.IN_hercules fv3_conf/compile_slurm.IN
     ;;
-  jet)
-    echo "rt.sh: Setting up jet..."
-    CurJetOS=$(lsb_release -is)
-    echo "=======Running on ${CurJetOS}======="
-    if [[ ${CurJetOS} == "CentOS" ]]; then
-    echo "=======Please, move to Rocky8 node fe[5-8]======="
-    exit 1
-    fi
-
-    if [[ "${ROCOTO:-false}" == true ]] ; then
-      module load rocoto
-      ROCOTO_SCHEDULER="slurm"
-    fi
-
-    if [[ "${ECFLOW:-false}" == true ]] ; then
-      module load ecflow/5.11.4
-    fi
-    module use /contrib/spack-stack/spack-stack-1.6.0/envs/unified-env-rocky8/install/modulefiles/Core
-    module load stack-intel/2021.5.0
-    module load stack-python/3.10.13
-
-    QUEUE="batch"
-    COMPILE_QUEUE="batch"
-    PARTITION="xjet"
-    DISKNM="/lfs5/HFIP/hfv3gfs/role.epic/RT"
-    dprefix="${dprefix:-/lfs5/HFIP/${ACCNR}/${USER}}"
-    STMP="${STMP:-${dprefix}/RT_BASELINE}"
-    PTMP="${PTMP:-${dprefix}/RT_RUNDIRS}"
-
-    SCHEDULER="slurm"
-    ;;
-  s4)
-    echo "rt.sh: Setting up s4..."
-    if [[ "${ROCOTO:-false}" == true ]] ; then
-      module load rocoto/1.3.2
-      ROCOTO_SCHEDULER=slurm
-    fi
-    if [[ "${ECFLOW:-false}" == true ]] ; then
-      module load ecflow/5.6.0
-    fi
-    module load miniconda/3.8-s4
-
-    module use /data/prod/jedi/spack-stack/modulefiles
-    if [[ "${ECFLOW:-false}" == true ]] ; then
-      module load ecflow/5.8.4
-      ECF_HOST=$(hostname)
-      ECF_PORT="$(( $(id -u) + 1500 ))"
-      export ECF_PORT ECF_HOST
-    fi
-
-    QUEUE="s4"
-    COMPILE_QUEUE="s4"
-
-    PARTITION="s4"
-    dprefix=${dprefix:-"/data/prod"}
-    DISKNM="${dprefix}/emc.nemspara/RT"
-    STMP="/scratch/short/users"
-    PTMP="/scratch/users"
-
-    SCHEDULER="slurm"
-    ;;
   derecho)
     echo "rt.sh: Setting up derecho..."
     if [[ "${ROCOTO:-false}" == true ]] ; then
@@ -989,35 +1263,38 @@ case ${MACHINE_ID} in
     PTMP="${dprefix}/stmp2"
     SCHEDULER="slurm"
     ;;
-  frontera)
-    echo "rt.sh: Setting up frontera..."
-    set -x
-    export PYTHONPATH=
-    if [[ "${ECFLOW:-false}" == true ]] ; then
-      ECFLOW_START=
-    fi
-    QUEUE=development
-    COMPILE_QUEUE=development
-    PARTITION=
-    dprefix="${SCRATCH}/frontera"
-    DISKNM="/work2/01118/tg803972/frontera/RT"
-    STMP=${dprefix}
-    PTMP=${dprefix}
-    SCHEDULER=slurm
-    export MPIEXEC="ibrun"
-    export MPIEXECOPTS=
-    ;;
   *)
     die "Unknown machine ID, please edit detect_machine.sh file"
     ;;
 esac
+fi
 
-mkdir -p "${STMP}/${USER}"
+# Resolve CONTAINER_BIND_DIRS into apptainer/singularity "-B dir" flags once.
+CONTAINER_BIND_FLAGS=''
+if [[ -n ${CONTAINER_BIND_DIRS} ]]; then
+  IFS=',' read -r -a _container_bind_dirs <<< "${CONTAINER_BIND_DIRS}"
+  for _dir in "${_container_bind_dirs[@]}"; do
+    CONTAINER_BIND_FLAGS="${CONTAINER_BIND_FLAGS} -B ${_dir}"
+  done
+fi
 
-NEW_BASELINE=${STMP}/${USER}/FV3_RT/REGRESSION_TEST
+if [[ ${USE_CONTAINER} == true ]]; then
+  # Baselines for a community platform (-P) live directly under its own
+  # RUNDIR_ROOT, not nested under a Tier-1-style STMP/USER/FV3_RT path.
+  NEW_BASELINE=${RUNDIR_ROOT}/REGRESSION_TEST
+else
+  mkdir -p "${STMP}/${USER}"
+  NEW_BASELINE=${STMP}/${USER}/FV3_RT/REGRESSION_TEST
+fi
 
-# Overwrite default RUNDIR_ROOT if environment variable RUNDIR_ROOT is set
-RUNDIR_ROOT=${RUNDIR_ROOT:-${PTMP}/${USER}/FV3_RT}/rt_$$
+# A community platform (-P) uses its RUNDIR_ROOT exactly as given in the
+# platform-definition file -- no per-PID subdirectory -- so repeated runs
+# land in the same place and old test dirs can be found and renamed aside
+# (see run_test.sh) instead of silently multiplying under a fresh rt_$$.
+if [[ ${USE_CONTAINER} == false ]]; then
+  # Overwrite default RUNDIR_ROOT if environment variable RUNDIR_ROOT is set
+  RUNDIR_ROOT=${RUNDIR_ROOT:-${PTMP}/${USER}/FV3_RT}/rt_$$
+fi
 mkdir -p "${RUNDIR_ROOT}"
 rm -rf "${PATHRT}/run_dir"
 echo "Linking ${RUNDIR_ROOT} to ${PATHRT}/run_dir"
@@ -1025,9 +1302,12 @@ ln -s "${RUNDIR_ROOT}" "${PATHRT}/run_dir"
 echo "Run regression test in: ${RUNDIR_ROOT}"
 
 # BEFORE MOVING ANY FURTHER LETS CHECK THAT DISKNM/STMP/PTMP ALL EXIST
-[[ -d ${DISKNM} ]] || die "ERROR: DISKNM: ${DISKNM} -- DOES NOT EXIST"
-[[ -d ${STMP} ]] || die "ERROR: STMP: ${STMP} -- DOES NOT EXIST"
-[[ -d ${PTMP} ]] || die "ERROR: PTMP: ${PTMP} -- DOES NOT EXIST"
+# (a community platform, -P, has no DISKNM/baseline area at all -- skip)
+if [[ ${USE_CONTAINER} == false ]]; then
+  [[ -d ${DISKNM} ]] || die "ERROR: DISKNM: ${DISKNM} -- DOES NOT EXIST"
+  [[ -d ${STMP} ]] || die "ERROR: STMP: ${STMP} -- DOES NOT EXIST"
+  [[ -d ${PTMP} ]] || die "ERROR: PTMP: ${PTMP} -- DOES NOT EXIST"
+fi
 
 update_rtconf
 
@@ -1043,7 +1323,10 @@ else
   RTPWD=${RTPWD:-${DISKNM}/NEMSfv3gfs/develop-${BL_DATE}}
 fi
 
-if [[ "${CREATE_BASELINE}" == false ]] ; then
+# A community platform (-P) only has a baseline directory to check when
+# explicitly comparing against one it created earlier (-m); its default
+# portability-check mode (neither -c nor -m) has nothing to check here.
+if [[ "${CREATE_BASELINE}" == false && ( ${USE_CONTAINER} == false || ${RTPWD_NEW_BASELINE} == true ) ]] ; then
   EMPTY_CHECK=$(find "${RTPWD}/" -type d -prune -empty)
   if [[ ! -d "${RTPWD}" ]] ; then
     echo "Baseline directory does not exist:"
@@ -1056,10 +1339,14 @@ if [[ "${CREATE_BASELINE}" == false ]] ; then
   fi
 fi
 
-INPUTDATA_ROOT=${INPUTDATA_ROOT:-${DISKNM}/NEMSfv3gfs/input-data-20251015}
-INPUTDATA_ROOT_WW3=${INPUTDATA_ROOT}/WW3_input_data_20250807
+INPUTDATA_ROOT=${INPUTDATA_ROOT:-${DISKNM}/NEMSfv3gfs/input-data-20260617}
+INPUTDATA_ROOT_WW3=${INPUTDATA_ROOT_WW3:-${INPUTDATA_ROOT}/WW3_input_data_20261020}
 INPUTDATA_LM4=${INPUTDATA_LM4:-${INPUTDATA_ROOT}/LM4_input_data}
-INPUTDATA_GFSv17opn=${INPUTDATA_GFSv17opn:-${DISKNM}/NEMSfv3gfs/GFSv17opn_20251014}
+# A community platform (-P) has no DISKNM, so INPUTDATA_GFSv17opn is left
+# blank unless the -P file sets it; run_test.sh stops a test that needs it.
+if [[ ${USE_CONTAINER} == false ]]; then
+  INPUTDATA_GFSv17opn=${INPUTDATA_GFSv17opn:-${DISKNM}/NEMSfv3gfs/GFSv17opn_20251014}
+fi
 
 shift $((OPTIND-1))
 if [[ $# -gt 1 ]]; then
@@ -1075,11 +1362,15 @@ if [[ ${CREATE_BASELINE} == true ]]; then
 
 fi
 
-if [[ ${skip_check_results} == true ]]; then
+# A community platform (-P) run skips the comparison by default, but it is
+# not a weekly (-w) run; keep its log name RegressionTests_<platform>.log.
+if [[ ${skip_check_results} == true && ${USE_CONTAINER} == false ]]; then
   REGRESSIONTEST_LOG=${PATHRT}/logs/RegressionTests_weekly_${MACHINE_ID}.log
 else
   REGRESSIONTEST_LOG=${PATHRT}/logs/RegressionTests_${MACHINE_ID}.log
 fi
+
+[ -f "${REGRESSIONTEST_LOG}" ] && cp "${REGRESSIONTEST_LOG}" "${REGRESSIONTEST_LOG}.bak"
 rm -f "${REGRESSIONTEST_LOG}"
 
 TEST_START_TIME="$(date '+%Y%m%d %T')"
@@ -1100,8 +1391,12 @@ if [[ ${ROCOTO} == true ]]; then
 
   echo "rt.sh: Verifying ROCOTO support..."
 
+  if [[ ${USE_CONTAINER} == true && -n ${WORKFLOW_MODULE_CMD} ]]; then
+    eval "${WORKFLOW_MODULE_CMD}"
+  fi
+
   case ${MACHINE_ID} in
-    wcoss2|acorn)
+    wcoss2)
       die "Rocoto not supported on this machine, please do not use '-r'."
       ;;
     *)
@@ -1132,7 +1427,7 @@ if [[ ${ROCOTO} == true ]]; then
   <!ENTITY RUNDIR_ROOT    "${RUNDIR_ROOT}">
   <!ENTITY NEW_BASELINE   "${NEW_BASELINE}">
 ]>
-<workflow realtime="F" scheduler="${ROCOTO_SCHEDULER}" taskthrottle="10">
+<workflow realtime="F" scheduler="${ROCOTO_SCHEDULER}" taskthrottle="25">
   <cycledef>197001010000 197001010000 01:00:00</cycledef>
   <log>&LOG;/workflow.log</log>
 EOF
@@ -1141,6 +1436,17 @@ fi
 
 if [[ ${ECFLOW} == true ]]; then
   echo "Verifying ECFLOW support..."
+
+  if [[ ${USE_CONTAINER} == true ]]; then
+    [[ -n ${WORKFLOW_MODULE_CMD} ]] && eval "${WORKFLOW_MODULE_CMD}"
+    # No per-host ecflow node for a community platform; a local server on
+    # this host, same pattern most Tier-1 hosts already use (see ecflow_run
+    # in rt_utils.sh), is what ecflow_run() needs ECF_HOST/ECF_PORT set to.
+    ECF_HOST=$(hostname)
+    ECF_PORT=$(( $(id -u) + 1500 ))
+    export ECF_HOST ECF_PORT
+  fi
+
   case ${MACHINE_ID} in
     noaacloud)
       die "ECFLOW not supported on this machine, please do not use '-e'."
@@ -1161,13 +1467,6 @@ if [[ ${ECFLOW} == true ]]; then
   MAX_JOBS=30   #Max test/run jobs
   ECF_TRIES=2   #Tries before failure
 
-  # Reduce maximum number of compile jobs on jet and s4 because of licensing issues
-  if [[ ${MACHINE_ID} = jet ]]; then
-    MAX_BUILDS=5
-  elif [[ ${MACHINE_ID} = s4 ]]; then
-    MAX_BUILDS=1
-  fi
-
   ECFLOW_RUN=${PATHRT}/ecflow_run
   ECFLOW_SUITE=regtest_$$
   rm -rf "${ECFLOW_RUN}"
@@ -1177,7 +1476,7 @@ if [[ ${ECFLOW} == true ]]; then
 suite ${ECFLOW_SUITE}
     edit ECF_HOME '${ECFLOW_RUN}'
     edit ECF_INCLUDE '${ECFLOW_RUN}'
-    edit ECF_KILL_CMD kill -15 %ECF_RID% > %ECF_JOB%.kill 2>&1
+    edit ECF_KILL_CMD 'kill -15 %ECF_RID% > %ECF_JOB%.kill 2>&1'
     edit ECF_TRIES ${ECF_TRIES}
     label src_dir '${PATHTR}'
     label run_dir '${RUNDIR_ROOT}'
@@ -1199,7 +1498,19 @@ in_metatask=false
 
 declare -A compiles
 
-while read -r line || [[ -n "${line}" ]]; do
+# Live PASS/FAIL tracking for sequential (non-Rocoto/ecFlow) compiles and
+# tests -- run_compile.sh/run_test.sh always exit 0 in this mode (so rt.sh
+# keeps going and generate_log can catch failures at the end from their
+# fail_compile_*/fail_test_* marker files), which otherwise leaves a failed
+# compile/test indistinguishable from a passed one in the console log.
+COMPILE_PASSED=()
+COMPILE_FAILED=()
+TEST_PASSED=()
+TEST_FAILED=()
+
+# Read rt.conf on file descriptor 3 instead of stdin, so that commands that read stdin
+# (e.g. Open MPI mpirun) cannot end the loop early and skip tests or the final summary.
+while read -r -u 3 line || [[ -n "${line}" ]]; do
 
   line="${line#"${line%%[![:space:]]*}"}"
   [[ ${#line} == 0 ]] && continue
@@ -1243,6 +1554,19 @@ while read -r line || [[ -n "${line}" ]]; do
       fi
     fi
 
+    if [[ ${USE_CONTAINER} == true ]] && ! resolve_container_image; then
+      [[ ${RUN_SINGLE_TEST} == true ]] && die "No ${RT_COMPILER} container/platform match on ${MACHINE_ID} for -n test"
+      echo "rt.sh: SKIP compile ${COMPILE_ID} -- compiler ${RT_COMPILER} not available on MACHINE_ID=${MACHINE_ID}"
+      continue
+    fi
+
+    [[ ${DRY_RUN} == true ]] && continue
+
+    if [[ ${USE_CONTAINER} == true && -x "${PATHTR}/tests/fv3_${COMPILE_ID}.exe" ]]; then
+      echo "rt.sh: SKIP compile ${COMPILE_ID} -- fv3_${COMPILE_ID}.exe already present in ${PATHTR}/tests/"
+      continue
+    fi
+
     create_or_run_compile_task
     continue
 
@@ -1284,6 +1608,11 @@ while read -r line || [[ -n "${line}" ]]; do
       fi
     fi
 
+    if [[ ${USE_CONTAINER} == true ]] && ! resolve_container_image; then
+      echo "rt.sh: SKIP test ${TEST_ID} -- compiler ${RT_COMPILER} not available on MACHINE_ID=${MACHINE_ID}"
+      continue
+    fi
+
     COMPILE_METATASK_NAME=${COMPILE_ID}
 
     # 35 day tests
@@ -1302,6 +1631,7 @@ EOF
     fi
 
     (
+      # shellcheck source=/github/workspace/tests/tests/control_c48
       source "${PATHRT}/tests/${TEST_NAME}"
 
       if [[ ${ESMF_THREADING} == true ]]; then
@@ -1349,11 +1679,16 @@ export skip_check_results=${skip_check_results}
 export RTVERBOSE=${RTVERBOSE}
 export delete_rundir=${delete_rundir}
 export WLCLK=${WLCLK}
+export DRY_RUN=${DRY_RUN}
+export CONTAINER_IMG=${RT_CONTAINER_IMG}
+export CONTAINER_BIND_FLAGS="${CONTAINER_BIND_FLAGS}"
+export USE_CONTAINER=${USE_CONTAINER}
 EOF
-      if [[ ${MACHINE_ID} = jet ]]; then
+
+      if [[ ${USE_CONTAINER} == true ]]; then
         cat << EOF >> "${RUNDIR_ROOT}/run_test_${TEST_ID}.env"
-export PATH=/contrib/spack-stack/miniconda3/23.11.0/envs/ufs-weather-model/bin:/contrib/spack-stack/miniconda3/23.11.0/bin:${PATH}
-export PYTHONPATH=/contrib/spack-stack/miniconda3/23.11.0/envs/ufs-weather-model/lib/python3.8/site-packages:/contrib/spack-stack/miniconda3/23.11.0/lib/python3.8/site-packages
+export TPN=${PLATFORM_TPN:-}
+export MPI_LAUNCH=${MPI_LAUNCH:-mpirun}
 EOF
       fi
 
@@ -1367,11 +1702,23 @@ EOF
         echo "rt.sh: Run with test ${TEST_ID} completed."
       fi
     )
+    # TEST_ID is set in the parent shell above, and fail_test_* (if any) was
+    # written by run_test.sh, so this check works even though the run itself
+    # happened inside the subshell just closed.
+    if [[ ${ROCOTO} == false && ${ECFLOW} == false ]]; then
+      if [[ -f "${PATHRT}/fail_test_${TEST_ID}" ]]; then
+        echo "rt.sh: Test ${TEST_ID} FAIL -- see ${LOG_DIR}/run_${TEST_ID}${RT_SUFFIX}.log"
+        TEST_FAILED+=("${TEST_ID}")
+      else
+        echo "rt.sh: Test ${TEST_ID} PASS"
+        TEST_PASSED+=("${TEST_ID}")
+      fi
+    fi
     continue
   else
     die "Unknown command ${line}"
   fi
-done < "${TESTS_FILE}"
+done 3< "${TESTS_FILE}"
 
 ##
 ## run regression test workflow (currently Rocoto or ecFlow are supported)
@@ -1392,13 +1739,31 @@ if [[ ${ECFLOW} == true ]]; then
   ecflow_run
 fi
 
-# IF -c AND -b; LINK VERIFIED BASELINES TO NEW_BASELINE
-if [[ ${CREATE_BASELINE} == true && ${NEW_BASELINES_FILE} != '' ]]; then
+# IF -c AND -s; LINK VERIFIED BASELINES TO NEW_BASELINE
+if [[ ${CREATE_BASELINE} == true && ${TEST_SUBSET_FILE} != '' ]]; then
   for dir in "${RTPWD}"/*/; do
     dir=${dir%*/}
     [[ -d "${NEW_BASELINE}/${dir##*/}" ]] && continue
     ln -s "${dir%*/}" "${NEW_BASELINE}/"
   done
+fi
+
+if [[ ${DRY_RUN} == true ]]; then
+  echo "Successful dry run"
+  exit 0
+fi
+
+if [[ ${ROCOTO} == false && ${ECFLOW} == false ]]; then
+  echo
+  echo "===== COMPILE/TEST SUMMARY ====="
+  echo "Compiles: ${#COMPILE_PASSED[@]} passed, ${#COMPILE_FAILED[@]} failed"
+  for c in "${COMPILE_PASSED[@]}"; do echo "  PASS -- COMPILE ${c}"; done
+  for c in "${COMPILE_FAILED[@]}"; do echo "  FAIL -- COMPILE ${c}"; done
+  echo "Tests: ${#TEST_PASSED[@]} passed, ${#TEST_FAILED[@]} failed"
+  for t in "${TEST_PASSED[@]}"; do echo "  PASS -- TEST ${t}"; done
+  for t in "${TEST_FAILED[@]}"; do echo "  FAIL -- TEST ${t}"; done
+  echo "================================"
+  echo
 fi
 
 ## Lets verify all tests were run and that they passed
