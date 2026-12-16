@@ -2,7 +2,7 @@ name: Trigger Jenkins via cURL
 
 on:
   workflow_run:
-    workflows: ["UFS Weather Model Nightly Build/Test Github Actions"] 
+    workflows: ["UFS Weather Model Nightly Build/Test"] 
     types:
       - completed
 
@@ -18,7 +18,7 @@ jobs:
           export GITHUB_REPO_NAME=${{ github.event.repository.name }}  
           export BUILD_NUM=$(aws s3 ls --no-sign-request s3://noaa-epic-prod-jenkins-artifacts/jobs/ufs-weather-model/nightly_draft/ | awk '/PRE/ {print $2}' |  sed 's:/$::' | sort -V | tail -n 1)
           echo $BUILD_NUM
-          curl -X POST "${{ secrets.JENKINS_URL }}/job/ufs-weather-model/job/ufs-wm-metrics/buildWithParameters" \
+          curl -X POST "${{ secrets.JENKINS_URL }}/job/$GITHUB_REPO_NAME/job/ufs-wm-metrics/buildWithParameters" \
             --user "${{ secrets.JENKINS_USER }}:${{ secrets.JENKINS_TOKEN }}" \
             --data "NODE_CHOICE=all" \
             --data "COMPILER_CHOICE=intel" \

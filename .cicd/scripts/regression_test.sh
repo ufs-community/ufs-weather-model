@@ -55,8 +55,6 @@ function regression_test() {
 		    cd logs/
 		    cp "RegressionTests_${machine_id}.log" "$(dirname "${WORKSPACE}")" #/work/noaa/epic/role-epic/jenkins/workspace
 		    git remote -v
-		    git fetch --no-recurse-submodules origin
-		    git reset FETCH_HEAD --hard
 		    cd ../../..
 		    pwd
 		    cp "$(dirname "${WORKSPACE}")/RegressionTests_${machine_id}.log" "${WORKSPACE}/tests/logs/"
@@ -66,7 +64,6 @@ function regression_test() {
 		    echo "Running regression tests on ${machine}"
 		    cd ..
 		    git --version
-		    git submodule update --init --recursive
 		    cd tests
 		    export dprefix=/work2/noaa/${ACCNR}/${USER}
 		    sed "s|/noaa/stmp/|/noaa/${ACCNR}/stmp/|g" -i rt.sh
@@ -75,8 +72,6 @@ function regression_test() {
 		    cd logs/
 		    cp "RegressionTests_${machine_id}.log" "$(dirname "${WORKSPACE}")" #/work/noaa/epic/role-epic/jenkins/workspace
 		    git remote -v
-		    git fetch --no-recurse-submodules origin
-		    git reset FETCH_HEAD --hard
 		    cd ../../..
 		    pwd
 		    cp "$(dirname "${WORKSPACE}")/RegressionTests_${machine_id}.log" "${WORKSPACE}/tests/logs/"
@@ -90,8 +85,6 @@ function regression_test() {
 		    cd logs/
 		    cp "RegressionTests_${machine_id}.log" "$(dirname "${WORKSPACE}")" #/gpfs/f5/epic/scratch/role.epic/jenkins/workspace
 		    git remote -v
-		    git fetch --no-recurse-submodules origin
-		    git reset FETCH_HEAD --hard
 		    cd ../../..
 		    pwd
 		    cp "$(dirname "${WORKSPACE}")/RegressionTests_${machine_id}.log" "${WORKSPACE}/tests/logs/"
@@ -106,8 +99,6 @@ function regression_test() {
 		    cd logs/
 		    cp "RegressionTests_${machine_id}.log" "$(dirname "${WORKSPACE}")" #/scratch2/NAGAPE/epic/role.epic/jenkins/workspace
 		    git remote -v
-		    git fetch --no-recurse-submodules origin
-		    git reset FETCH_HEAD --hard
 		    cd ../../..
 		    pwd
 		    cp "$(dirname "${WORKSPACE}")/RegressionTests_${machine_id}.log" "${WORKSPACE}/tests/logs/"
@@ -122,8 +113,6 @@ function regression_test() {
 		    cd logs/
 		    cp "RegressionTests_${machine_id}.log" "$(dirname "${WORKSPACE}")" #/glade/derecho/scratch/epicufsrt/jenkins/workspace
 		    git remote -v
-		    git fetch --no-recurse-submodules origin
-		    git reset FETCH_HEAD --hard
 		    cd ../../..
 		    pwd
 		    cp "$(dirname "${WORKSPACE}")/RegressionTests_${machine_id}.log" "${WORKSPACE}/tests/logs/"
