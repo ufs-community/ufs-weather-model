@@ -30,7 +30,7 @@ elif [[ ${MACHINE_ID} = hercules ]] ; then
     fi
     module purge
 
-elif [[ ${MACHINE_ID} = wcoss2 || ${MACHINE_ID} = acorn ]] ; then
+elif [[ ${MACHINE_ID} = wcoss2 ]] ; then
     # We are on NOAA Cactus or Dogwood
     if ( ! eval module help > /dev/null 2>&1 ) ; then
         source /usr/share/lmod/lmod/init/bash
@@ -38,6 +38,13 @@ elif [[ ${MACHINE_ID} = wcoss2 || ${MACHINE_ID} = acorn ]] ; then
     module purge
     module reset
     
+elif [[ ${MACHINE_ID} = nimbus ]] ; then
+    # We are on NIMBUS
+    if ( ! eval module help > /dev/null 2>&1 ) ; then
+        source /usr/share/lmod/lmod/init/bash
+    fi
+    module --force purge
+
 elif [[ ${MACHINE_ID} = derecho ]] ; then
     # We are on NCAR Derecho
     if ( ! eval module help > /dev/null 2>&1 ) ; then
@@ -57,6 +64,12 @@ elif [[ ${MACHINE_ID} = gaeac5 ]] ; then
     fi
     module reset
 elif [[ ${MACHINE_ID} = gaeac6 ]]; then
+    if ( ! eval module help > /dev/null 2>&1 ) ; then
+        source /opt/cray/pe/lmod/lmod/init/bash
+    fi
+    module reset
+
+elif [[ ${MACHINE_ID} = gaeac7 ]]; then
     if ( ! eval module help > /dev/null 2>&1 ) ; then
         source /opt/cray/pe/lmod/lmod/init/bash
     fi

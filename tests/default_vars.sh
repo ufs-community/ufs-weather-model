@@ -140,11 +140,31 @@ MEM_PER_NODE_OPT=""
 # always be true if CPLCAT is true.
 CPLCAT=.false.
 
-if [[ ${MACHINE_ID} = wcoss2 || ${MACHINE_ID} = acorn ]]; then
+if [[ ${MACHINE_ID} = wcoss2 ]]; then
 
   TPN=128
   EXCLUSIVE_NODES=.true.
 
+  INPES_dflt=3
+  JNPES_dflt=8
+  INPES_thrd=3
+  JNPES_thrd=4
+  INPES_c384=8
+  JNPES_c384=6
+  THRD_c384=2
+  INPES_c768=8
+  JNPES_c768=16
+  THRD_c768=2
+
+  THRD_cpl_atmw_gdas=2
+  INPES_cpl_atmw_gdas=6
+  JNPES_cpl_atmw_gdas=8
+  WPG_cpl_atmw_gdas=24
+  WAV_tasks_atmw_gdas=248
+
+elif [[ ${MACHINE_ID} = nimbus ]]; then
+
+  TPN=192
   INPES_dflt=3
   JNPES_dflt=8
   INPES_thrd=3
@@ -312,6 +332,28 @@ elif [[ ${MACHINE_ID} = gaeac6 ]]; then
   JNPES_cpl_atmw_gdas=8
   WPG_cpl_atmw_gdas=24
   WAV_tasks_atmw_gdas=264
+
+elif [[ ${MACHINE_ID} = gaeac7 ]]; then
+
+  TPN=384
+
+  INPES_dflt=3
+  JNPES_dflt=8
+  INPES_thrd=3
+  JNPES_thrd=4
+  INPES_c384=6
+  JNPES_c384=8
+  THRD_c384=1
+  INPES_c768=8
+  JNPES_c768=16
+  THRD_c768=2
+
+  THRD_cpl_atmw_gdas=3
+  INPES_cpl_atmw_gdas=6
+  JNPES_cpl_atmw_gdas=8
+  WPG_cpl_atmw_gdas=24
+  WAV_tasks_atmw_gdas=264
+
 elif [[ ${MACHINE_ID} = derecho ]]; then
 
   TPN=128
@@ -1916,6 +1958,8 @@ export_cmeps() {
   use_mean_albedos=.false.
   # vector remapping
   MAPUV3D=true
+  # conservative 2nd for stresses w/ cart3d
+  MAPUV3D_2nd=false
 }
 
 export_cpl() {
@@ -2155,11 +2199,13 @@ export_datm_cdeps() {
   CPLWAV=.false.
   WW3_MODDEF=''
   MESH_WAV=''
-  
+
   # Set CMEPS component defaults
   export_cmeps
   # vector remapping
   MAPUV3D=false
+  # conservative 2nd for stresses w/ cart3d
+  MAPUV3D_2nd=false
   # default configure
   UFS_CONFIGURE=ufs.configure.datm_cdeps.IN
   atm_model=datm

@@ -133,13 +133,18 @@ if [[ ${DRY_RUN:-false} == false ]]; then
   # nounset (set -u) is temporarily disabled while they are loaded.
   set +u
   case ${MACHINE_ID} in
-    wcoss2|acorn)
+    wcoss2)
       module load intel/19.1.3.304
       module load craype/2.7.13 cray-mpich/8.1.12
       module load netcdf-D/4.9.2
       module load pnetcdf-D/1.12.2
       module load hdf5-D/1.14.0
       module load nccmp-D/1.9.0.1
+      ;;
+    nimbus)
+      module use /lfs/work/alexander_richert/stack/spack-stack/envs/nco-sci-oneapi-2026.1.0/modules_flat/Core
+      module use modulefiles
+      module load modules.fv3
       ;;
     gaeac5)
       module use /ncrc/proj/epic/spack-stack/spack-stack-1.6.0/envs/unified-env/install/modulefiles/Core
@@ -153,6 +158,12 @@ if [[ ${DRY_RUN:-false} == false ]]; then
       #module use modulefiles
       #module load modules.fv3
       #module load gcc-native/12.3
+      ;;
+    gaeac7)
+      module use /ncrc/proj/epic/spack-stack/c7/spack-stack-2.1.1/envs/ue-oneapi-2025.3.1/modules/Core
+      module load stack-intel-oneapi-compilers/2025.3.1
+      module load stack-cray-mpich/9.2.0
+      module load nccmp/1.11.0.0
       ;;
     container)
       module use modulefiles
@@ -474,7 +485,7 @@ if [[ ${SCHEDULER} = 'pbs' ]]; then
   if [[ ${EXCLUSIVE_NODES} == .true. ]]; then
     export EXCLUSIVE_NODES_OPT="#PBS -l place=excl"
   fi
-    	  
+
   if [[ -e ${PATHRT}/fv3_conf/fv3_qsub.IN_${MACHINE_ID} ]]; then
     atparse < "${PATHRT}/fv3_conf/fv3_qsub.IN_${MACHINE_ID}" > job_card
   else
@@ -482,7 +493,7 @@ if [[ ${SCHEDULER} = 'pbs' ]]; then
     exit 1
   fi
 elif [[ ${SCHEDULER} = 'slurm' ]]; then
-  if [[ ${EXCLUSIVE_NODES} == .true. ]]; then 
+  if [[ ${EXCLUSIVE_NODES} == .true. ]]; then
     export EXCLUSIVE_NODES_OPT="#SBATCH --exclusive"
   fi
 
@@ -613,7 +624,7 @@ if [[ ${skip_check_results} == false ]]; then
         if [[ ${i##*.} == nc* ]] ; then
           # A container run (-P, MACHINE_ID=container) also uses nccmp, from
           # inside the container (see the branch right below).
-          if [[ " orion hercules hera ursa wcoss2 acorn derecho gaeac5 gaeac6 noaacloud container " =~ ${MACHINE_ID} ]]; then
+          if [[ " orion hercules hera ursa wcoss2 nimbus derecho gaeac5 gaeac6 gaeac7 noaacloud container " =~ ${MACHINE_ID} ]]; then
             printf "USING NCCMP.." >> "${RT_LOG}"
             printf "USING NCCMP.."
               nccmp_args=(-d -S -q -f -B --Attribute=checksum --warn=format)

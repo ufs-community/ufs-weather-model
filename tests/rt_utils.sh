@@ -491,6 +491,9 @@ rocoto_create_compile_task() {
   if [[ ${MACHINE_ID} == gaeac6 ]]; then
     BUILD_WALLTIME="01:00:00"
   fi
+  if [[ ${MACHINE_ID} == gaeac7 ]]; then
+    BUILD_WALLTIME="01:00:00"
+  fi
   if [[ ${MACHINE_ID} == derecho ]]; then
     BUILD_WALLTIME="01:00:00"
   fi
@@ -513,6 +516,11 @@ EOF
     cat << EOF >> "${ROCOTO_XML}"
     <native>--clusters=es</native>
     <partition>eslogin_c6</partition>
+EOF
+  elif [[ "${MACHINE_ID}" == gaeac7 ]] ; then
+    cat << EOF >> "${ROCOTO_XML}"
+    <native>--clusters=es</native>
+    <partition>eslogin_c7</partition>
 EOF
   elif [[ "${MACHINE_ID}" == ursa ]] ; then
     cat << EOF >> "${ROCOTO_XML}"
@@ -557,7 +565,7 @@ rocoto_create_run_task() {
       ${ROCOTO_NODESIZE:+<nodesize>${ROCOTO_NODESIZE}</nodesize>}
 EOF
 
-  if [[ "${MACHINE_ID}" == gaeac5 || "${MACHINE_ID}" ==  gaeac6 ]] ; then
+  if [[ "${MACHINE_ID}" == gaeac5 || "${MACHINE_ID}" ==  gaeac6 || "${MACHINE_ID}" ==  gaeac7 ]] ; then
     cat << EOF >> "${ROCOTO_XML}"
       <native>--clusters=${PARTITION}</native>
       <native>--partition=batch</native>
@@ -705,14 +713,20 @@ ecflow_run() {
 
   # Make sure ECF_HOST and ECF_PORT are set/ready on systems that have an
   # explicit ecflow node
-  if [[ ${MACHINE_ID} == wcoss2 || ${MACHINE_ID} == acorn ]]; then
-    if [[ "${HOST::1}" == "a" ]]; then
-      ECF_HOST=aecflow01
-    elif [[ "${HOST::1}" == "c" ]]; then
+  if [[ ${MACHINE_ID} == wcoss2 ]]; then
+    if [[ "${HOST::1}" == "c" ]]; then
       ECF_HOST=cdecflow01
     elif [[ "${HOST::1}" == "d" ]]; then
       ECF_HOST=ddecflow01
     fi
+  elif [[ ${MACHINE_ID} == "nimbus" ]]; then
+    echo "rt_utils.sh: Loading ecflow module on nimbus"
+    # ECF_HOST=wcoss3-ecflow-01
+    # MOD_USE_STATEMENT="module use /lfs/work/alexander_richert/stack/spack-stack/envs/nco-core-gcc-11.5.0/modules_flat/Core \
+    # &&  module load python && module load python-venv && module load ecflow"
+    ECF_HOST=localhost
+    MOD_USE_STATEMENT="module use /lfs/work/alexander_richert/stack/spack-stack/envs/nco-core-gcc-11.5.0/modules_flat/Core \
+    &&  module load python && module load python-venv && module load ecflow"
   elif [[ ${MACHINE_ID} == hera || ${MACHINE_ID} == ursa ]]; then
     module load ecflow
   fi
@@ -739,13 +753,18 @@ ecflow_run() {
     save_traps=$(trap)
     trap "" SIGINT  # Ignore INT signal during ecflow startup
     case ${MACHINE_ID} in
-      wcoss2|acorn|hera)
+      wcoss2|hera)
         #shellcheck disable=SC2029
         ssh "${ECF_HOST}" "bash -l -c \"module load ecflow && ${ECFLOW_START} -p ${ECF_PORT}\""
         ;;
       ursa)
         #shellcheck disable=SC2029
         ssh "${ECF_HOST}" "bash -l -c \"module load ecflow && export ECF_HOST=${ECF_HOST} && ${ECFLOW_START} -p ${ECF_PORT}\""
+        ;;
+      nimbus)
+        #shellcheck disable=SC2029
+        # ssh "${ECF_HOST}" "bash -l -c \"${MOD_USE_STATEMENT} && ${ECFLOW_START} -p ${ECF_PORT}\""
+        ${MOD_USE_STATEMENT} && ${ECFLOW_START} -p "${ECF_PORT}"
         ;;
       *)
         ${ECFLOW_START} -p "${ECF_PORT}" -d "${RUNDIR_ROOT}/ecflow_server"
