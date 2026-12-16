@@ -54,7 +54,7 @@ contains
     else
        key_name = 'restart_fh:'
     endif
-    
+
     ! set up Times to write non-interval restarts
     inquire(FILE='model_configure', EXIST=isPresent)
     if (isPresent) then !model_configure exists. this is ufs run
@@ -70,20 +70,22 @@ contains
         if (ESMF_LogFoundError(rcToCheck=rc, msg=ESMF_LOGERR_PASSTHRU, line=__LINE__, file=__FILE__)) return
 
         ! Support case where restart_fh: "fh_interval -1"
-        if (nfh == 2 .and. int(restart_fh(2)) == -1) then
-           call ESMF_ConfigGetAttribute(CF_mc,value=nhours_fcst,label='nhours_fcst:', rc=rc)
-           fhi = int(restart_fh(1))
-           ntimeout = nhours_fcst/fhi
-           nfh = ntimeout
-           deallocate(restart_fh)
-           deallocate(restartfh_info%restartFhTimes)
-           allocate(restart_fh(1:nfh))
-           allocate(restartfh_info%restartFhTimes(1:nfh))
-           do ifh = 1,nfh
+        if (nfh == 2) then
+          if (int(restart_fh(2)) == -1) then
+            call ESMF_ConfigGetAttribute(CF_mc,value=nhours_fcst,label='nhours_fcst:', rc=rc)
+            fhi = int(restart_fh(1))
+            ntimeout = nhours_fcst/fhi
+            nfh = ntimeout
+            deallocate(restart_fh)
+            deallocate(restartfh_info%restartFhTimes)
+            allocate(restart_fh(1:nfh))
+            allocate(restartfh_info%restartFhTimes(1:nfh))
+            do ifh = 1,nfh
               restart_fh(ifh) = ifh*fhi
-           end do
+            end do
+          endif
         endif
-        
+
         ! create a list of times at each restart_fh
         do n = 1,nfh
           fh_s = NINT(3600*restart_fh(n))
