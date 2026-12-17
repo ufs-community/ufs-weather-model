@@ -48,6 +48,15 @@ jobs:
         with:
          submodules: recursive
         
+      - name: UFS Weather Model Initialize
+        run: |
+          echo "Initializing on runner: ${{ matrix.runner }}"
+          export STAGE_NAME="Init on ${{ matrix.runner }}"
+          export NODE_NAME=${{ matrix.runner }}
+          export UFS_COMPILER=oneapi
+          .cicd/scripts/wm_init.sh 
+          .cicd/scripts/disk_usage.sh
+
       - name: UFS Weather Model build 
         run: |
           echo "Building on runner: ${{ matrix.runner }}"
@@ -57,7 +66,7 @@ jobs:
   
       - name: UFS Weather Model test
         run: |
-          echo "Building on runner: ${{ matrix.runner }}"
+          echo "Testing on runner: ${{ matrix.runner }}"
           export RUNNER_NAME=${{ matrix.runner }}
           export NODE_NAME="${RUNNER_NAME^}"
           export ACCNR=epic
