@@ -1177,7 +1177,7 @@ case ${MACHINE_ID} in
     COMPILE_QUEUE="batch"
     PARTITION="orion"
     dprefix=${dprefix:-"/work3/noaa/stmp/${USER}"}
-    DISKNM="/work2/noaa/epic/UFS-WM_RT"
+    DISKNM="/work2/noaa/epic/orion/UFS-WM_RT"
     STMP="${dprefix}/stmp"
     PTMP="${dprefix}/stmp"
 
