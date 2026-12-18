@@ -146,7 +146,12 @@ If there are changes to input data for a test, provide information here. Delete 
 
 ### Subcomponent Branch Changes
 Does this PR change which subcomponent branch will be used in the UFS WM? 
-- [ ] Yes --> Update `tests/ci/repo_check.sh` to point the CI to the new branch.
+- [ ] Yes --> Update the `branch` in `.gitmodules` at every affected level.
+- [ ] No
+
+### Submodule Commit Changes
+Does this PR change any submodule commit (gitlink), at any nesting level, or add/remove a submodule?
+- [ ] Yes --> Add, update, or remove the matching entries in `.github/submodules.yaml` so pins match the new commits (or set `exclude: true` for private / `update = none` submodules).
 - [ ] No
 
 ### Library Changes/Upgrades:
