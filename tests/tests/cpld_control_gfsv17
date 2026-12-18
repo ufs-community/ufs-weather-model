@@ -184,3 +184,8 @@ nccmp_exclude_attr="--globalex=date_created"
 if [[ $MACHINE_ID = ursa ]] && [[ $RT_COMPILER = gnu ]]; then
   WAV_tasks="$((WAV_tasks_cpl_unstr + 100))"
 fi
+
+# Increase wall clock for container runs
+if [[  -n ${CONTAINER_IMG_GNU:-} ]]; then
+    WLCLK=60
+fi
