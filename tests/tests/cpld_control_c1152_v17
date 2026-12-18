@@ -88,8 +88,6 @@ FV3ATM_OUTPUT_DIR='./'
 #Simulation length and output
 DAYS=1.25
 FHMAX=30
-RESTART_N=3
-RESTART_INTERVAL="${RESTART_N} -1"
 FHZERO=6
 OUTPUT_FH="6 -1"
 WLCLK=90
@@ -136,6 +134,9 @@ else
   WRITE_GROUP=4
   WRTTASK_PER_GROUP=192
   WRITE_DOPOST=.true.
+  RESTART_N=999999
+  RESTART_INTERVAL="18 24"
+  RESTART_FH="15 21"
 fi
 
 # atm/ocn/ice resolution
@@ -307,6 +308,10 @@ MOM6_RESTART_SETTING=r
 
 # WW3 warmstart
 WW3_restart_from_binary=false
+WW3_PIO_REARR='subset'
+WW3_PIO_RESTART_MULTI='true'
+WW3_IMPORT_LOCAL='true'
+WW3_PDLIB_REORDER=1
 
 FV3_RUN=cpld_control_run.IN
 CCPP_SUITE=FV3_GFS_v17_coupled_p8_ugwpv1
