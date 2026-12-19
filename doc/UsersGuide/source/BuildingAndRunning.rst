@@ -102,11 +102,11 @@ the data required to run the WM RTs are already available at the following ``DIS
    * - Ursa
      - /scratch4/NAGAPE/epic/role-epic/UFS-WM_RT
    * - Hercules
-     - /work/noaa/epic/hercules/UFS-WM_RT
+     - /work2/noaa/epic/hercules/UFS-WM_RT
    * - NOAA Cloud (Level 2)
      - /contrib/ufs-weather-model/RT
    * - Orion
-     - /work/noaa/epic/UFS-WM_RT
+     - /work2/noaa/epic/UFS-WM_RT
    * - WCOSS2
      - /lfs/h2/emc/nems/noscrub/emc.nems/RT
 
