@@ -92,15 +92,15 @@ SECS=$((10#${SHOUR} * 3600))
 
 DOMAINS_STACK_SIZE=16000000
 
-INPES=$INPES_sfs
-JNPES=$JNPES_sfs
-WRTTASK_PER_GROUP=$((WPG_sfs * THRD_sfs))
-OCN_tasks=$OCN_tasks_sfs
-ICE_tasks=$ICE_tasks_sfs
+INPES=3
+JNPES=4
+WRTTASK_PER_GROUP=18
+OCN_tasks=270
+ICE_tasks=60
 WAV_tasks=0
 CHM_tasks=0
 
-atm_omp_num_threads=1
+atm_omp_num_threads=4
 chm_omp_num_threads=$atm_omp_num_threads
 med_omp_num_threads=$atm_omp_num_threads
 
@@ -298,11 +298,6 @@ FIELD_TABLE=field_table_thompson_noaero_tke_progsigma
 DIAG_TABLE=diag_table_sfs.IN
 INPUT_NML=global_control.nml.IN
 
-# fill node for Hercules+GNU test
-if [[ $MACHINE_ID = hercules ]] && [[ $RT_COMPILER = gnu ]]; then
-    OCN_tasks="$(($OCN_tasks_sfs + 16))"
-    WLCLK=50
-fi
 if [[  -n ${CONTAINER_IMG:-} ]]; then
   WLCLK=50
 fi
