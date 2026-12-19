@@ -35,7 +35,7 @@ For all systems, users will need to:
             hercules)
          ...
                dprefix="/work2/noaa/stmp/${USER}"
-               DISKNM="/work/noaa/epic/hercules/UFS-WM_RT"
+               DISKNM="/work2/noaa/epic/hercules/UFS-WM_RT"
                STMP="${dprefix}/stmp"
                PTMP="${dprefix}/stmp"
 
