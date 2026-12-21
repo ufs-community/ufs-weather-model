@@ -107,8 +107,6 @@ WW3_MODDEF=mod_def.mx${OCNRES}
 DT_ATMOS=600
 DT_INNER=${DT_ATMOS}
 DT_CICE=${DT_ATMOS}
-DT_DYNAM_MOM6=1800
-DT_THERM_MOM6=3600
 CICE_DIAGFREQ=$(((FHMAX - FHROT) * 3600 / DT_CICE))
 
 # ufs.configure
@@ -154,12 +152,7 @@ CICE_USE_RESTART_TIME=.true.
 # MOM6 warm start
 MOM6_RESTART_SETTING=r
 
-FV3_RUN=cpld_control_run.IN
 
 # HR4 GFSv17 GWD update
-DO_UGWP_V0=.false.
-DO_UGWP_V1=.true.
-DO_GSL_DRAG_LS_BL=.true.
 DO_GWD_OPT_PSL=.true.
 DO_GSL_DRAG_SS=.false.
-DO_GSL_DRAG_TOFD=.true.
