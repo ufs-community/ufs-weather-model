@@ -4,16 +4,14 @@
 #
 ###############################################################################
 
-TEST_DESCR="DET physics on 13-km CONUS domain (experimental; no baseline)"
+source "${PATHRT}"/tests/rrfsv1_13km_det
 
-CNTL_DIR=conus13km_det
+TEST_DESCR+=" debug 1-hour forecast"
 
 LIST_FILES="sfcf000.nc \
             sfcf001.nc \
-            sfcf002.nc \
             atmf000.nc \
             atmf001.nc \
-            atmf002.nc \
             RESTART/20210512.170000.coupler.res \
             RESTART/20210512.170000.fv_core.res.nc \
             RESTART/20210512.170000.fv_core.res.tile1.nc \
@@ -22,11 +20,4 @@ LIST_FILES="sfcf000.nc \
             RESTART/20210512.170000.phy_data.nc \
             RESTART/20210512.170000.sfc_data.nc"
 
-export_hrrr_conus13km
-CCPP_SUITE='RRFS_sas'
-INPUT_NML=rrfs_det_conus13km.nml.IN
-RESTART_INTERVAL=1
-QUILTING_RESTART=.false.
-USE_MERRA2=.true.
-ZSTANDARD_LEVEL=5
-
+FHMAX=1
