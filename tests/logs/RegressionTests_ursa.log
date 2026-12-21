@@ -1,7 +1,7 @@
 ====START OF URSA REGRESSION TESTING LOG====
 
 UFSWM hash used in testing:
-87169b3964d2ab7dc492b096b2f1a1494e8fb91f
+5cb038b3eeacbf12db03de4eb5004fe4ac9ae15e
 
 Submodule hashes used in testing:
  532ad5c6da1c827e055df90eaf6c91134f909eed AQM (v0.2.0-77-g532ad5c)
@@ -55,28 +55,29 @@ The second time is specifically for the run phase.
 Times/Memory will be empty for failed tests.
 
 BASELINE DIRECTORY: /scratch4/NCEPDEV/stmp/Daniel.Sarmiento/RT_BASELINE/Daniel.Sarmiento/FV3_RT/REGRESSION_TEST
-COMPARISON DIRECTORY: /scratch4/NCEPDEV/stmp/Daniel.Sarmiento/RT_RUNDIRS/Daniel.Sarmiento/FV3_RT/rt_1292360
+COMPARISON DIRECTORY: /scratch4/NCEPDEV/stmp/Daniel.Sarmiento/RT_RUNDIRS/Daniel.Sarmiento/FV3_RT/rt_1623950
 
 RT.SH OPTIONS USED:
 * (-a) - HPC PROJECT ACCOUNT: nems
-* (-l) - USE CONFIG FILE: rt.conf
+* (-l) - USE CONFIG FILE: rt_rrfs.conf
 * (-m) - COMPARE AGAINST CREATED BASELINES
 * (-e) - USE ECFLOW
 
-PASS -- COMPILE 'rrfs_oneapi' [05:11, 03:39] ( 3 warnings 92 remarks )
-PASS -- TEST 'rrfsv1_13km_det_oneapi' [03:44, 02:03](1969 MB)
-PASS -- TEST 'rrfsv1_2threads_13km_det_oneapi' [04:41, 01:38](2497 MB)
+PASS -- COMPILE 'rrfs_oneapi' [05:12, 03:39] ( 3 warnings 92 remarks )
+PASS -- TEST 'rrfsv1_13km_det_oneapi' [03:44, 02:02](1966 MB)
+FAILED: BASELINE NOT IDENTICAL -- TEST 'rrfsv1_restart_13km_det_oneapi' [, ]( MB)
+PASS -- TEST 'rrfsv1_2threads_13km_det_oneapi' [03:45, 01:39](2499 MB)
 FAILED: BASELINE NOT IDENTICAL -- TEST 'rrfsv1_decomp_13km_det_oneapi' [, ]( MB)
 
-PASS -- COMPILE 'rrfs_debug_oneapi' [03:11, 01:32] ( 112 warnings 91 remarks )
-PASS -- TEST 'rrfsv1_debug_13km_det_oneapi' [20:48, 18:47](1972 MB)
+PASS -- COMPILE 'rrfs_debug_oneapi' [03:13, 01:34] ( 112 warnings 91 remarks )
+PASS -- TEST 'rrfsv1_debug_13km_det_oneapi' [21:51, 19:53](1971 MB)
 
 SYNOPSIS:
-Starting Date/Time: 20261221 18:30:36
-Ending Date/Time: 20261221 18:55:49
-Total Time: 00h:25m:38s
+Starting Date/Time: 20261221 19:07:34
+Ending Date/Time: 20261221 19:33:58
+Total Time: 00h:26m:53s
 Compiles Completed: 2/2
-Tests Completed: 3/4
+Tests Completed: 3/5
 
 LOGPATH: /scratch3/NCEPDEV/stmp/Daniel.Sarmiento/ufs-weather-model/tests/logs/log_ursa
   * Compile logs located at: compile_<compile_name>_<compiler>.log
@@ -87,6 +88,7 @@ LOGPATH: /scratch3/NCEPDEV/stmp/Daniel.Sarmiento/ufs-weather-model/tests/logs/lo
 
 BASELINE NOT IDENTICAL 
 
+  * rrfsv1_restart_13km_det oneapi
   * rrfsv1_decomp_13km_det oneapi
 
 
