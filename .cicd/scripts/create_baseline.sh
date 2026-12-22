@@ -88,7 +88,7 @@ function create_baseline() {
 		    git submodule update --init --recursive
 		    cd tests
 		    echo "Creating baselines on ${machine}"
-		    export dprefix=/work/noaa/${ACCNR}/${USER}
+		    export dprefix=/work3/noaa/${ACCNR}/${USER}
 		    sed "s|/noaa/stmp/|/noaa/${ACCNR}/stmp/|g" -i rt.sh
 		    export ACCNR=epic
             ./rt.sh -a "${ACCNR}" "${workflow}"cs test_changes.list | tee "${WORKSPACE}/tests/logs/RT-run-${machine}.log"
@@ -100,7 +100,7 @@ function create_baseline() {
 		    mkdir -p "develop-${BL_DATE}"
             cd "develop-${BL_DATE}"
             rsync -rvh "../develop-${PREVIOUS_BL_DATE}/" .
-		    cd /work/noaa/epic/role-epic/stmp/role-epic/FV3_RT
+		    cd /work3/noaa/epic/role-epic/stmp/role-epic/FV3_RT
 		    rsync -a --no-t REGRESSION_TEST/ "${DISKNM}/NEMSfv3gfs/develop-${BL_DATE}" || echo "#### Warning! rsync $(pwd)/REGRESSION_TEST/ incomplete."
 		    cd ${DISKNM}/NEMSfv3gfs/"develop-${BL_DATE}"
 		    chmod -R 755 .
