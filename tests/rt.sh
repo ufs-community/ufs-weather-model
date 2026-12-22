@@ -998,7 +998,7 @@ case ${MACHINE_ID} in
   nimbus)
     echo "rt.sh: Setting up NIMBUS..."
     if [[ "${ECFLOW:-false}" == true ]] ; then
-      module use /lfs/work/alexander_richert/stack/spack-stack/envs/nco-core-gcc-11.5.0/modules_flat/Core
+      module use /lfs-c1b/work/alexander_richert/stack/spack-stack/envs/nco-core-gcc-11.5.0/modules_flat/Core
       module load python
       module load python-venv
       module load ecflow
@@ -1009,7 +1009,7 @@ case ${MACHINE_ID} in
     COMPILE_QUEUE="compute"
     PARTITION="compute"
     dprefix=${dprefix:-"/home/${USER}"}
-    DISKNM="/work/data"
+    DISKNM="/lfs-c1a/work/data"
     STMP="${dprefix}/RT_BASELINE"
     PTMP="${dprefix}/RT_RUNDIRS"
     SCHEDULER="slurm"
