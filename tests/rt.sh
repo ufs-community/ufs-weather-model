@@ -999,14 +999,8 @@ case ${MACHINE_ID} in
     echo "rt.sh: Setting up NIMBUS..."
     if [[ "${ECFLOW:-false}" == true ]] ; then
       module use /lfs-c1b/work/alexander_richert/stack/spack-stack/envs/nco-core-gcc-11.5.0/modules_flat/Core
-      module load glibc/2.34
-      module load gettext/1.0
-      module load zlib/1.3.2
-      module load sqlite/3.53.1
-      module load util-linux-uuid/2.41
       module load python
-      module load boost/1.84.0
-      module load python-venv 
+      module load python-venv
       module load ecflow
       ECF_HOST=$(hostname) 
       ECF_PORT="$(( 1500 + $(id -u) % 30000 ))"

@@ -9,27 +9,9 @@ source_sh("bash", "/opt/intel/oneapi/mkl/2026.1/env/vars.sh")
 
 prepend_path("MODULEPATH", "/lfs-c1b/work/alexander_richert/stack/spack-stack/envs/nco-sci-oneapi-2026.1.0/modules_flat/Core")
 
-load("glibc/2.34")
-load("gettext/1.0")
-load("zlib/1.3.2")
-load("sqlite/3.53.1")
-load("util-linux-uuid/2.41")
 load("python/3.11.15")
 load("python-venv/1.0")
 load("openblas/0.3.33")
-load("libjpeg/3.1.3")
-load("nghttp2/1.67.1")
-load("curl/8.20.0")
-load("zstd/1.5.7")
-load("libyaml/0.2.5")
-load("parallel-netcdf/1.12.3")
-load("crtm-fix/3.1.2.0")
-load("git-lfs/3.7.1")
-load("bacio/2.4.1")
-load("w3emc/2.13.0")
-load("gftl/1.17.0")
-load("udunits/2.2.28")
-
 
 local ufs_modules = {
   {["jasper"]          = "4.2.8"},
