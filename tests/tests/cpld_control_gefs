@@ -56,12 +56,8 @@ export_ugwpv1
 export_cpl
 
 #IC
-SYEAR=2021
-SMONTH=03
 SDAY=25
-SHOUR=06
 SECS=$((10#${SHOUR} * 3600))
-FHROT=0
 RESTART_FILE_SUFFIX_SECS=$(set_restart_file_suffix_secs)
 
 BMIC=.true.
@@ -99,11 +95,9 @@ JMO=768
 OUTPUT_GRID="'gaussian_grid'"
 OUTPUT_FILE="'netcdf_parallel' 'netcdf_parallel'"
 IDEFLATE=1
-QUANTIZE_NSD=0
 ICHUNK3D=${IMO}
 JCHUNK3D=${JMO}
 KCHUNK3D=1
-QUILTING=.true.
 QUILTING_RESTART=.true.
 
 OCNRES=025
@@ -157,7 +151,6 @@ MOM6_DIAG_COORD_DEF_Z_FILE=interpolate_zgrid_26L.nc
 READ_INCREMENT=.true.
 RES_LATLON_DYNAMICS="'fv3_increment.nc'"
 IAU_INC_FILES="'fv3_increment.nc'"
-IAU_OFFSET=0
 IAUFHRS='6'
 IAU_DELTHRS=6
 #MOM6 IAU
@@ -173,7 +166,6 @@ ODA_VINC_VAR="'v_pert'"
 #stochastic physics
 STOCHINI=.true.
 DO_SPPT=.true.
-DO_SHUM=.false.
 DO_SKEB=.true.
 SKEB="0.8,-999,-999,-999,-999"
 SKEB_LSCALE=500000,
@@ -183,19 +175,8 @@ ISEED_SPPT=20210325000103,20210325000104,20210325000105,20210325000106,202103250
 SPPT_TAU=2.16E4,2.592E5,2.592E6,7.776E6,3.1536E7
 SPPT_LSCALE=500.E3,1000.E3,2000.E3,2000.E3,2000.E3
 PERT_CLDS=.true.
-PERT_MP=.false.
-PERT_RADTEND=.false.
-DO_CA=.true.
-CA_GLOBAL=.false.
-CA_SGS=.true.
-NCA=1
-NCELLS=5
-NLIVES=12
-NSEED=1
 NCRACSEED=0.5
 NTRHESH=18
-CA_TRIGGER=.true.
-NSPINUP=1
 ISEED_CA=356398201
 # MOM6 stochastics
 DO_OCN_SPPT=True
@@ -228,17 +209,13 @@ ATM_IGNORE_RST_CKSUM=.true.
 # ICE warm start
 CICE_RUNTYPE=continue
 CICE_USE_RESTART_TIME=.true.
-MOM6_RESTART_SETTING=r
 MOM6_GUST_CONST=0.0
 #WW3
 WW3_user_histname='true'
 WW3_historync='true'
-WW3_restartnc='true'
-WW3_restart_from_binary='false'
 WW3_RSTFLDS="ice" #WAV in slow loop with netcdf
 
 #settings from ep5rt_ic/input.nml
-NSTF_NAME=2,0,0,0,0
 CDMBGWD="5.0,5.0,1.0,1.0"
 K_SPLIT=2
 N_SPLIT=5
@@ -247,26 +224,21 @@ RF_CUTOFF=100.
 FV_SG_ADJ=450
 
 PROGSIGMA=.true.
-IOPT_TRS=2
 IOPT_DIAG=1
 
 # RRTMGP
-DO_RRTMGP=.false.
 DOGP_LWSCAT=.false.
 
 #but no aerosol radiative feedback, as in gefs reforecast
-IAER=1011
 
 # Aerosols on
 CPLCHM=.true.
 chm_model=gocart
 
 #model configurations
-FV3_RUN=cpld_control_run.IN
 CCPP_SUITE=FV3_GFS_v17_coupled_p8_ugwpv1
 FIELD_TABLE=field_table_gefsv13
 DIAG_TABLE=diag_table_gefsv13.IN
-INPUT_NML=global_control.nml.IN
 UFS_CONFIGURE=ufs.configure.s2swa.IN
 
 if [[ $MACHINE_ID = orion ]]; then
