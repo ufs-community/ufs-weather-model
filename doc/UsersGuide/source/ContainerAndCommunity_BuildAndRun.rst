@@ -131,15 +131,9 @@ compile name (build) the test uses.
    * - ``control_c48``
      - ``atm_dyn32``
      - ``atm``
-   * - ``control_c192``
-     - ``atm_dyn32``
-     - 
    * - ``control_p8``
-     - ``atm_dyn32``
+     -
      - ``atm``
-   * - ``control_p8.v2.sfc``
-     - ``atm_dyn32``
-     - 
    * - ``control_p8_rrtmgp_rad32``
      - ``atm_dyn32_rad32``
      - 
@@ -147,7 +141,7 @@ compile name (build) the test uses.
      - ``rrfs``
      - ``rrfs``
    * - ``hrrr_control``
-     - ``rrfs``
+     -
      - ``rrfs``
    * - ``rrfs_v1beta``
      - ``rrfs``
@@ -180,9 +174,6 @@ compile name (build) the test uses.
      - ``hafsw``
      - 
    * - ``hafs_global_1nest_atm``
-     - ``hafsw``
-     - 
-   * - ``hafs_global_multiple_4nests_atm``
      - ``hafsw``
      - 
    * - ``hafs_regional_storm_following_1nest_atm_ocn_wav_mom6``
