@@ -69,8 +69,8 @@ case $(hostname -f) in
   gaea6*)       HSD_path=/gpfs/f6/bil-fire8/world-shared/HSD_INPUT_DATA   ;; ## gaea6
   hfe*)         HSD_path=/scratch1/NCEPDEV/nems/role.epic/HSD_INPUT_DATA  ;; ## hera
   hecflow*)     HSD_path=/scratch1/NCEPDEV/nems/role.epic/HSD_INPUT_DATA  ;; ## hera
-  [Oo]rion*)    HSD_path=/work/noaa/epic/role-epic/contrib/HSD_INPUT_DATA ;; ## orion
-  [Hh]ercules*) HSD_path=/work/noaa/epic/role-epic/contrib/HSD_INPUT_DATA ;; ## hercules
+  [Oo]rion*)    HSD_path=/work2/noaa/epic/role-epic/contrib/HSD_INPUT_DATA ;; ## orion
+  [Hh]ercules*) HSD_path=/work2/noaa/epic/role-epic/contrib/HSD_INPUT_DATA ;; ## hercules
   derecho*)     HSD_path=/glade/work/epicufsrt/contrib/HSD_INPUT_DATA     ;; ## derecho
   *)            echo "Unknown or unsupported machine " ; exit             ;; ## Unknown platform
 esac
