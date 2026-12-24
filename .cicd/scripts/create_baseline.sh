@@ -93,7 +93,7 @@ function create_baseline() {
 		    export ACCNR=epic
             ./rt.sh -a "${ACCNR}" "${workflow}"cs test_changes.list | tee "${WORKSPACE}/tests/logs/RT-run-${machine}.log"
 		    status=${PIPESTATUS[0]}
-		    export DISKNM=/work2/noaa/epic/UFS-WM_RT
+		    export DISKNM=/work2/noaa/epic/orion/UFS-WM_RT
 		    cd ${DISKNM}/NEMSfv3gfs/
 			# shellcheck disable=SC2155,SC2012
             export PREVIOUS_BL_DATE=$(ls -d develop-* | tail -n 1 | cut -d '-' -f2)
