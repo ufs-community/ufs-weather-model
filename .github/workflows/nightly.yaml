@@ -1,0 +1,119 @@
+# This is a basic workflow that is manually triggered
+
+name: UFS Weather Model Nightly Build/Test
+
+# Controls when the action will run. Workflow runs when manually triggered using the UI
+# or API.
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      build_number: ${{ steps.calc.outputs.build_number }}
+      
+    steps:
+      - name: Calculate Build Number
+        id: calc
+        run: |
+          # Calculate the latest build number
+          declare -i BUILD_NUM
+          export BUILD_NUM=$(aws s3 ls --no-sign-request s3://noaa-epic-prod-jenkins-artifacts/jobs/ufs-weather-model/nightly/ | awk '/PRE/ {print $2}' |  sed 's:/$::' | sort -V | tail -n 1)
+          export BUILD_NUM=$BUILD_NUM+1
+          echo "build_number=$BUILD_NUM" >> "$GITHUB_OUTPUT"
+          
+  run-on-runners:
+    name: Execute on Selected Runner
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [orion, hercules, gaeac7, gaeac6, ursa]
+    
+    # self-hosted is required, followed by the specific runner label from the matrix
+    runs-on: [self-hosted, "${{ matrix.runner }}"]
+    env:
+      # Accessible in all steps as an environment variable
+      BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+    permissions:
+      id-token: write
+      contents: read 
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+        with:
+         submodules: recursive
+        
+      - name: UFS Weather Model Initialize
+        run: |
+          echo "Initializing on runner: ${{ matrix.runner }}"
+          export STAGE_NAME="Init on ${{ matrix.runner }}"
+          export NODE_NAME=${{ matrix.runner }}
+          export UFS_COMPILER=oneapi
+          .cicd/scripts/wm_init.sh 
+          .cicd/scripts/disk_usage.sh
+
+      - name: UFS Weather Model build 
+        run: |
+          echo "Building on runner: ${{ matrix.runner }}"
+          export NODE_NAME=${{ matrix.runner }}
+          export UFS_COMPILER=oneapi
+          .cicd/scripts/wm_build.sh
+  
+      - name: UFS Weather Model test
+        run: |
+          echo "Testing on runner: ${{ matrix.runner }}"
+          export RUNNER_NAME=${{ matrix.runner }}
+          export NODE_NAME="${RUNNER_NAME^}"
+          export ACCNR=epic
+          export UFS_COMPILER=oneapi
+          sed  's/workflow="-r"/workflow="-e"/g' -i .cicd/scripts/regression_test.sh || true
+          export WM_REGRESSION_TESTS=true
+          export WM_OPERATIONAL_TESTS=control_c48
+          CREATE_BASELINE=false .cicd/scripts/wm_test.sh 
+
+      - name: Test on ${{ matrix.runner }}  
+        run: |
+         export STAGE_NAME="Test on ${{ matrix.runner }}"
+         .cicd/scripts/disk_usage.sh
+         
+      - name: UFS Weather Model Post Test Results 
+        run: |
+          export RUNNER_NAME=${{ matrix.runner }}
+          export NODE_NAME="${RUNNER_NAME^}"
+          export UFS_PLATFORM="${RUNNER_NAME}"
+          export UFS_COMPILER="oneapi" 
+          export GIT_URL="ufs-wm-ci-testing"
+          [[ -d tests/logs ]] && cd tests/logs && tar --create --gzip --verbose --dereference --file ../../wm_test_logs-${UFS_PLATFORM}-${UFS_COMPILER}.tgz log_${UFS_PLATFORM}/* RegressionTests_${UFS_PLATFORM}.log || cat /dev/null > ../../wm_test_logs-${UFS_PLATFORM}-${UFS_COMPILER}.tgz
+          cd ${GITHUB_WORKSPACE}
+          .cicd/scripts/post_test_results.sh $UFS_PLATFORM RT 
+
+      - name: Configure AWS Credentials
+        if: always()
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::211527314271:role/github-actions-s3 
+          aws-region: us-east-1
+
+      - name: Upload Files to S3 via AWS CLI
+        if: always()
+        run: |
+          export GITHUB_REPO_NAME=${{ github.event.repository.name }}     
+          aws s3 cp ${GITHUB_WORKSPACE}/ s3://noaa-epic-prod-jenkins-artifacts/jobs/$GITHUB_REPO_NAME/nightly/$BUILD_NUMBER --recursive --exclude "*" --include "*.tgz" --include "*.txt"  --include "*.json"  --include "*.csv" --exclude "*/*"
+         
+    
+      - name: Send Slack Notification
+        if: always() 
+        uses: slackapi/slack-github-action@v2.0.0
+        with:
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload: |
+            {
+              "channel": "C0C7AJ84X3P", 
+              "text": ":epic: *${{ github.workflow }}* completed on *${{ matrix.runner }}* with status: *${{ job.status }}*\n${{ github.event.pull_request.html_url || github.event.head_commit.url }}"
+            }
