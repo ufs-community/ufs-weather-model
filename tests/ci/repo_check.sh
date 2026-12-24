@@ -82,7 +82,7 @@ branches[tempo]='main'
 paths[tempo]='UFSATM/ccpp/physics/physics/MP/TEMPO/tempo_v3'
 
 urls[mynn]='https://github.com/NCAR/MYNN-SFC'
-branches[mynn]='ccpp/dev'
+branches[mynn]='release-v6.1'
 paths[mynn]='UFSATM/ccpp/physics/physics/SFC_Layer/MYNN/MYNN'
 
 urls[rrtmgp]='https://github.com/NCAR/rte-rrtmgp'
