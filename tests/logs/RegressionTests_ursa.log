@@ -1,10 +1,10 @@
 ====START OF URSA REGRESSION TESTING LOG====
 
 UFSWM hash used in testing:
-fee351ea4ce54a3d80ae4454636b9a3a9297e3d3
+09be8f5554bfec1f8264f58e63b38f3b859a20b3
 
 Submodule hashes used in testing:
- cb05b4bf59f413a5c80de4bc886e160481ee2677 AQM (remotes/origin/feature/phys2dyn)
+ 05a9f5add94d75e79221746cf56ff347d86a4094 AQM (v0.2.0-78-g05a9f5a)
  642e81395472d5887b54f601b60ee607ed39bf09 AQM/src/model/CMAQ (CMAQv5.2.1_07Feb2018-6194-g642e81395)
  f9a674520077822560e383fcaf325ced6a7804ec CATChem (v2.1.1)
  9ff3df9545dd582f415f682d3297e8c6c841e5cb CATChem/src/external/GOCART (sdr_v2.1.2.6-291-g9ff3df9)
@@ -17,14 +17,14 @@ Submodule hashes used in testing:
  9ff3df9545dd582f415f682d3297e8c6c841e5cb GOCART (sdr_v2.1.2.6-291-g9ff3df9)
  03d69566d7425f93fc7cb0ddf270e9383c91e294 LM4-driver (baseline_change_240904-10-g03d6956)
  c61e4e280dbde13af0023b1e86d98296ff65d6a7 LM4-driver/LM4 (land_lad2_2021.02-3-gc61e4e28)
- 1e314db401974ee47718f0296de2aff547c314fc MOM6-interface/MOM6 (dev/master/repository_split_2014.10.10-11125-g1e314db40)
+ a90e165cf698b3c3d3b9e81942299ebbf68d47ce MOM6-interface/MOM6 (dev/master/repository_split_2014.10.10-11176-ga90e165cf)
  fce422195a0c58f15a55946b5ed517ba4365e232 MOM6-interface/MOM6/pkg/CVMix-src (heads/master)
  29e64d652786e1d076a05128c920f394202bfe10 MOM6-interface/MOM6/pkg/GSW-Fortran (29e64d6)
  2c7b3bc2a8096f6232020c47507593058795102e NOAHMP-interface/noahmp (v3.7.1-471-g2c7b3bc)
- 65ceefa689f72a8073c0d7886d38aca0704a87ec UFSATM (remotes/origin/feature/phys2dyn)
- 69a6e73f1def450d412a217556c4ecb894acd8a3 UFSATM/ccpp/framework (ccpp-scm_v8.0.0-16-g69a6e73)
- 1d57a2422ab859411205709c43053fdb966e1823 UFSATM/ccpp/physics (ccpp_transition_to_vlab_master_20190705-6217-g1d57a242)
- 0cb2a0fbe75f8645ff6bb425f971405b0dab5eec UFSATM/ccpp/physics/physics/CONV/C3 (0cb2a0f)
+ dcf6171a428251335feb885b0db7cff8f1ae450e UFSATM (heads/develop)
+ 805e114360ab8f1f3fdf583aa9b06d8b0b366404 UFSATM/ccpp/framework (ccpp-scm_v8.0.0-24-g805e114)
+ e278adaa23e9fc6548211c2a0e5f7964018950bb UFSATM/ccpp/physics (EP4-2734-ge278adaa)
+ d8ecadb2cdf6476b3d164f4adc35d97888ffd811 UFSATM/ccpp/physics/physics/CONV/C3 (heads/main)
  a62e2d66d9309f818af390eacdb0899db36180b1 UFSATM/ccpp/physics/physics/MP/TEMPO/tempo_v3 (tempo_v3.2.5-2-ga62e2d6)
  78de721b82437ded08466a9e7549e64a3b8b8f5a UFSATM/ccpp/physics/physics/PBL/MYNN_EDMF/MYNN-EDMF (v.6.1.1-2-g78de721)
  c4098f552dc362986d67a32377c511d60b1d3d1b UFSATM/ccpp/physics/physics/Radiation/RRTMGP/rte-rrtmgp (v1.9.3)
@@ -54,391 +54,395 @@ The first time is for the full script (prep+run+finalize).
 The second time is specifically for the run phase.
 Times/Memory will be empty for failed tests.
 
-BASELINE DIRECTORY: /scratch4/NAGAPE/epic/role-epic/UFS-WM_RT/NEMSfv3gfs/develop-20261215
-COMPARISON DIRECTORY: /scratch4/NAGAPE/epic/role.epic/stmp/RT_RUNDIRS/role.epic/FV3_RT/rt_2656886
+BASELINE DIRECTORY: /scratch4/NAGAPE/epic/role-epic/UFS-WM_RT/NEMSfv3gfs/develop-20261222
+COMPARISON DIRECTORY: /scratch4/NAGAPE/epic/role.epic/stmp/RT_RUNDIRS/role.epic/FV3_RT/rt_3397238
 
 RT.SH OPTIONS USED:
 * (-a) - HPC PROJECT ACCOUNT: epic
 * (-l) - USE CONFIG FILE: rt.conf
 * (-e) - USE ECFLOW
 
-PASS -- COMPILE 's2swa_32bit_oneapi' [09:11, 08:01] ( 1 remarks )
-PASS -- TEST 'cpld_control_gefs_oneapi' [37:18, 14:27](3336 MB)
-PASS -- TEST 'cpld_restart_gefs_oneapi' [21:27, 04:34](3058 MB)
-PASS -- TEST 'cpld_dcp_gefs_oneapi' [49:01, 26:59](3541 MB)
+PASS -- COMPILE 's2swa_32bit_oneapi' [10:15, 08:28] ( 1 remarks )
+PASS -- TEST 'cpld_control_gefs_oneapi' [25:44, 14:29](3348 MB)
+PASS -- TEST 'cpld_restart_gefs_oneapi' [28:56, 04:31](3064 MB)
+PASS -- TEST 'cpld_dcp_gefs_oneapi' [38:14, 27:07](3579 MB)
 
-PASS -- COMPILE 's2sw_32bit_pdlib_oneapi' [09:11, 07:45] ( 1 remarks )
-PASS -- TEST 'cpld_control_gfsv17_oneapi' [25:08, 09:24](2045 MB)
-PASS -- TEST 'cpld_control_gfsv17_iau_oneapi' [12:15, 09:57](2553 MB)
-PASS -- TEST 'cpld_restart_gfsv17_oneapi' [06:06, 03:55](1486 MB)
-PASS -- TEST 'cpld_restart_gfsv17_iau_oneapi' [13:15, 04:27](2326 MB)
-PASS -- TEST 'cpld_mpi_gfsv17_oneapi' [31:15, 15:45](1984 MB)
-PASS -- TEST 'cpld_decomp_gfsv17_oneapi' [26:43, 11:54](2045 MB)
-PASS -- TEST 'cpld_2threads_gfsv17_oneapi' [25:04, 14:47](2464 MB)
+PASS -- COMPILE 's2sw_32bit_pdlib_oneapi' [09:16, 07:43] ( 1 remarks )
+PASS -- TEST 'cpld_control_gfsv17_oneapi' [11:55, 09:26](2033 MB)
+PASS -- TEST 'cpld_control_gfsv17_iau_oneapi' [11:51, 09:57](2555 MB)
+PASS -- TEST 'cpld_restart_gfsv17_oneapi' [05:45, 03:54](1477 MB)
+PASS -- TEST 'cpld_restart_gfsv17_iau_oneapi' [06:51, 04:28](2305 MB)
+PASS -- TEST 'cpld_mpi_gfsv17_oneapi' [18:52, 16:08](1996 MB)
+PASS -- TEST 'cpld_decomp_gfsv17_oneapi' [15:41, 11:58](2012 MB)
+PASS -- TEST 'cpld_2threads_gfsv17_oneapi' [17:39, 14:51](2469 MB)
 
-PASS -- COMPILE 's2s_32bit_sfs_oneapi' [09:12, 07:20] ( 1 remarks )
-PASS -- TEST 'cpld_control_sfs_oneapi' [17:57, 09:44](2423 MB)
-PASS -- TEST 'cpld_restart_sfs_oneapi' [10:42, 05:07](1874 MB)
+PASS -- COMPILE 's2s_32bit_sfs_oneapi' [09:16, 07:44] ( 1 remarks )
+PASS -- TEST 'cpld_control_sfs_oneapi' [13:41, 09:38](2437 MB)
+PASS -- TEST 'cpld_restart_sfs_oneapi' [10:20, 05:04](1878 MB)
 
-PASS -- COMPILE 's2s_32bit_sfs_debug_oneapi' [03:11, 02:01] ( 111 warnings 1 remarks )
-PASS -- TEST 'cpld_debug_sfs_oneapi' [32:48, 09:11](2442 MB)
+PASS -- COMPILE 's2s_32bit_sfs_debug_oneapi' [03:16, 02:07] ( 111 warnings 1 remarks )
+PASS -- TEST 'cpld_debug_sfs_oneapi' [18:38, 09:10](2465 MB)
 
-PASS -- COMPILE 's2sw_32bit_pdlib_debug_oneapi' [04:11, 02:13] ( 111 warnings 321 remarks )
-PASS -- TEST 'cpld_debug_gfsv17_oneapi' [36:47, 13:11](2041 MB)
+PASS -- COMPILE 's2sw_32bit_pdlib_debug_oneapi' [03:16, 02:05] ( 111 warnings 321 remarks )
+PASS -- TEST 'cpld_debug_gfsv17_oneapi' [19:51, 13:13](2039 MB)
 
-PASS -- COMPILE 's2sw_oneapi' [09:11, 07:58] ( 1 remarks )
-PASS -- TEST 'cpld_control_c192_p8_oneapi' [19:01, 10:44](3214 MB)
-PASS -- TEST 'cpld_restart_c192_p8_oneapi' [10:51, 06:28](2898 MB)
+PASS -- COMPILE 's2sw_oneapi' [09:16, 08:02] ( 1 remarks )
+PASS -- TEST 'cpld_control_c192_p8_oneapi' [14:36, 10:50](3172 MB)
+PASS -- TEST 'cpld_restart_c192_p8_oneapi' [11:05, 06:27](2944 MB)
 
-PASS -- COMPILE 's2swl_oneapi' [09:11, 07:38] ( 2 remarks )
-PASS -- TEST 'cpld_control_p8_lnd_oneapi' [15:12, 07:27](2245 MB)
-PASS -- TEST 'cpld_restart_p8_lnd_oneapi' [06:37, 03:36](2000 MB)
+PASS -- COMPILE 's2swl_oneapi' [10:15, 09:03] ( 2 remarks )
+PASS -- TEST 'cpld_control_p8_lnd_oneapi' [10:55, 07:26](2235 MB)
+PASS -- TEST 'cpld_restart_p8_lnd_oneapi' [06:00, 03:38](2011 MB)
 
-PASS -- COMPILE 's2s_aoflux_oneapi' [09:11, 07:32] ( 1 remarks )
-PASS -- TEST 'cpld_control_noaero_p8_agrid_oneapi' [11:54, 04:28](2121 MB)
+PASS -- COMPILE 's2s_aoflux_oneapi' [10:16, 08:26] ( 1 remarks )
+PASS -- TEST 'cpld_control_noaero_p8_agrid_oneapi' [06:54, 04:23](2119 MB)
 
-PASS -- COMPILE 's2sw_pdlib_oneapi' [09:11, 08:02] ( 1 remarks )
-PASS -- TEST 'cpld_control_c48_5deg_oneapi' [07:36, 04:50](3120 MB)
-PASS -- TEST 'cpld_warmstart_c48_5deg_oneapi' [04:54, 01:33](3112 MB)
-PASS -- TEST 'cpld_restart_c48_5deg_oneapi' [06:31, 04:30](2554 MB)
-PASS -- TEST 'cpld_control_c24_5deg_oneapi' [03:48, 01:06](2223 MB)
-PASS -- TEST 'cpld_warmstart_c24_5deg_oneapi' [02:31, 00:31](2222 MB)
-PASS -- TEST 'cpld_restart_c24_5deg_oneapi' [02:28, 00:25](1541 MB)
-PASS -- TEST 'cpld_control_c24_9deg_oneapi' [03:39, 00:54](2224 MB)
-PASS -- TEST 'cpld_warmstart_c24_9deg_oneapi' [02:29, 00:30](2221 MB)
-PASS -- TEST 'cpld_restart_c24_9deg_oneapi' [03:44, 00:25](1540 MB)
-PASS -- TEST 'cpld_control_c12_9deg_oneapi' [02:46, 00:32](2145 MB)
-PASS -- TEST 'cpld_warmstart_c12_9deg_oneapi' [02:38, 00:26](2146 MB)
-PASS -- TEST 'cpld_restart_c12_9deg_oneapi' [02:29, 00:23](1487 MB)
+PASS -- COMPILE 's2sw_pdlib_oneapi' [09:16, 07:37] ( 1 remarks )
+PASS -- TEST 'cpld_control_c48_5deg_oneapi' [06:34, 04:40](3123 MB)
+PASS -- TEST 'cpld_warmstart_c48_5deg_oneapi' [03:35, 01:26](3108 MB)
+PASS -- TEST 'cpld_restart_c48_5deg_oneapi' [02:31, 00:55](2551 MB)
+PASS -- TEST 'cpld_control_c24_5deg_oneapi' [02:32, 00:58](2225 MB)
+PASS -- TEST 'cpld_warmstart_c24_5deg_oneapi' [02:29, 00:31](2223 MB)
+PASS -- TEST 'cpld_restart_c24_5deg_oneapi' [02:30, 00:25](1542 MB)
+PASS -- TEST 'cpld_control_c24_9deg_oneapi' [02:31, 00:54](2222 MB)
+PASS -- TEST 'cpld_warmstart_c24_9deg_oneapi' [02:28, 00:31](2223 MB)
+PASS -- TEST 'cpld_restart_c24_9deg_oneapi' [02:28, 00:24](1542 MB)
+PASS -- TEST 'cpld_control_c12_9deg_oneapi' [02:30, 00:33](2147 MB)
+PASS -- TEST 'cpld_warmstart_c12_9deg_oneapi' [02:31, 00:25](2146 MB)
+PASS -- TEST 'cpld_restart_c12_9deg_oneapi' [02:27, 00:22](1487 MB)
 
-PASS -- COMPILE 'atm_dyn32_oneapi' [05:11, 03:59] ( 1 remarks )
-PASS -- TEST 'control_CubedSphereGrid_oneapi' [17:24, 01:56](2239 MB)
-PASS -- TEST 'control_CubedSphereGrid_parallel_oneapi' [27:27, 10:02](2263 MB)
-PASS -- TEST 'control_latlon_oneapi' [25:24, 09:30](2254 MB)
-PASS -- TEST 'control_wrtGauss_netcdf_parallel_oneapi' [17:25, 01:57](2246 MB)
-PASS -- TEST 'control_c48_oneapi' [08:26, 05:35](1752 MB)
-PASS -- TEST 'control_c48.v2.sfc_oneapi' [07:24, 04:30](883 MB)
-PASS -- TEST 'control_c48_lnd_iau_oneapi' [08:25, 05:33](1753 MB)
-PASS -- TEST 'control_c192_oneapi' [28:39, 05:41](1838 MB)
-PASS -- TEST 'control_c384_oneapi' [29:15, 06:27](2172 MB)
-PASS -- TEST 'control_c384gdas_oneapi' [32:35, 07:20](1932 MB)
-PASS -- TEST 'control_stochy_oneapi' [17:22, 01:37](1317 MB)
-PASS -- TEST 'control_stochy_restart_oneapi' [03:20, 00:55](1218 MB)
-PASS -- TEST 'control_lndp_oneapi' [14:22, 01:17](1319 MB)
-PASS -- TEST 'control_iovr4_gfdlmpv3_oneapi' [33:57, 10:14](1641 MB)
-PASS -- TEST 'control_p8_oneapi' [32:51, 11:19](2525 MB)
-PASS -- TEST 'control_p8.v2.sfc_oneapi' [29:50, 09:12](2544 MB)
-PASS -- TEST 'control_p8_ugwpv1_oneapi' [24:51, 02:17](2529 MB)
-PASS -- TEST 'control_p8_ugwpv1_tempo_oneapi' [31:47, 11:07](3141 MB)
-PASS -- TEST 'control_p8_ugwpv1_tempo_aerosol_oneapi' [19:47, 02:34](3139 MB)
-PASS -- TEST 'control_restart_p8_oneapi' [04:03, 01:23](1880 MB)
-PASS -- TEST 'control_noqr_p8_oneapi' [30:47, 11:14](2525 MB)
-PASS -- TEST 'control_restart_noqr_p8_oneapi' [03:36, 01:23](1882 MB)
-PASS -- TEST 'control_decomp_p8_oneapi' [29:48, 09:17](2519 MB)
-PASS -- TEST 'control_2threads_p8_oneapi' [17:51, 02:17](2008 MB)
-PASS -- TEST 'control_p8_lndp_oneapi' [21:40, 04:04](2537 MB)
-PASS -- TEST 'control_p8_rrtmgp_oneapi' [29:48, 09:43](2604 MB)
-PASS -- TEST 'control_p8_mynn_oneapi' [22:52, 02:24](2539 MB)
-PASS -- TEST 'merra2_thompson_oneapi' [34:56, 10:44](2557 MB)
-PASS -- TEST 'merra2_hf_thompson_oneapi' [25:31, 08:49](2557 MB)
-PASS -- TEST 'regional_control_oneapi' [08:34, 04:19](1737 MB)
-PASS -- TEST 'regional_restart_oneapi' [05:50, 02:22](1670 MB)
-PASS -- TEST 'regional_decomp_oneapi' [07:39, 04:22](1723 MB)
-PASS -- TEST 'regional_2threads_oneapi' [06:27, 02:30](1576 MB)
-PASS -- TEST 'regional_noquilt_oneapi' [08:27, 04:18](2008 MB)
-PASS -- TEST 'regional_netcdf_parallel_oneapi' [07:28, 04:20](1737 MB)
-PASS -- TEST 'regional_2dwrtdecomp_oneapi' [07:27, 04:21](1726 MB)
-PASS -- TEST 'regional_wofs_oneapi' [08:28, 05:05](2679 MB)
-PASS -- TEST 'regional_wofs_tempo_oneapi' [07:35, 04:32](2234 MB)
+PASS -- COMPILE 'atm_dyn32_oneapi' [05:16, 03:56] ( 1 remarks )
+PASS -- TEST 'control_CubedSphereGrid_oneapi' [10:23, 07:27](2236 MB)
+PASS -- TEST 'control_CubedSphereGrid_parallel_oneapi' [04:25, 01:54](2244 MB)
+PASS -- TEST 'control_latlon_oneapi' [11:22, 08:29](2247 MB)
+PASS -- TEST 'control_wrtGauss_netcdf_parallel_oneapi' [11:24, 08:30](2251 MB)
+PASS -- TEST 'control_c48_oneapi' [07:24, 04:53](1756 MB)
+PASS -- TEST 'control_c48.v2.sfc_oneapi' [07:24, 04:35](882 MB)
+PASS -- TEST 'control_c48_lnd_iau_oneapi' [07:24, 04:59](1759 MB)
+PASS -- TEST 'control_c192_oneapi' [12:36, 05:43](1811 MB)
+PASS -- TEST 'control_c384_oneapi' [10:15, 06:28](2146 MB)
+PASS -- TEST 'control_c384gdas_oneapi' [14:55, 07:27](1951 MB)
+PASS -- TEST 'control_stochy_oneapi' [10:20, 07:25](1330 MB)
+PASS -- TEST 'control_stochy_restart_oneapi' [02:19, 00:45](1236 MB)
+PASS -- TEST 'control_lndp_oneapi' [08:21, 05:42](1333 MB)
+PASS -- TEST 'control_iovr4_gfdlmpv3_oneapi' [13:37, 09:34](1622 MB)
+PASS -- TEST 'control_p8_oneapi' [08:45, 02:19](2523 MB)
+PASS -- TEST 'control_p8.v2.sfc_oneapi' [08:48, 02:27](2533 MB)
+PASS -- TEST 'control_p8_ugwpv1_oneapi' [08:45, 02:17](2532 MB)
+PASS -- TEST 'control_p8_ugwpv1_tempo_oneapi' [08:46, 02:18](3108 MB)
+PASS -- TEST 'control_p8_ugwpv1_tempo_aerosol_oneapi' [08:47, 02:26](3137 MB)
+PASS -- TEST 'control_restart_p8_oneapi' [03:34, 01:23](1882 MB)
+PASS -- TEST 'control_noqr_p8_oneapi' [10:44, 05:36](2523 MB)
+PASS -- TEST 'control_restart_noqr_p8_oneapi' [07:36, 05:35](1922 MB)
+PASS -- TEST 'control_decomp_p8_oneapi' [13:42, 07:51](2518 MB)
+PASS -- TEST 'control_2threads_p8_oneapi' [04:44, 01:56](2008 MB)
+PASS -- TEST 'control_p8_lndp_oneapi' [21:40, 16:17](2540 MB)
+PASS -- TEST 'control_p8_rrtmgp_oneapi' [09:45, 03:06](2595 MB)
+PASS -- TEST 'control_p8_mynn_oneapi' [08:47, 02:25](2535 MB)
+PASS -- TEST 'merra2_thompson_oneapi' [08:46, 02:48](2547 MB)
+PASS -- TEST 'merra2_hf_thompson_oneapi' [18:31, 14:21](2557 MB)
+PASS -- TEST 'regional_control_oneapi' [10:34, 04:19](1744 MB)
+PASS -- TEST 'regional_restart_oneapi' [04:29, 02:24](1679 MB)
+PASS -- TEST 'regional_decomp_oneapi' [10:34, 04:22](1729 MB)
+PASS -- TEST 'regional_2threads_oneapi' [04:28, 02:30](1572 MB)
+PASS -- TEST 'regional_noquilt_oneapi' [06:28, 04:19](2013 MB)
+PASS -- TEST 'regional_netcdf_parallel_oneapi' [06:28, 04:19](1741 MB)
+PASS -- TEST 'regional_2dwrtdecomp_oneapi' [06:27, 04:17](1734 MB)
+PASS -- TEST 'regional_wofs_oneapi' [07:27, 05:06](2678 MB)
+PASS -- TEST 'regional_wofs_tempo_oneapi' [08:29, 04:31](2230 MB)
 
-PASS -- COMPILE 'atm_dyn32_rad32_oneapi' [05:12, 04:01] ( 1 remarks )
-PASS -- TEST 'control_p8_rrtmgp_rad32_oneapi' [15:43, 13:11](2562 MB)
+PASS -- COMPILE 'atm_dyn32_rad32_oneapi' [06:12, 03:52] ( 1 remarks )
+PASS -- TEST 'control_p8_rrtmgp_rad32_oneapi' [07:37, 03:09](2558 MB)
 
-PASS -- COMPILE 'atm_dyn32_conv32_oneapi' [05:12, 03:52] ( 1 remarks )
-PASS -- TEST 'control_p8_samf_conv32_oneapi' [14:00, 10:58](2534 MB)
+PASS -- COMPILE 'atm_dyn32_conv32_oneapi' [06:12, 03:56] ( 1 remarks )
+PASS -- TEST 'control_p8_samf_conv32_oneapi' [12:37, 09:15](2530 MB)
 
-PASS -- COMPILE 'rrfs_oneapi' [05:12, 03:17] ( 3 warnings 92 remarks )
-PASS -- TEST 'rap_control_oneapi' [14:32, 12:41](1972 MB)
-PASS -- TEST 'regional_spp_sppt_shum_skeb_oneapi' [05:47, 03:11](1583 MB)
-PASS -- TEST 'rap_decomp_oneapi' [05:25, 03:32](1797 MB)
-PASS -- TEST 'rap_2threads_oneapi' [04:29, 02:37](1189 MB)
-PASS -- TEST 'rap_restart_oneapi' [13:33, 07:12](1869 MB)
-PASS -- TEST 'rap_sfcdiff_oneapi' [04:32, 03:04](1845 MB)
-PASS -- TEST 'rap_sfcdiff_decomp_oneapi' [05:23, 03:12](1832 MB)
-PASS -- TEST 'rap_sfcdiff_restart_oneapi' [05:29, 04:05](1816 MB)
-PASS -- TEST 'hrrr_control_oneapi' [12:33, 10:49](1960 MB)
-PASS -- TEST 'hrrr_control_decomp_oneapi' [10:28, 08:36](1822 MB)
-PASS -- TEST 'hrrr_control_2threads_oneapi' [04:25, 02:24](1180 MB)
-PASS -- TEST 'hrrr_control_restart_oneapi' [13:21, 07:12](1838 MB)
-PASS -- TEST 'rrfs_v1beta_oneapi' [07:29, 05:19](1963 MB)
-PASS -- TEST 'rrfs_v1nssl_oneapi' [07:21, 06:07](2690 MB)
-PASS -- TEST 'rrfs_v1nssl_nohailnoccn_oneapi' [07:19, 05:40](2971 MB)
+PASS -- COMPILE 'rrfs_oneapi' [06:12, 03:33] ( 3 warnings 92 remarks )
+PASS -- TEST 'rap_control_oneapi' [06:24, 03:04](1844 MB)
+PASS -- TEST 'regional_spp_sppt_shum_skeb_oneapi' [05:44, 03:08](1577 MB)
+PASS -- TEST 'rap_decomp_oneapi' [06:25, 03:10](1858 MB)
+PASS -- TEST 'rap_2threads_oneapi' [04:28, 02:47](1188 MB)
+PASS -- TEST 'rap_restart_oneapi' [06:29, 01:39](1759 MB)
+PASS -- TEST 'rap_sfcdiff_oneapi' [05:28, 03:01](1798 MB)
+PASS -- TEST 'rap_sfcdiff_decomp_oneapi' [05:24, 03:09](1842 MB)
+PASS -- TEST 'rap_sfcdiff_restart_oneapi' [09:30, 07:17](1863 MB)
+PASS -- TEST 'hrrr_control_oneapi' [05:26, 02:48](1826 MB)
+PASS -- TEST 'hrrr_control_decomp_oneapi' [05:24, 02:55](1815 MB)
+PASS -- TEST 'hrrr_control_2threads_oneapi' [04:27, 02:25](1180 MB)
+PASS -- TEST 'hrrr_control_restart_oneapi' [06:20, 01:31](1698 MB)
+PASS -- TEST 'rrfs_v1beta_oneapi' [22:28, 20:40](2239 MB)
+PASS -- TEST 'rrfs_v1nssl_oneapi' [07:19, 05:54](2693 MB)
+PASS -- TEST 'rrfs_v1nssl_nohailnoccn_oneapi' [25:19, 23:06](3197 MB)
 
-PASS -- COMPILE 'csawmg_oneapi' [05:12, 03:23]
-PASS -- TEST 'control_csawmg_oneapi' [18:46, 17:04](1872 MB)
+PASS -- COMPILE 'csawmg_oneapi' [06:12, 03:28]
+PASS -- TEST 'control_csawmg_oneapi' [06:27, 04:59](1750 MB)
 
-PASS -- COMPILE 'wam_oneapi' [08:12, 03:30] ( 1 remarks )
-PASS -- TEST 'control_wam_oneapi' [17:48, 15:34](2627 MB)
+PASS -- COMPILE 'wam_oneapi' [06:12, 03:28] ( 1 remarks )
+PASS -- TEST 'control_wam_oneapi' [05:36, 03:30](2623 MB)
 
-PASS -- COMPILE 'atm_debug_dyn32_oneapi' [04:12, 01:57] ( 119 warnings 92 remarks )
-PASS -- TEST 'control_CubedSphereGrid_debug_oneapi' [06:21, 04:14](2251 MB)
-PASS -- TEST 'control_wrtGauss_netcdf_parallel_debug_oneapi' [07:20, 05:30](2252 MB)
-PASS -- TEST 'control_stochy_debug_oneapi' [07:17, 06:02](1482 MB)
-PASS -- TEST 'control_lndp_debug_oneapi' [08:17, 06:42](1486 MB)
-PASS -- TEST 'control_csawmg_debug_oneapi' [04:37, 03:09](1784 MB)
-PASS -- TEST 'control_diag_debug_oneapi' [07:26, 06:05](2323 MB)
-PASS -- TEST 'control_debug_p8_oneapi' [04:30, 02:07](2535 MB)
-PASS -- TEST 'regional_debug_oneapi' [14:39, 12:54](1606 MB)
-PASS -- TEST 'rap_control_debug_oneapi' [05:18, 03:40](1891 MB)
-PASS -- TEST 'hrrr_control_debug_oneapi' [11:18, 09:25](1891 MB)
-PASS -- TEST 'hrrr_gf_debug_oneapi' [10:17, 08:31](1887 MB)
-PASS -- TEST 'hrrr_c3_debug_oneapi' [11:20, 09:21](1886 MB)
-PASS -- TEST 'rap_unified_drag_suite_debug_oneapi' [05:20, 03:42](1885 MB)
-PASS -- TEST 'rap_diag_debug_oneapi' [11:29, 09:53](1985 MB)
-PASS -- TEST 'rap_cires_ugwp_debug_oneapi' [05:20, 03:45](1890 MB)
-PASS -- TEST 'rap_unified_ugwp_debug_oneapi' [12:21, 10:41](1901 MB)
-PASS -- TEST 'rap_lndp_debug_oneapi' [05:18, 03:47](1868 MB)
-PASS -- TEST 'rap_progcld_thompson_debug_oneapi' [05:19, 03:40](1890 MB)
-PASS -- TEST 'rap_noah_debug_oneapi' [11:19, 09:18](1883 MB)
-PASS -- TEST 'rap_sfcdiff_debug_oneapi' [11:18, 09:38](1892 MB)
-PASS -- TEST 'rap_noah_sfcdiff_cires_ugwp_debug_oneapi' [15:22, 13:31](1883 MB)
-PASS -- TEST 'rap_clm_lake_debug_oneapi' [11:19, 09:32](1885 MB)
-PASS -- TEST 'gnv1_c96_no_nest_debug_oneapi' [09:29, 06:32](1886 MB)
+PASS -- COMPILE 'atm_debug_dyn32_oneapi' [04:12, 01:44] ( 119 warnings 92 remarks )
+PASS -- TEST 'control_CubedSphereGrid_debug_oneapi' [03:19, 01:43](2244 MB)
+PASS -- TEST 'control_wrtGauss_netcdf_parallel_debug_oneapi' [03:20, 01:45](2239 MB)
+PASS -- TEST 'control_stochy_debug_oneapi' [04:17, 02:17](1474 MB)
+PASS -- TEST 'control_lndp_debug_oneapi' [03:17, 02:01](1471 MB)
+PASS -- TEST 'control_csawmg_debug_oneapi' [05:27, 03:08](1790 MB)
+PASS -- TEST 'control_diag_debug_oneapi' [07:24, 02:02](2317 MB)
+PASS -- TEST 'control_debug_p8_oneapi' [06:30, 02:06](2539 MB)
+PASS -- TEST 'regional_debug_oneapi' [17:29, 12:46](1590 MB)
+PASS -- TEST 'rap_control_debug_oneapi' [08:18, 03:43](1887 MB)
+PASS -- TEST 'hrrr_control_debug_oneapi' [13:18, 08:40](1880 MB)
+PASS -- TEST 'hrrr_gf_debug_oneapi' [07:19, 03:44](1887 MB)
+PASS -- TEST 'hrrr_c3_debug_oneapi' [07:17, 03:43](1883 MB)
+PASS -- TEST 'rap_unified_drag_suite_debug_oneapi' [07:18, 03:44](1882 MB)
+PASS -- TEST 'rap_diag_debug_oneapi' [07:25, 03:55](1974 MB)
+PASS -- TEST 'rap_cires_ugwp_debug_oneapi' [07:19, 03:49](1889 MB)
+PASS -- TEST 'rap_unified_ugwp_debug_oneapi' [12:19, 10:09](1903 MB)
+PASS -- TEST 'rap_lndp_debug_oneapi' [12:18, 10:11](1906 MB)
+PASS -- TEST 'rap_progcld_thompson_debug_oneapi' [05:18, 03:42](1884 MB)
+PASS -- TEST 'rap_noah_debug_oneapi' [11:18, 09:26](1887 MB)
+PASS -- TEST 'rap_sfcdiff_debug_oneapi' [05:18, 03:44](1889 MB)
+PASS -- TEST 'rap_noah_sfcdiff_cires_ugwp_debug_oneapi' [08:18, 05:58](1877 MB)
+PASS -- TEST 'rap_clm_lake_debug_oneapi' [06:19, 03:43](1884 MB)
+PASS -- TEST 'gnv1_c96_no_nest_debug_oneapi' [08:29, 06:26](1882 MB)
 
-PASS -- COMPILE 'wam_debug_oneapi' [06:12, 01:58] ( 111 warnings 1 remarks )
-PASS -- TEST 'control_wam_debug_oneapi' [13:49, 10:16](2282 MB)
+PASS -- COMPILE 'wam_debug_oneapi' [04:12, 01:31] ( 111 warnings 1 remarks )
+PASS -- TEST 'control_wam_debug_oneapi' [12:34, 10:22](2301 MB)
 
-PASS -- COMPILE 'rrfs_dyn32_phy32_oneapi' [06:11, 03:48] ( 3 warnings 91 remarks )
-PASS -- TEST 'regional_spp_sppt_shum_skeb_dyn32_phy32_oneapi' [12:46, 02:57](1413 MB)
-PASS -- TEST 'rap_control_dyn32_phy32_oneapi' [13:26, 10:43](1944 MB)
-PASS -- TEST 'hrrr_control_dyn32_phy32_oneapi' [11:26, 05:46](1831 MB)
-PASS -- TEST 'rap_2threads_dyn32_phy32_oneapi' [05:31, 03:24](1092 MB)
-PASS -- TEST 'hrrr_control_2threads_dyn32_phy32_oneapi' [05:26, 03:08](1070 MB)
-PASS -- TEST 'hrrr_control_decomp_dyn32_phy32_oneapi' [17:24, 11:51](1742 MB)
-PASS -- TEST 'rap_restart_dyn32_phy32_oneapi' [03:27, 01:23](1625 MB)
-PASS -- TEST 'hrrr_control_restart_dyn32_phy32_oneapi' [08:20, 06:32](1742 MB)
-PASS -- TEST 'conus13km_control_oneapi' [10:57, 02:32](1771 MB)
-PASS -- TEST 'conus13km_2threads_oneapi' [09:02, 01:14](1778 MB)
-PASS -- TEST 'conus13km_decomp_oneapi' [09:47, 02:31](1818 MB)
-PASS -- TEST 'conus13km_restart_oneapi' [03:47, 01:36](1559 MB)
+PASS -- COMPILE 'rrfs_dyn32_phy32_oneapi' [05:11, 03:34] ( 3 warnings 91 remarks )
+PASS -- TEST 'regional_spp_sppt_shum_skeb_dyn32_phy32_oneapi' [04:44, 02:55](1439 MB)
+PASS -- TEST 'rap_control_dyn32_phy32_oneapi' [04:23, 02:31](1775 MB)
+PASS -- TEST 'hrrr_control_dyn32_phy32_oneapi' [04:25, 02:31](1773 MB)
+PASS -- TEST 'rap_2threads_dyn32_phy32_oneapi' [03:26, 02:05](1083 MB)
+PASS -- TEST 'hrrr_control_2threads_dyn32_phy32_oneapi' [04:23, 02:23](1070 MB)
+PASS -- TEST 'hrrr_control_decomp_dyn32_phy32_oneapi' [13:25, 11:18](1727 MB)
+PASS -- TEST 'rap_restart_dyn32_phy32_oneapi' [11:26, 09:20](1727 MB)
+PASS -- TEST 'hrrr_control_restart_dyn32_phy32_oneapi' [03:19, 01:18](1648 MB)
+PASS -- TEST 'conus13km_control_oneapi' [04:46, 02:33](1785 MB)
+PASS -- TEST 'conus13km_2threads_oneapi' [03:41, 01:19](1769 MB)
+PASS -- TEST 'conus13km_decomp_oneapi' [04:38, 02:34](1800 MB)
+PASS -- TEST 'conus13km_restart_oneapi' [19:39, 01:43](1556 MB)
 
-PASS -- COMPILE 'rrfs_dyn32_phy32_faster_cdeps_oneapi' [09:13, 04:21] ( 1 warnings )
-PASS -- TEST 'conus13km_gl_inline_oneapi' [15:00, 12:00](1337 MB)
+PASS -- COMPILE 'rrfs_dyn32_phy32_faster_cdeps_oneapi' [05:12, 03:35] ( 1 warnings )
+PASS -- TEST 'conus13km_gl_inline_oneapi' [11:41, 09:17](1341 MB)
 
-PASS -- COMPILE 'rrfs_dyn64_phy32_oneapi' [08:12, 03:28] ( 3 warnings 91 remarks )
-PASS -- TEST 'rap_control_dyn64_phy32_oneapi' [16:30, 12:14](1952 MB)
+PASS -- COMPILE 'rrfs_dyn64_phy32_oneapi' [05:12, 03:26] ( 3 warnings 91 remarks )
+PASS -- TEST 'rap_control_dyn64_phy32_oneapi' [06:29, 03:10](1837 MB)
 
-PASS -- COMPILE 'rrfs_dyn32_phy32_debug_oneapi' [07:12, 01:25] ( 113 warnings 91 remarks )
-PASS -- TEST 'rap_control_debug_dyn32_phy32_oneapi' [11:24, 08:33](1751 MB)
-PASS -- TEST 'hrrr_control_debug_dyn32_phy32_oneapi' [11:22, 09:25](1759 MB)
-PASS -- TEST 'conus13km_debug_oneapi' [20:02, 16:19](1766 MB)
-PASS -- TEST 'conus13km_debug_qr_oneapi' [21:03, 16:23](1396 MB)
-PASS -- TEST 'conus13km_debug_2threads_oneapi' [13:54, 09:14](1802 MB)
-PASS -- TEST 'conus13km_debug_decomp_oneapi' [20:54, 16:57](1808 MB)
-PASS -- TEST 'conus13km_radar_tten_debug_oneapi' [21:44, 16:30](1846 MB)
+PASS -- COMPILE 'rrfs_dyn32_phy32_debug_oneapi' [03:11, 01:26] ( 113 warnings 91 remarks )
+PASS -- TEST 'rap_control_debug_dyn32_phy32_oneapi' [06:18, 03:31](1757 MB)
+PASS -- TEST 'hrrr_control_debug_dyn32_phy32_oneapi' [06:17, 03:30](1751 MB)
+PASS -- TEST 'conus13km_debug_oneapi' [18:36, 16:31](1776 MB)
+PASS -- TEST 'conus13km_debug_qr_oneapi' [19:36, 16:32](1397 MB)
+PASS -- TEST 'conus13km_debug_2threads_oneapi' [11:33, 09:15](1800 MB)
+PASS -- TEST 'conus13km_debug_decomp_oneapi' [19:34, 16:55](1809 MB)
+PASS -- TEST 'conus13km_radar_tten_debug_oneapi' [18:34, 16:31](1831 MB)
 
-PASS -- COMPILE 'rrfs_dyn64_phy32_debug_oneapi' [07:12, 01:29] ( 113 warnings 91 remarks )
-PASS -- TEST 'rap_control_dyn64_phy32_debug_oneapi' [13:22, 10:48](1845 MB)
+PASS -- COMPILE 'rrfs_dyn64_phy32_debug_oneapi' [03:11, 01:23] ( 113 warnings 91 remarks )
+PASS -- TEST 'rap_control_dyn64_phy32_debug_oneapi' [11:18, 08:38](1858 MB)
 
-PASS -- COMPILE 'hafsw_oneapi' [10:12, 04:15] ( 1 remarks )
-PASS -- TEST 'hafs_regional_atm_oneapi' [06:34, 03:09](1056 MB)
-PASS -- TEST 'hafs_regional_atm_gfdlmpv3_oneapi' [08:00, 04:00](1274 MB)
-PASS -- TEST 'hafs_regional_atm_thompson_gfdlsf_oneapi' [06:24, 03:02](1468 MB)
-PASS -- TEST 'hafs_regional_atm_wav_oneapi' [19:44, 16:39](1206 MB)
-PASS -- TEST 'hafs_regional_1nest_atm_oneapi' [07:29, 04:19](776 MB)
-PASS -- TEST 'hafs_regional_telescopic_2nests_atm_oneapi' [07:41, 05:03](811 MB)
-PASS -- TEST 'hafs_global_1nest_atm_oneapi' [04:26, 02:05](550 MB)
-PASS -- TEST 'hafs_global_multiple_4nests_atm_oneapi' [09:54, 07:39](608 MB)
-PASS -- TEST 'hafs_regional_specified_moving_1nest_atm_oneapi' [04:28, 02:47](754 MB)
-PASS -- TEST 'hafs_regional_storm_following_1nest_atm_oneapi' [04:28, 02:42](757 MB)
-PASS -- TEST 'hafs_global_storm_following_1nest_atm_oneapi' [02:21, 00:53](567 MB)
-PASS -- TEST 'gnv1_nested_oneapi' [04:45, 02:35](1747 MB)
+PASS -- COMPILE 'hafsw_oneapi' [06:12, 04:31] ( 1 remarks )
+PASS -- TEST 'hafs_regional_atm_oneapi' [14:36, 03:05](1051 MB)
+PASS -- TEST 'hafs_regional_atm_gfdlmpv3_oneapi' [22:02, 03:57](1275 MB)
+PASS -- TEST 'hafs_regional_atm_thompson_gfdlsf_oneapi' [20:26, 02:58](1475 MB)
+PASS -- TEST 'hafs_regional_atm_wav_oneapi' [34:37, 16:42](1194 MB)
+PASS -- TEST 'hafs_regional_1nest_atm_oneapi' [22:29, 04:17](781 MB)
+PASS -- TEST 'hafs_regional_telescopic_2nests_atm_oneapi' [08:33, 05:02](803 MB)
+PASS -- TEST 'hafs_global_1nest_atm_oneapi' [19:25, 02:03](552 MB)
+PASS -- TEST 'hafs_global_multiple_4nests_atm_oneapi' [11:52, 07:33](606 MB)
+PASS -- TEST 'hafs_regional_specified_moving_1nest_atm_oneapi' [19:27, 02:48](749 MB)
+PASS -- TEST 'hafs_regional_storm_following_1nest_atm_oneapi' [18:30, 02:38](755 MB)
+PASS -- TEST 'hafs_global_storm_following_1nest_atm_oneapi' [17:20, 00:55](552 MB)
+PASS -- TEST 'gnv1_nested_oneapi' [18:43, 02:35](1731 MB)
 
-PASS -- COMPILE 'hafs_mom6w_oneapi' [08:12, 05:26]
-PASS -- TEST 'hafs_regional_storm_following_1nest_atm_ocn_wav_mom6_oneapi' [11:54, 10:02](1069 MB)
+PASS -- COMPILE 'hafs_mom6w_oneapi' [06:11, 04:56]
+PASS -- TEST 'hafs_regional_storm_following_1nest_atm_ocn_wav_mom6_oneapi' [25:50, 10:10](1066 MB)
 
-PASS -- COMPILE 'hafs_all_oneapi' [07:13, 04:24]
-PASS -- TEST 'hafs_regional_docn_oneapi' [06:33, 05:00](1155 MB)
-PASS -- TEST 'hafs_regional_docn_oisst_oneapi' [06:34, 05:02](1181 MB)
+PASS -- COMPILE 'hafs_all_oneapi' [05:11, 04:06]
+PASS -- TEST 'hafs_regional_docn_oneapi' [20:34, 04:57](1149 MB)
+PASS -- TEST 'hafs_regional_docn_oisst_oneapi' [18:34, 05:01](1135 MB)
 
-PASS -- COMPILE 'datm_cdeps_oneapi' [09:12, 06:55]
-PASS -- TEST 'datm_cdeps_control_cfsr_oneapi' [03:16, 01:52](1878 MB)
-PASS -- TEST 'datm_cdeps_restart_cfsr_oneapi' [03:18, 01:15](1830 MB)
-PASS -- TEST 'datm_cdeps_control_gefs_oneapi' [03:15, 01:55](1132 MB)
-PASS -- TEST 'datm_cdeps_ciceC_cfsr_oneapi' [03:16, 01:56](1878 MB)
-PASS -- TEST 'datm_cdeps_mx025_cfsr_oneapi' [08:31, 05:34](1808 MB)
-PASS -- TEST 'datm_cdeps_mx025_gefs_oneapi' [08:16, 05:24](1308 MB)
-PASS -- TEST 'datm_cdeps_multiple_files_cfsr_oneapi' [03:15, 02:00](1877 MB)
-PASS -- TEST 'datm_cdeps_3072x1536_cfsr_oneapi' [05:17, 03:13](4784 MB)
-PASS -- TEST 'datm_cdeps_gfs_oneapi' [04:17, 02:58](4786 MB)
+PASS -- COMPILE 'datm_cdeps_oneapi' [08:11, 06:39]
+PASS -- TEST 'datm_cdeps_control_cfsr_oneapi' [04:17, 01:57](1873 MB)
+PASS -- TEST 'datm_cdeps_restart_cfsr_oneapi' [03:17, 01:12](1837 MB)
+PASS -- TEST 'datm_cdeps_control_gefs_oneapi' [03:15, 01:44](1123 MB)
+PASS -- TEST 'datm_cdeps_ciceC_cfsr_oneapi' [04:16, 02:12](1872 MB)
+PASS -- TEST 'datm_cdeps_mx025_cfsr_oneapi' [16:02, 05:32](1793 MB)
+PASS -- TEST 'datm_cdeps_mx025_gefs_oneapi' [15:02, 05:24](1320 MB)
+PASS -- TEST 'datm_cdeps_multiple_files_cfsr_oneapi' [04:15, 02:06](1867 MB)
+PASS -- TEST 'datm_cdeps_3072x1536_cfsr_oneapi' [05:17, 03:19](4785 MB)
+PASS -- TEST 'datm_cdeps_gfs_oneapi' [05:17, 03:06](4785 MB)
 
-PASS -- COMPILE 'datm_cdeps_debug_oneapi' [03:12, 01:28] ( 2 warnings )
-PASS -- TEST 'datm_cdeps_debug_cfsr_oneapi' [05:16, 03:54](1812 MB)
-PASS -- TEST 'datm_gefs_init_stochy_oneapi' [17:17, 15:31](1132 MB)
-PASS -- TEST 'datm_gfs_icethermo_oneapi' [18:18, 16:17](4782 MB)
+PASS -- COMPILE 'datm_cdeps_debug_oneapi' [03:11, 01:27] ( 2 warnings )
+PASS -- TEST 'datm_cdeps_debug_cfsr_oneapi' [07:16, 04:41](1817 MB)
+PASS -- TEST 'datm_gefs_init_stochy_oneapi' [17:17, 15:28](1124 MB)
+PASS -- TEST 'datm_gfs_icethermo_oneapi' [17:20, 15:52](4784 MB)
 
 PASS -- COMPILE 'datm_cdeps_land_oneapi' [02:11, 00:46] ( 1 remarks )
-PASS -- TEST 'datm_cdeps_lnd_gswp3_oneapi' [03:26, 01:10](349 MB)
+PASS -- TEST 'datm_cdeps_lnd_gswp3_oneapi' [08:28, 01:10](344 MB)
 
-PASS -- COMPILE 'datm_cdeps_lm4_oneapi' [02:11, 00:48]
-PASS -- TEST 'datm_cdeps_lm4_gswp3_oneapi' [05:24, 03:44](602 MB)
-PASS -- TEST 'datm_cdeps_lm4_gswp3_rst_oneapi' [04:25, 02:14](475 MB)
+PASS -- COMPILE 'datm_cdeps_lm4_oneapi' [02:11, 00:47]
+PASS -- TEST 'datm_cdeps_lm4_gswp3_oneapi' [02:25, 00:21](602 MB)
+PASS -- TEST 'datm_cdeps_lm4_gswp3_rst_oneapi' [02:24, 00:12](468 MB)
 
-PASS -- COMPILE 'atm_ds2s_docn_pcice_oneapi' [08:11, 06:24] ( 1 remarks )
-PASS -- TEST 'atm_ds2s_docn_pcice_oneapi' [05:45, 03:13](2801 MB)
+PASS -- COMPILE 'atm_ds2s_docn_pcice_oneapi' [09:11, 07:34] ( 1 remarks )
+PASS -- TEST 'atm_ds2s_docn_pcice_oneapi' [20:44, 16:07](2810 MB)
 
-PASS -- COMPILE 'atml_oneapi' [06:11, 04:28] ( 8 warnings 2 remarks )
-PASS -- TEST 'control_p8_atmlnd_oneapi' [04:57, 02:57](1919 MB)
-PASS -- TEST 'control_restart_p8_atmlnd_oneapi' [05:30, 01:42](1327 MB)
+PASS -- COMPILE 'atml_oneapi' [06:11, 04:07] ( 8 warnings 2 remarks )
+PASS -- TEST 'control_p8_atmlnd_oneapi' [08:38, 02:58](1916 MB)
+PASS -- TEST 'control_restart_p8_atmlnd_oneapi' [03:31, 01:42](1320 MB)
 
-PASS -- COMPILE 'atml_debug_oneapi' [04:12, 02:06] ( 127 warnings 2 remarks )
-PASS -- TEST 'control_p8_atmlnd_debug_oneapi' [06:04, 03:48](1941 MB)
+PASS -- COMPILE 'atml_debug_oneapi' [04:11, 02:12] ( 127 warnings 2 remarks )
+PASS -- TEST 'control_p8_atmlnd_debug_oneapi' [08:37, 03:47](1932 MB)
 
-PASS -- COMPILE 'atml_lm4_oneapi' [05:11, 03:39] ( 1 remarks )
-PASS -- TEST 'control_p8_atmlm4_c48_oneapi' [13:23, 11:21](1776 MB)
-PASS -- TEST 'control_restart_p8_atmlm4_c48_oneapi' [02:23, 00:45](1839 MB)
+PASS -- COMPILE 'atml_lm4_oneapi' [05:11, 03:55] ( 1 remarks )
+PASS -- TEST 'control_p8_atmlm4_c48_oneapi' [04:21, 01:19](1768 MB)
+PASS -- TEST 'control_restart_p8_atmlm4_c48_oneapi' [16:24, 14:19](1840 MB)
 
-PASS -- COMPILE 'atmw_oneapi' [06:11, 03:57] ( 1 remarks )
-PASS -- TEST 'atmwav_control_noaero_p8_oneapi' [11:39, 09:18](2716 MB)
+PASS -- COMPILE 'atmw_oneapi' [05:11, 04:00] ( 1 remarks )
+PASS -- TEST 'atmwav_control_noaero_p8_oneapi' [05:35, 01:54](2694 MB)
 
-PASS -- COMPILE 'atmaero_oneapi' [05:11, 03:44] ( 1 remarks )
-PASS -- TEST 'atmaero_control_p8_oneapi' [05:59, 03:41](2036 MB)
-PASS -- TEST 'atmaero_control_p8_rad_oneapi' [16:33, 14:34](2430 MB)
-PASS -- TEST 'atmaero_control_p8_rad_micro_oneapi' [06:33, 04:09](2431 MB)
+PASS -- COMPILE 'atmaero_oneapi' [05:12, 03:39] ( 1 remarks )
+PASS -- TEST 'atmaero_control_p8_oneapi' [07:42, 03:39](2002 MB)
+PASS -- TEST 'atmaero_control_p8_rad_oneapi' [16:32, 14:52](2430 MB)
+PASS -- TEST 'atmaero_control_p8_rad_micro_oneapi' [06:32, 04:10](2430 MB)
 
-PASS -- COMPILE 'atmaq_oneapi' [06:11, 03:48]
-PASS -- TEST 'regional_atmaq_oneapi' [17:00, 12:11](2835 MB)
-PASS -- TEST 'regional_atmaq_canopy_oneapi' [19:47, 15:27](2864 MB)
+PASS -- COMPILE 'atmaq_oneapi' [06:12, 04:14]
+PASS -- TEST 'regional_atmaq_oneapi' [15:34, 12:05](2835 MB)
+PASS -- TEST 'regional_atmaq_canopy_oneapi' [18:27, 15:24](2878 MB)
 
-PASS -- COMPILE 'atmaq_debug_oneapi' [04:11, 02:25] ( 111 warnings )
-PASS -- TEST 'regional_atmaq_debug_oneapi' [28:40, 25:33](2837 MB)
+PASS -- COMPILE 'atmaq_debug_oneapi' [03:11, 01:36] ( 111 warnings )
+PASS -- TEST 'regional_atmaq_debug_oneapi' [28:14, 25:16](2835 MB)
 
-PASS -- COMPILE 'atm_fbh_oneapi' [05:11, 03:27] ( 1 warnings )
-PASS -- TEST 'cpld_regional_atm_fbh_oneapi' [09:21, 07:13](1170 MB)
+PASS -- COMPILE 'atm_fbh_oneapi' [05:11, 03:10] ( 1 warnings )
+PASS -- TEST 'cpld_regional_atm_fbh_oneapi' [08:22, 06:46](1153 MB)
 
-PASS -- COMPILE 'catchem_oneapi' [06:11, 03:49] ( 3 warnings 1 remarks )
-PASS -- TEST 'catchem_control_oneapi' [07:50, 04:35](2015 MB)
+PASS -- COMPILE 'catchem_oneapi' [05:11, 03:41] ( 3 warnings 1 remarks )
+PASS -- TEST 'catchem_control_oneapi' [06:44, 04:31](1981 MB)
 
-PASS -- COMPILE 'atm_gnu' [04:11, 02:06]
-PASS -- TEST 'control_c48_gnu' [08:19, 06:25](1596 MB)
-PASS -- TEST 'control_stochy_gnu' [03:21, 02:02](536 MB)
-PASS -- TEST 'control_p8_gnu' [05:41, 03:12](1478 MB)
-PASS -- TEST 'control_p8_ugwpv1_gnu' [05:47, 03:10](1502 MB)
+PASS -- COMPILE 'atm_gnu' [04:11, 02:14]
+PASS -- TEST 'control_c48_gnu' [07:19, 06:07](1586 MB)
+PASS -- TEST 'control_stochy_gnu' [07:17, 05:30](531 MB)
+PASS -- TEST 'control_p8_gnu' [05:39, 03:10](1490 MB)
+PASS -- TEST 'control_p8_ugwpv1_gnu' [05:37, 03:09](1476 MB)
 
-PASS -- COMPILE 'rrfs_gnu' [04:11, 02:10]
-PASS -- TEST 'rap_control_gnu' [05:28, 03:34](880 MB)
-PASS -- TEST 'rap_decomp_gnu' [15:25, 13:59](879 MB)
-PASS -- TEST 'rap_2threads_gnu' [08:24, 05:42](922 MB)
-PASS -- TEST 'rap_restart_gnu' [03:26, 01:52](604 MB)
-PASS -- TEST 'rap_sfcdiff_gnu' [12:25, 10:17](876 MB)
-PASS -- TEST 'rap_sfcdiff_decomp_gnu' [09:28, 07:05](880 MB)
-PASS -- TEST 'rap_sfcdiff_restart_gnu' [09:35, 04:57](602 MB)
-PASS -- TEST 'hrrr_control_gnu' [10:31, 08:11](875 MB)
-PASS -- TEST 'hrrr_control_noqr_gnu' [12:23, 10:24](862 MB)
-PASS -- TEST 'hrrr_control_2threads_gnu' [05:32, 02:55](914 MB)
-PASS -- TEST 'hrrr_control_decomp_gnu' [05:23, 03:25](880 MB)
-PASS -- TEST 'hrrr_control_restart_gnu' [08:20, 06:40](596 MB)
-PASS -- TEST 'hrrr_control_restart_noqr_gnu' [03:27, 01:50](685 MB)
-PASS -- TEST 'rrfs_v1beta_gnu' [08:28, 06:33](875 MB)
+PASS -- COMPILE 'rrfs_gnu' [04:11, 02:15]
+PASS -- TEST 'rap_control_gnu' [05:28, 03:38](880 MB)
+PASS -- TEST 'rap_decomp_gnu' [05:24, 03:36](880 MB)
+PASS -- TEST 'rap_2threads_gnu' [05:25, 03:36](925 MB)
+PASS -- TEST 'rap_restart_gnu' [04:29, 01:54](604 MB)
+PASS -- TEST 'rap_sfcdiff_gnu' [14:29, 12:12](879 MB)
+PASS -- TEST 'rap_sfcdiff_decomp_gnu' [05:28, 03:34](879 MB)
+PASS -- TEST 'rap_sfcdiff_restart_gnu' [03:28, 01:52](605 MB)
+FAILED: TEST TIMED OUT -- TEST 'hrrr_control_gnu' [, ]( MB)
+PASS -- TEST 'hrrr_control_noqr_gnu' [05:26, 03:28](888 MB)
+PASS -- TEST 'hrrr_control_2threads_gnu' [15:26, 13:14](914 MB)
+PASS -- TEST 'hrrr_control_decomp_gnu' [16:23, 12:29](878 MB)
+FAILED: UNABLE TO START TEST -- TEST 'hrrr_control_restart_gnu' [, ]( MB)
+PASS -- TEST 'hrrr_control_restart_noqr_gnu' [03:19, 01:50](685 MB)
+PASS -- TEST 'rrfs_v1beta_gnu' [24:29, 20:17](873 MB)
 
-PASS -- COMPILE 'csawmg_gnu' [03:12, 02:00]
-PASS -- TEST 'control_csawmg_gnu' [07:45, 05:54](782 MB)
+PASS -- COMPILE 'csawmg_gnu' [03:11, 02:01]
+PASS -- TEST 'control_csawmg_gnu' [09:28, 05:57](782 MB)
 
-PASS -- COMPILE 'atm_dyn32_debug_gnu' [04:11, 02:06]
-PASS -- TEST 'control_diag_debug_gnu' [04:26, 02:47](1307 MB)
-PASS -- TEST 'regional_debug_gnu' [07:29, 05:46](773 MB)
-PASS -- TEST 'rap_control_debug_gnu' [06:21, 04:47](884 MB)
-PASS -- TEST 'hrrr_control_debug_gnu' [03:17, 01:59](885 MB)
-PASS -- TEST 'hrrr_gf_debug_gnu' [05:17, 03:40](912 MB)
-PASS -- TEST 'hrrr_c3_debug_gnu' [03:17, 01:50](858 MB)
-PASS -- TEST 'rap_diag_debug_gnu' [05:24, 02:01](975 MB)
-PASS -- TEST 'rap_noah_sfcdiff_cires_ugwp_debug_gnu' [06:18, 02:50](882 MB)
-PASS -- TEST 'rap_progcld_thompson_debug_gnu' [05:22, 01:51](886 MB)
-PASS -- TEST 'control_stochy_debug_gnu' [10:17, 07:48](516 MB)
-PASS -- TEST 'control_debug_p8_gnu' [03:48, 01:19](1485 MB)
-PASS -- TEST 'rap_clm_lake_debug_gnu' [06:21, 03:37](888 MB)
-PASS -- TEST 'gnv1_c96_no_nest_debug_gnu' [05:29, 03:00](918 MB)
+PASS -- COMPILE 'atm_dyn32_debug_gnu' [03:11, 02:07]
+PASS -- TEST 'control_diag_debug_gnu' [04:24, 01:16](1310 MB)
+PASS -- TEST 'regional_debug_gnu' [07:28, 05:43](773 MB)
+PASS -- TEST 'rap_control_debug_gnu' [03:19, 01:49](886 MB)
+PASS -- TEST 'hrrr_control_debug_gnu' [03:18, 01:47](886 MB)
+PASS -- TEST 'hrrr_gf_debug_gnu' [03:17, 01:47](890 MB)
+PASS -- TEST 'hrrr_c3_debug_gnu' [03:17, 01:50](891 MB)
+PASS -- TEST 'rap_diag_debug_gnu' [03:24, 02:01](975 MB)
+PASS -- TEST 'rap_noah_sfcdiff_cires_ugwp_debug_gnu' [05:18, 02:49](884 MB)
+PASS -- TEST 'rap_progcld_thompson_debug_gnu' [04:18, 01:48](885 MB)
+PASS -- TEST 'control_stochy_debug_gnu' [03:17, 01:12](515 MB)
+PASS -- TEST 'control_debug_p8_gnu' [03:32, 01:18](1485 MB)
+PASS -- TEST 'rap_clm_lake_debug_gnu' [03:19, 01:49](887 MB)
+PASS -- TEST 'gnv1_c96_no_nest_debug_gnu' [05:28, 02:58](895 MB)
 
-PASS -- COMPILE 'wam_debug_gnu' [03:12, 01:06]
-PASS -- TEST 'control_wam_debug_gnu' [07:47, 05:26](1285 MB)
+PASS -- COMPILE 'wam_debug_gnu' [02:11, 01:06]
+PASS -- TEST 'control_wam_debug_gnu' [07:36, 05:16](1284 MB)
 
-PASS -- COMPILE 'atm_debug_dyn32_gnu' [03:11, 01:24]
-PASS -- TEST 'control_csawmg_debug_gnu' [04:30, 01:48](780 MB)
+PASS -- COMPILE 'atm_debug_dyn32_gnu' [03:11, 01:21]
+PASS -- TEST 'control_csawmg_debug_gnu' [03:29, 01:45](777 MB)
 
-PASS -- COMPILE 'rrfs_dyn32_phy32_gnu' [04:11, 02:04]
-PASS -- TEST 'rap_control_dyn32_phy32_gnu' [05:27, 03:19](720 MB)
-PASS -- TEST 'hrrr_control_dyn32_phy32_gnu' [05:22, 03:17](722 MB)
-PASS -- TEST 'rap_2threads_dyn32_phy32_gnu' [05:24, 02:59](741 MB)
-PASS -- TEST 'hrrr_control_2threads_dyn32_phy32_gnu' [04:25, 02:28](735 MB)
-PASS -- TEST 'hrrr_control_decomp_dyn32_phy32_gnu' [11:23, 09:44](722 MB)
-PASS -- TEST 'rap_restart_dyn32_phy32_gnu' [03:28, 01:53](564 MB)
-PASS -- TEST 'hrrr_control_restart_dyn32_phy32_gnu' [03:23, 01:42](567 MB)
-PASS -- TEST 'conus13km_control_gnu' [05:45, 03:17](917 MB)
-PASS -- TEST 'conus13km_2threads_gnu' [03:37, 01:33](921 MB)
-PASS -- TEST 'conus13km_decomp_gnu' [05:38, 03:31](921 MB)
-PASS -- TEST 'conus13km_restart_gnu' [03:43, 02:00](593 MB)
+PASS -- COMPILE 'rrfs_dyn32_phy32_gnu' [04:11, 02:10]
+PASS -- TEST 'rap_control_dyn32_phy32_gnu' [05:26, 03:21](721 MB)
+PASS -- TEST 'hrrr_control_dyn32_phy32_gnu' [05:23, 03:17](723 MB)
+PASS -- TEST 'rap_2threads_dyn32_phy32_gnu' [10:23, 08:32](742 MB)
+PASS -- TEST 'hrrr_control_2threads_dyn32_phy32_gnu' [04:26, 02:36](736 MB)
+PASS -- TEST 'hrrr_control_decomp_dyn32_phy32_gnu' [05:23, 03:16](723 MB)
+PASS -- TEST 'rap_restart_dyn32_phy32_gnu' [27:27, 25:12](559 MB)
+PASS -- TEST 'hrrr_control_restart_dyn32_phy32_gnu' [03:19, 01:42](569 MB)
+PASS -- TEST 'conus13km_control_gnu' [05:47, 03:21](916 MB)
+PASS -- TEST 'conus13km_2threads_gnu' [03:36, 01:36](921 MB)
+PASS -- TEST 'conus13km_decomp_gnu' [05:36, 03:23](921 MB)
+PASS -- TEST 'conus13km_restart_gnu' [03:36, 02:01](593 MB)
 
-PASS -- COMPILE 'atm_dyn64_phy32_gnu' [05:11, 02:58]
-PASS -- TEST 'rap_control_dyn64_phy32_gnu' [05:29, 03:43](749 MB)
+PASS -- COMPILE 'atm_dyn64_phy32_gnu' [04:11, 03:01]
+PASS -- TEST 'rap_control_dyn64_phy32_gnu' [06:29, 03:46](749 MB)
 
-PASS -- COMPILE 'atm_dyn32_phy32_debug_gnu' [04:11, 02:15]
-PASS -- TEST 'rap_control_debug_dyn32_phy32_gnu' [06:19, 04:23](726 MB)
-PASS -- TEST 'hrrr_control_debug_dyn32_phy32_gnu' [05:18, 03:48](727 MB)
-PASS -- TEST 'conus13km_debug_gnu' [09:37, 07:31](928 MB)
-PASS -- TEST 'conus13km_debug_qr_gnu' [09:39, 07:32](655 MB)
+PASS -- COMPILE 'atm_dyn32_phy32_debug_gnu' [03:11, 02:09]
+PASS -- TEST 'rap_control_debug_dyn32_phy32_gnu' [04:18, 01:48](729 MB)
+PASS -- TEST 'hrrr_control_debug_dyn32_phy32_gnu' [03:19, 01:46](729 MB)
+PASS -- TEST 'conus13km_debug_gnu' [09:36, 07:27](928 MB)
+PASS -- TEST 'conus13km_debug_qr_gnu' [09:35, 07:29](655 MB)
 PASS -- TEST 'conus13km_debug_2threads_gnu' [06:34, 04:35](930 MB)
-PASS -- TEST 'conus13km_debug_decomp_gnu' [09:37, 07:43](932 MB)
-PASS -- TEST 'conus13km_radar_tten_debug_gnu' [09:33, 07:28](996 MB)
+PASS -- TEST 'conus13km_debug_decomp_gnu' [09:33, 07:45](932 MB)
+PASS -- TEST 'conus13km_radar_tten_debug_gnu' [09:33, 07:31](996 MB)
 
-PASS -- COMPILE 'atm_dyn64_phy32_debug_gnu' [04:12, 02:11]
-PASS -- TEST 'rap_control_dyn64_phy32_debug_gnu' [05:18, 03:26](756 MB)
+PASS -- COMPILE 'atm_dyn64_phy32_debug_gnu' [04:11, 02:15]
+PASS -- TEST 'rap_control_dyn64_phy32_debug_gnu' [03:18, 01:53](758 MB)
 
-PASS -- COMPILE 's2sw_32bit_pdlib_gnu' [14:11, 12:03]
-PASS -- TEST 'cpld_control_gfsv17_gnu' [08:07, 05:57](1581 MB)
+PASS -- COMPILE 's2sw_32bit_pdlib_gnu' [15:11, 13:41]
+PASS -- TEST 'cpld_control_gfsv17_gnu' [07:59, 05:55](1595 MB)
 
-PASS -- COMPILE 's2sw_32bit_pdlib_debug_gnu' [03:12, 01:30] ( 1550 warnings )
-PASS -- TEST 'cpld_debug_gfsv17_gnu' [07:39, 05:23](1589 MB)
+PASS -- COMPILE 's2sw_32bit_pdlib_debug_gnu' [03:11, 01:44] ( 1550 warnings )
+PASS -- TEST 'cpld_debug_gfsv17_gnu' [07:39, 05:18](1575 MB)
 
-PASS -- COMPILE 's2s_32bit_sfs_gnu' [13:11, 11:42]
-PASS -- TEST 'cpld_control_sfs_gnu' [17:25, 13:23](1857 MB)
+PASS -- COMPILE 's2s_32bit_sfs_gnu' [13:11, 12:01]
+PASS -- TEST 'cpld_control_sfs_gnu' [17:39, 13:19](1831 MB)
 
-PASS -- COMPILE 's2s_32bit_sfs_debug_gnu' [03:13, 01:21] ( 805 warnings )
-PASS -- TEST 'cpld_debug_sfs_gnu' [09:03, 05:26](1857 MB)
+PASS -- COMPILE 's2s_32bit_sfs_debug_gnu' [03:11, 01:23] ( 805 warnings )
+PASS -- TEST 'cpld_debug_sfs_gnu' [09:28, 05:31](1845 MB)
 
-PASS -- COMPILE 'datm_cdeps_gnu' [13:10, 11:23]
-PASS -- TEST 'datm_cdeps_control_cfsr_gnu' [04:17, 02:18](1513 MB)
+PASS -- COMPILE 'datm_cdeps_gnu' [14:11, 12:48]
+PASS -- TEST 'datm_cdeps_control_cfsr_gnu' [04:16, 02:12](1513 MB)
 
-PASS -- COMPILE 'datm_s2sw_wavice_debug_gnu' [03:12, 01:05] ( 1565 warnings )
-PASS -- TEST 'datm_s2sw_wavice_gnu' [25:22, 23:37](4511 MB)
+PASS -- COMPILE 'datm_s2sw_wavice_debug_gnu' [02:11, 01:07] ( 1565 warnings )
+PASS -- TEST 'datm_s2sw_wavice_gnu' [25:19, 23:40](4510 MB)
 
-PASS -- COMPILE 'atm_mpas_dyn32_gnu' [04:11, 02:04] ( 1 warnings )
-PASS -- TEST 'control_dyn_mpas_gnu' [04:44, 02:52](423 MB)
-PASS -- TEST 'control_gfs_mpas_gnu' [05:49, 03:28](2296 MB)
-PASS -- TEST 'control_rrfs_mpas_gnu' [02:56, 00:47](1340 MB)
-FAILED: MISSING BASELINE -- TEST 'control_rrfs_global_mpas_gnu' [, ]( MB)
-PASS -- TEST 'control_gfs_mpas_stochy_gnu' [05:31, 03:28](2296 MB)
+PASS -- COMPILE 'atm_mpas_dyn32_gnu' [04:11, 02:05] ( 1 warnings )
+PASS -- TEST 'control_dyn_mpas_gnu' [04:27, 03:05](421 MB)
+PASS -- TEST 'control_gfs_mpas_gnu' [05:31, 03:27](2291 MB)
+PASS -- TEST 'control_rrfs_mpas_gnu' [03:29, 00:47](1342 MB)
+PASS -- TEST 'control_rrfs_global_mpas_gnu' [05:30, 03:47](2332 MB)
+PASS -- TEST 'control_gfs_mpas_stochy_gnu' [05:29, 03:28](2301 MB)
 
-PASS -- COMPILE 'atm_mpas_dyn32_debug_gnu' [03:11, 01:33] ( 1 warnings )
-PASS -- TEST 'control_gfs_mpas_debug_gnu' [05:46, 04:07](2074 MB)
-PASS -- TEST 'control_rrfs_mpas_debug_gnu' [02:42, 01:03](1360 MB)
+PASS -- COMPILE 'atm_mpas_dyn32_debug_gnu' [03:11, 01:39] ( 1 warnings )
+PASS -- TEST 'control_gfs_mpas_debug_gnu' [06:30, 04:07](2064 MB)
+PASS -- TEST 'control_rrfs_mpas_debug_gnu' [02:27, 01:03](1358 MB)
 
 SYNOPSIS:
-Starting Date/Time: 20261216 05:54:38
-Ending Date/Time: 20261216 08:02:44
-Total Time: 02h:08m:57s
+Starting Date/Time: 20261222 18:01:06
+Ending Date/Time: 20261222 20:07:52
+Total Time: 02h:07m:37s
 Compiles Completed: 57/57
-Tests Completed: 245/246
+Tests Completed: 244/246
 
-LOGPATH: /scratch3/NAGAPE/epic/role-epic/jenkins/workspace/s-weather-model_pipeline_PR-3384/tests/logs/log_ursa
+LOGPATH: /scratch3/NAGAPE/epic/role-epic/jenkins/workspace/s-weather-model_pipeline_PR-3494/tests/logs/log_ursa
   * Compile logs located at: compile_<compile_name>_<compiler>.log
   * Test logs located at: run_<test_name>_<compiler>.log
 
 
 *** FAILED TESTS ***
 
-MISSING BASELINE 
+TEST TIMED OUT 
 
-  * control_rrfs_global_mpas gnu
+  * hrrr_control gnu
+
+UNABLE TO START TEST 
+
+  * hrrr_control_restart gnu
 
 
 NOTES:
@@ -452,10 +456,10 @@ Result: FAILURE
 ====START OF URSA REGRESSION TESTING LOG====
 
 UFSWM hash used in testing:
-f6aee80583edc6474356834297fcf33353eeee20
+8f157fafba86ebdd9323007fb20b7fc3922033f0
 
 Submodule hashes used in testing:
- cb05b4bf59f413a5c80de4bc886e160481ee2677 AQM (remotes/origin/feature/phys2dyn)
+ 05a9f5add94d75e79221746cf56ff347d86a4094 AQM (v0.2.0-78-g05a9f5a)
  642e81395472d5887b54f601b60ee607ed39bf09 AQM/src/model/CMAQ (CMAQv5.2.1_07Feb2018-6194-g642e81395)
  f9a674520077822560e383fcaf325ced6a7804ec CATChem (v2.1.1)
  9ff3df9545dd582f415f682d3297e8c6c841e5cb CATChem/src/external/GOCART (sdr_v2.1.2.6-291-g9ff3df9)
@@ -468,14 +472,14 @@ Submodule hashes used in testing:
  9ff3df9545dd582f415f682d3297e8c6c841e5cb GOCART (sdr_v2.1.2.6-291-g9ff3df9)
  03d69566d7425f93fc7cb0ddf270e9383c91e294 LM4-driver (baseline_change_240904-10-g03d6956)
  c61e4e280dbde13af0023b1e86d98296ff65d6a7 LM4-driver/LM4 (land_lad2_2021.02-3-gc61e4e28)
- 1e314db401974ee47718f0296de2aff547c314fc MOM6-interface/MOM6 (dev/master/repository_split_2014.10.10-11125-g1e314db40)
+ a90e165cf698b3c3d3b9e81942299ebbf68d47ce MOM6-interface/MOM6 (dev/master/repository_split_2014.10.10-11176-ga90e165cf)
  fce422195a0c58f15a55946b5ed517ba4365e232 MOM6-interface/MOM6/pkg/CVMix-src (heads/master)
  29e64d652786e1d076a05128c920f394202bfe10 MOM6-interface/MOM6/pkg/GSW-Fortran (29e64d6)
  2c7b3bc2a8096f6232020c47507593058795102e NOAHMP-interface/noahmp (v3.7.1-471-g2c7b3bc)
- 65ceefa689f72a8073c0d7886d38aca0704a87ec UFSATM (remotes/origin/feature/phys2dyn)
- 69a6e73f1def450d412a217556c4ecb894acd8a3 UFSATM/ccpp/framework (ccpp-scm_v8.0.0-16-g69a6e73)
- 1d57a2422ab859411205709c43053fdb966e1823 UFSATM/ccpp/physics (ccpp_transition_to_vlab_master_20190705-6217-g1d57a242)
- 0cb2a0fbe75f8645ff6bb425f971405b0dab5eec UFSATM/ccpp/physics/physics/CONV/C3 (0cb2a0f)
+ dcf6171a428251335feb885b0db7cff8f1ae450e UFSATM (heads/develop)
+ 805e114360ab8f1f3fdf583aa9b06d8b0b366404 UFSATM/ccpp/framework (ccpp-scm_v8.0.0-24-g805e114)
+ e278adaa23e9fc6548211c2a0e5f7964018950bb UFSATM/ccpp/physics (EP4-2734-ge278adaa)
+ d8ecadb2cdf6476b3d164f4adc35d97888ffd811 UFSATM/ccpp/physics/physics/CONV/C3 (heads/main)
  a62e2d66d9309f818af390eacdb0899db36180b1 UFSATM/ccpp/physics/physics/MP/TEMPO/tempo_v3 (tempo_v3.2.5-2-ga62e2d6)
  78de721b82437ded08466a9e7549e64a3b8b8f5a UFSATM/ccpp/physics/physics/PBL/MYNN_EDMF/MYNN-EDMF (v.6.1.1-2-g78de721)
  c4098f552dc362986d67a32377c511d60b1d3d1b UFSATM/ccpp/physics/physics/Radiation/RRTMGP/rte-rrtmgp (v1.9.3)
@@ -505,24 +509,26 @@ The first time is for the full script (prep+run+finalize).
 The second time is specifically for the run phase.
 Times/Memory will be empty for failed tests.
 
-BASELINE DIRECTORY: /scratch4/NAGAPE/epic/role-epic/UFS-WM_RT/NEMSfv3gfs/develop-20261215
-COMPARISON DIRECTORY: /scratch4/NAGAPE/epic/Gillian.Petro/stmp/RT_RUNDIRS/Gillian.Petro/FV3_RT/rt_573789
+BASELINE DIRECTORY: /scratch4/NAGAPE/epic/role-epic/UFS-WM_RT/NEMSfv3gfs/develop-20261222
+COMPARISON DIRECTORY: /scratch4/NAGAPE/epic/Gillian.Petro/stmp/RT_RUNDIRS/Gillian.Petro/FV3_RT/rt_466784
 
 RT.SH OPTIONS USED:
 * (-a) - HPC PROJECT ACCOUNT: epic
-* (-n) - RUN SINGLE TEST: control_rrfs_global_mpas
+* (-s) - RUN TESTS FROM FILE: rerun.conf
+* (-e) - USE ECFLOW
 
-PASS -- COMPILE 'atm_mpas_dyn32_gnu' [04:11, 02:06] ( 1 warnings )
-PASS -- TEST 'control_rrfs_global_mpas_gnu' [14:12, 03:44](2336 MB)
+PASS -- COMPILE 'rrfs_gnu' [03:13, 02:08]
+PASS -- TEST 'hrrr_control_gnu' [05:31, 03:30](878 MB)
+PASS -- TEST 'hrrr_control_restart_gnu' [07:19, 05:45](595 MB)
 
 SYNOPSIS:
-Starting Date/Time: 20261216 15:33:22
-Ending Date/Time: 20261216 15:51:45
-Total Time: 00h:18m:31s
+Starting Date/Time: 20261222 20:32:10
+Ending Date/Time: 20261222 20:49:37
+Total Time: 00h:17m:37s
 Compiles Completed: 1/1
-Tests Completed: 1/1
+Tests Completed: 2/2
 
-LOGPATH: /scratch3/NAGAPE/epic/Gillian.Petro/ursa/RTs/ufs-wm/3384/tests/logs/log_ursa
+LOGPATH: /scratch3/NAGAPE/epic/Gillian.Petro/ursa/RTs/ufs-wm/3494/tests/logs/log_ursa
   * Compile logs located at: compile_<compile_name>_<compiler>.log
   * Test logs located at: run_<test_name>_<compiler>.log
 
