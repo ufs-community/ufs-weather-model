@@ -145,13 +145,13 @@ If there are changes to input data for a test, provide information here. Delete 
 - [ ] PR changes existing input data.
 
 ### Subcomponent Branch Changes
-Does this PR change which subcomponent branch will be used in the UFS WM? 
-- [ ] Yes --> Update the `branch` in `.gitmodules` at every affected level.
+Does this PR change which subcomponent branch or tag will be used in the UFS WM?
+- [ ] Yes --> Update the `branch` in `.gitmodules` at every affected level and update the corresponding `branch:` or `tag:` entry in `.github/submodules.yaml`.
 - [ ] No
 
 ### Submodule Commit Changes
-Does this PR change any submodule commit (gitlink), at any nesting level, or add/remove a submodule?
-- [ ] Yes --> Add, update, or remove the matching entries in `.github/submodules.yaml` so pins match the new commits (or set `exclude: true` for private / `update = none` submodules).
+Does this PR change any `commit:`-pinned submodule at any nesting level, or add/remove a submodule?
+- [ ] Yes --> Add, update, or remove the matching entries in `.github/submodules.yaml` (or set `exclude: true` for private / `update = none` submodules). Routine updates on `branch:`-tracked submodules do not require `.github/submodules.yaml` edits.
 - [ ] No
 
 ### Library Changes/Upgrades:
