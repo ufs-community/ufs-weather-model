@@ -13,8 +13,9 @@ if [[ @[STREAM_LIST_MPASOUT] != none ]]; then
 fi
 
 # Warm start (cycling): the mpasout file written by the test this one depends on (DEP_RUN)
+# is the IC file; the mesh and static fields come from INVARIANT_FILENAME (copied above).
 if [[ @[WARM_START] = .true. ]]; then
-  cp ../${DEP_RUN}${RT_SUFFIX}/@[WARM_START_SOURCE] ./@[WARM_START_FILENAME]
+  cp ../${DEP_RUN}${RT_SUFFIX}/@[WARM_START_SOURCE] ./@[IC_FILENAME]
 fi
 
 # Restart: the dynamics and physics restart files written by the test this one depends on
@@ -24,7 +25,7 @@ if [[ @[RESTART_RUN] = .true. ]]; then
   cp ../${DEP_RUN}${RT_SUFFIX}/restart.${RESTART_STAMP}.nc      ./@[RESTART_FILENAME]
   cp ../${DEP_RUN}${RT_SUFFIX}/restart_phys.${RESTART_STAMP}.nc ./@[RESTART_PHYS_FILENAME]
 fi
-cp @[INPUTDATA_ROOT]/MPAS/INPUT/@[MPAS_RESOLUTION]km/Global/mpas.gsl.gsl.global.120km.gfs* .
+cp @[INPUTDATA_ROOT]/MPAS/INPUT/@[MPAS_RESOLUTION]km/Global/mpas.gsl.gsl.global.120km.* 
 cp @[INPUTDATA_ROOT]/MPAS/INPUT/@[MPAS_RESOLUTION]km/Global/global.120km.graph.info.part.12 .
 
 

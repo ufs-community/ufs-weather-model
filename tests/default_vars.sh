@@ -663,11 +663,13 @@ export_mpas() {
 
   ORO_FILENAME="none"
 
-  # mpasout (da_state) output and warm start (cycling) from an mpasout file
+  # mpasout (da_state) output and warm start (cycling) from an mpasout file.
+  # A warm start reads the state from IC_FILENAME (the mpasout file) and the mesh and static
+  # fields from INVARIANT_FILENAME; a cold start reads everything from IC_FILENAME.
   MPASOUT_FH=" "
   STREAM_LIST_MPASOUT=none
   WARM_START=.false.
-  WARM_START_FILENAME=mpasout.nc
+  INVARIANT_FILENAME=none
   WARM_START_SOURCE=none
 
   # Restart (continue a forecast from restart files): with FHROT = restart forecast hour
