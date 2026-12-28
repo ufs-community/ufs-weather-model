@@ -458,8 +458,8 @@ image, and ``CONTAINER_IMG_ONEAPI`` for the Intel oneAPI image
      - ``/gpfs/f6/bil-fire8/world-shared/containers/rocky9-gcc13-ss192-ompi416.sif``
      - ``/gpfs/f6/bil-fire8/world-shared/containers/rocky9-oneapi2024.2-ss192.sif``
    * - Hercules / Orion
-     - ``/work/noaa/epic/role-epic/contrib/containers/rocky9-gcc13-ss192-ompi416.sif``
-     - ``/work/noaa/epic/role-epic/contrib/containers/rocky9-oneapi2024.2-ss192.sif``
+     - ``/work2/noaa/epic/role-epic/contrib/containers/rocky9-gcc13-ss192-ompi416.sif``
+     - ``/work2/noaa/epic/role-epic/contrib/containers/rocky9-oneapi2024.2-ss192.sif``
    * - Derecho
      - ``/glade/work/epicufsrt/contrib/containers/rocky9-gcc13-ss192-ompi507.sif``
      - Not tested

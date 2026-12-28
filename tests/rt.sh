@@ -998,7 +998,7 @@ case ${MACHINE_ID} in
   nimbus)
     echo "rt.sh: Setting up NIMBUS..."
     if [[ "${ECFLOW:-false}" == true ]] ; then
-      module use /lfs/work/alexander_richert/stack/spack-stack/envs/nco-core-gcc-11.5.0/modules_flat/Core
+      module use /lfs-c1b/work/alexander_richert/stack/spack-stack/envs/nco-core-gcc-11.5.0/modules_flat/Core
       module load python
       module load python-venv
       module load ecflow
@@ -1009,7 +1009,7 @@ case ${MACHINE_ID} in
     COMPILE_QUEUE="compute"
     PARTITION="compute"
     dprefix=${dprefix:-"/home/${USER}"}
-    DISKNM="/work/data"
+    DISKNM="/lfs-c1a/work/data"
     STMP="${dprefix}/RT_BASELINE"
     PTMP="${dprefix}/RT_RUNDIRS"
     SCHEDULER="slurm"
@@ -1165,9 +1165,9 @@ case ${MACHINE_ID} in
       ROCOTO_SCHEDULER="slurm"
     fi
 
-    module use /work/noaa/epic/role-epic/spack-stack/orion/modulefiles
     if [[ "${ECFLOW:-false}" == true ]] ; then
-      module load ecflow/5.8.4
+      module use /work3/noaa/epic/role-epic/spack-stack/orion/modulefiles
+      module load ecflow/5.19.0
       ECF_HOST=$(hostname)
       ECF_PORT="$(( $(id -u) + 1500 ))"
       export ECF_PORT ECF_HOST
@@ -1176,8 +1176,8 @@ case ${MACHINE_ID} in
     QUEUE="batch"
     COMPILE_QUEUE="batch"
     PARTITION="orion"
-    dprefix=${dprefix:-"/work/noaa/stmp/${USER}"}
-    DISKNM="/work2/noaa/epic/UFS-WM_RT"
+    dprefix=${dprefix:-"/work3/noaa/stmp/${USER}"}
+    DISKNM="/work2/noaa/epic/orion/UFS-WM_RT"
     STMP="${dprefix}/stmp"
     PTMP="${dprefix}/stmp"
 
@@ -1193,9 +1193,9 @@ case ${MACHINE_ID} in
       ROCOTO_SCHEDULER="slurm"
     fi
 
-    module use /work/noaa/epic/role-epic/spack-stack/hercules/modulefiles
     if [[ "${ECFLOW:-false}" == true ]] ; then
-      module load ecflow/5.8.4
+      module use /work3/noaa/epic/role-epic/spack-stack/hercules/modulefiles
+      module load ecflow/5.19.0
       ECF_HOST=$(hostname)
       ECF_PORT="$(( $(id -u) + 1500 ))"
       export ECF_PORT ECF_HOST
