@@ -7,6 +7,14 @@ from scripts.get_data import *
 
 @pytest.fixture
 def historical_log_manager(monkeypatch):
+   """Build a manager configured with two machines and four sample commits.
+
+   Args:
+      monkeypatch: Pytest fixture used to set environment and stub API metadata.
+
+   Returns:
+      HistoricalLogManager: Manager with deterministic machines and commit hashes.
+   """
    monkeypatch.setenv("MACHINES", "hercules ursa")
    monkeypatch.setattr(
       HistoricalLogManager, "set_hashes", lambda self: ["commit1", "commit2", "commit3", "commit4"]
@@ -18,7 +26,11 @@ def historical_log_manager(monkeypatch):
 
 #@pytest.mark.parametrize("attribute", attributes)
 def test_init_HistoricalLogManager(set_env_vars):
-   """Test initialization of HistoricalLogManager."""
+   """Verify the manager initializes repository metadata and empty data mappings.
+
+   Args:
+      set_env_vars: Fixture configuring API, PR, and machine environment variables.
+   """
    set_env_vars
    manager = HistoricalLogManager()
    assert len(manager.repo_hashes) == 30
@@ -31,7 +43,12 @@ def test_init_HistoricalLogManager(set_env_vars):
 
 def test_manage_data(historical_log_manager):
    """Checks whether every configured machine gets a log with the right commits 
-   and is passed to collect_new_log_data()."""
+   that is passed to collect_new_log_data().
+
+   Args:
+      historical_log_manager (HistoricalLogManager): Deterministically configured
+         manager with two machines and four commit hashes.
+   """
 
    logs = [Mock(spec_set=HistoricalLog), Mock(spec_set=HistoricalLog)]
 
@@ -55,6 +72,11 @@ def test_manage_data(historical_log_manager):
    ]
 
 def test_collect_new_log_data(historical_log_manager):
+   """Verify a machine's measurements and summary statistics are copied from its log.
+
+   Args:
+      historical_log_manager (HistoricalLogManager): Manager receiving the test log.
+   """
    log = HistoricalLog("hercules", historical_log_manager.repo_hashes)
    log.historical_runtime_data = {
       "test1": {"commit1": 1, "commit2": 7, "commit3": 9, "commit4": 15},
@@ -79,6 +101,14 @@ def test_collect_new_log_data(historical_log_manager):
    }
 
 def test_collect_new_log_data_w_real_data(set_env_vars):
+   """Verify real historical data for ursa includes the expected tests.
+
+   Args:
+      set_env_vars: Fixture configuring the real API and machine environment.
+
+   Returns:
+      None.
+   """
    set_env_vars
    manager = HistoricalLogManager()
    log = HistoricalLog("ursa", manager.repo_hashes)
@@ -86,8 +116,19 @@ def test_collect_new_log_data_w_real_data(set_env_vars):
    for test_info in [manager.historical_runtime["ursa"], manager.historical_mem["ursa"], 
                 manager.runtime_stats_by_machine["ursa"], manager.mem_stats_by_machine["ursa"]]:
       assert 'control_c48_gnu' in test_info
+      assert 'cpld_control_sfs_oneapi' in test_info
+      assert 'cpld_control_gfsv17_oneapi' in test_info
+      assert 'cpld_control_gefs_oneapi' in test_info
 
 def test_save_data(historical_log_manager, tmp_path, monkeypatch):
+   """Verify historical values and statistics are serialized to expected JSON files.
+
+   Args:
+      historical_log_manager (HistoricalLogManager): Manager populated with sample
+         machine/test/commit measurements and statistics.
+      tmp_path (pathlib.Path): Temporary working directory for generated files.
+      monkeypatch: Pytest fixture used to switch to the temporary directory.
+   """
    monkeypatch.chdir(tmp_path)
    (tmp_path / "data").mkdir()
 
