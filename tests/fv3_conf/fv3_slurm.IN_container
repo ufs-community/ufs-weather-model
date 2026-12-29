@@ -85,6 +85,7 @@ cat > fv3_container_run.sh << 'RUN_EOF'
 set -e
 [[ "${RTVERBOSE:-false}" == true ]] && set -x
 MACHINE_ID=container
+#clearLmod # Uncomment if on Gaea C7
 source ${PWD}/module-setup.sh
 module purge
 module use ${PWD}/modulefiles
