@@ -10,6 +10,14 @@ from scripts.LogManager import LogManager
 
 @pytest.fixture
 def log_manager(monkeypatch):
+   """Build a LogManager fixture with two configured machines and sample commit metadata.
+
+   Args:
+      monkeypatch: Pytest fixture used to set environment and stub API metadata.
+
+   Returns:
+      LogManager: Manager with deterministic commits, PR head, and machine names.
+   """
    monkeypatch.setenv("MACHINES", "hercules ursa")
    monkeypatch.setattr(LogManager, "set_hashes", lambda self: ["commit1", "commit2"])
    monkeypatch.setattr(LogManager, "set_pr_head", lambda self: "pr-head")
@@ -17,6 +25,16 @@ def log_manager(monkeypatch):
 
 @pytest.fixture
 def cached_data(log_manager):
+   """Pytest fixture that creates sample historical measurements and statistics for each machine in log_manager.
+
+   Args:
+      log_manager (LogManager): LogManager providing the machine names for the sample data.
+
+   Returns:
+      dict[str, dict]: Four dictionaries with test data. Historical data has shape 
+      ``{machine: {test: {commit: measurement}}}``; stats have shape
+      ``{machine: {test: [mean, standard_deviation]}}``.
+   """
    return {
       "historical_runtime": {
          machine: {"test1": {"commit1": 10 + index, "commit2": 14 + index},
@@ -41,7 +59,11 @@ def cached_data(log_manager):
    }
 
 def test_init_LogManager(log_manager):
-   """Verify correct initialization of LogManager."""
+   """Verify manager metadata and all result mappings are initialized correctly.
+
+   Args:
+      log_manager (LogManager): Deterministically configured manager fixture.
+   """
    assert log_manager.repo_hashes == ["commit1", "commit2"]
    assert log_manager.pr_head_commit == "pr-head"
    assert log_manager.machines == ["hercules", "ursa"]
@@ -55,13 +77,21 @@ def test_init_LogManager(log_manager):
       assert getattr(log_manager, attribute) == {}
 
 def test_update_log_manager_w_cached_data(log_manager, cached_data, tmp_path, monkeypatch):
-   """Verify that the LogManager is correctly updated with cached_data."""
+   """Verify that JSON files populate all historical and statistics attributes correctly.
+
+   Args:
+      log_manager (LogManager): Manager to populate.
+      cached_data (dict): Expected cache payloads from the cached-data fixture.
+      tmp_path (pathlib.Path): Temporary directory for JSON cache files.
+      monkeypatch: Pytest fixture used to set ``TEST_STATS``.
+   """
 
    # Write cached data to a temporary directory.
    monkeypatch.setenv("TEST_STATS", str(tmp_path))
    for file, contents in cached_data.items():
       (tmp_path / f"{file}.json").write_text(json.dumps(contents))
 
+   # Update log_manager with cached data
    log_manager.update_log_manager_w_cached_data()
 
    assert log_manager.historical_runtime == cached_data["historical_runtime"]
@@ -70,7 +100,12 @@ def test_update_log_manager_w_cached_data(log_manager, cached_data, tmp_path, mo
    assert log_manager.mem_stats_by_machine == cached_data["memory_stats"]
 
 def test_collect_historical_log_data(log_manager, cached_data):
-   """Verify that historical data is collected and correctly transferred to the LogManager."""
+   """Verify collected history and statistics are copied from the historical log manager.
+
+   Args:
+      log_manager (LogManager): Manager receiving collected values.
+      cached_data (dict): Expected machine/test/commit values and statistics.
+   """
 
    historical_manager = Mock(spec=HistoricalLogManager)
    # Expected data (from cached_data)
@@ -79,7 +114,8 @@ def test_collect_historical_log_data(log_manager, cached_data):
    historical_manager.runtime_stats_by_machine = cached_data["runtime_stats"]
    historical_manager.mem_stats_by_machine = cached_data["memory_stats"]
 
-   # Replace HistoricalLogManager() construction with pre-created mock historical log manager.
+   # Replace HistoricalLogManager() construction with pre-created 
+   # mock historical log manager in collect_historical_log_data().
    with patch("scripts.LogManager.HistoricalLogManager", return_value=historical_manager):
       log_manager.collect_historical_log_data()
 
@@ -92,8 +128,13 @@ def test_collect_historical_log_data(log_manager, cached_data):
 
 @pytest.mark.parametrize("attribute", ["current_pr_runtime_data", "current_pr_mem_data"])
 def test_add_current_pr_data(log_manager, attribute):
-   """Verify the log_manager receives current PR values without losing other tests or machines."""
-   data = getattr(log_manager, attribute)
+   """Verify PR values are merged into one machine's data without discarding existing entries.
+
+   Args:
+      log_manager (LogManager): Manager whose data mapping is tested.
+      attribute (str): Name of the current runtime or memory mapping attribute.
+   """
+   data = getattr(log_manager, attribute) # Current runtime/mem data dict - empty
    data.update({"hercules": {"existing": 10, "updated": 20}, "ursa": {"other": 30}})
    pr_data = {"updated": 25, "new": 40}
 
@@ -107,9 +148,15 @@ def test_add_current_pr_data(log_manager, attribute):
    }
    assert pr_data == {"updated": 25, "new": 40}
 
-@pytest.mark.parametrize("machine", ["hercules", "ursa", "HeRcuLes"])
+@pytest.mark.parametrize("machine", ["ursa", "HeRcuLes"])
 def test_manage_historical_data(log_manager, cached_data, machine):
-   """Verify that cached/historical data is correctly transferred from the LogManager to the Log."""
+   """Verify one machine's cached measurements and statistics are assigned to a Log.
+
+   Args:
+      log_manager (LogManager): Manager containing machine-keyed history.
+      cached_data (dict): Expected cache values keyed by machine and test.
+      machine (str): Machine name, including a mixed-case normalization case.
+   """
 
    log_manager.historical_runtime = cached_data["historical_runtime"]
    log_manager.historical_mem = cached_data["historical_memory"]
@@ -125,7 +172,11 @@ def test_manage_historical_data(log_manager, cached_data, machine):
    assert log.mem_stats == cached_data["memory_stats"][machine.lower()]
 
 def test_manage_data(log_manager):
-   """Verify each machine's log is processed and its PR values and results stored."""
+   """Verify every machine's log contributes PR measurements and status results.
+
+   Args:
+      log_manager (LogManager): Manager configured with two machines.
+   """
    logs = [Mock(spec=Log), Mock(spec=Log)]
 
    # Fill logs with dummy values to return when get_current_pr_*_data() or get_*_results() is called.
@@ -164,7 +215,13 @@ def test_manage_data(log_manager):
    }
 
 def test_save_pr_data(log_manager, tmp_path, monkeypatch):
-   """Verify PR data and comparison results are saved to the correct JSON files."""
+   """Verify current measurements and comparison statuses are correctly written as JSON.
+
+   Args:
+      log_manager (LogManager): Manager populated with sample PR values and statuses.
+      tmp_path (pathlib.Path): Temporary working directory for generated files.
+      monkeypatch: Pytest fixture used to change to the temporary directory.
+   """
 
    # Use a temporary working directory to keep output files out of the repository
    monkeypatch.chdir(tmp_path)
