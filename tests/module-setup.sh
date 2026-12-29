@@ -71,9 +71,9 @@ elif [[ ${MACHINE_ID} = gaeac6 ]]; then
 
 elif [[ ${MACHINE_ID} = gaeac7 ]]; then
     if ( ! eval module help > /dev/null 2>&1 ) ; then
-        source /opt/cray/pe/lmod/lmod/init/bash
+        source /sw/gaea-c7/lmod/lmod/init/bash
     fi
-    module reset
+    module purge
 
 elif [[ ${MACHINE_ID} = container ]] ; then
     # We are in a container
