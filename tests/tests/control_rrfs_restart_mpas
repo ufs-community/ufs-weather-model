@@ -1,0 +1,73 @@
+###############################################################################
+#
+# RRFS test with MPAS dynamical core and CCPP Physics: restart from the restart files
+# written by control_rrfs_mpas at hour 12 (2023-03-11_03), then hours 12-24. The
+# output must match control_rrfs_mpas bit-for-bit (compared against its baseline).
+#
+###############################################################################
+
+TEST_DESCR="UWM with MPAS dynamical core for RRFS: restart, reproduces control_rrfs_mpas"
+
+CNTL_DIR=control_rrfs_mpas
+
+# The run configuration in the global attributes differs from control_rrfs_mpas by design
+nccmp_exclude_attr="--globalex=config_do_restart,config_start_time,config_run_duration"
+
+LIST_FILES="history.2023-03-11_06.00.00.nc   \
+            history.2023-03-11_09.00.00.nc   \
+            history.2023-03-11_12.00.00.nc   \
+            history.2023-03-11_15.00.00.nc   \
+            diag.2023-03-11_06.00.00.nc \
+            diag.2023-03-11_09.00.00.nc \
+            diag.2023-03-11_12.00.00.nc \
+            diag.2023-03-11_15.00.00.nc \
+            restart.2023-03-11_09.00.00.nc   \
+            restart.2023-03-11_15.00.00.nc   \
+            restart_phys.2023-03-11_09.00.00.nc \
+            restart_phys.2023-03-11_15.00.00.nc \
+            mpasout.2023-03-11_09.00.00.nc"
+
+export_mpas_rrfs
+
+# Same start time and length as control_rrfs_mpas; the model clock starts FHROT hours in.
+# (output_fh/restart_fh/mpasout_fh count from the restart time, which is on both.)
+FHMAX=24
+FHROT=12
+OUTPUT_FH="3 -1"
+RESTART_FH="6 -1"
+# mpasout at hour 18 (6 h after the restart), as control_rrfs_mpas
+MPASOUT_FH="6"
+
+# Restart
+RESTART_RUN=.true.
+RESTART_FILENAME=restart.nc
+RESTART_PHYS_FILENAME=restart_phys.nc
+
+IMP_PHYSICS=88
+ATM_compute_tasks=4
+FV3_RUN=rrfs_mpas_run.IN
+CCPP_SUITE=MPAS_RRFSv2_alpha
+INPUT_NML=control_rrfs_mpas.nml.IN
+ORO_FILENAME=mpas.gsl.gsl.conus.120km.ugwp_oro_data.nc
+# The cold-start IC file still provides the mesh and the static fields
+IC_FILENAME=mpas.gsl.gsl.conus.120km.gfs.init.2023-03-10_15.00.00.nc
+LBC_FILENAME=mpas.gsl.gsl.conus.120km.gfs.lbc.2023-03-10_15.00.00.nc
+GRID_FILENAME=conus.120km.graph.info.part.
+STREAM_LIST_HISTORY=stream_list.atmosphere.output
+STREAM_LIST_RESTART=none
+STREAM_LIST_DIAG=stream_list.atmosphere.diag_phys
+STREAM_LIST_MPASOUT=stream_list.atmosphere.da_state
+PHYS_DIAG=.true.
+REGIONAL=.true.
+MPAS_APPLY_LBCS=.true.
+
+#GWD
+LDIAG_UGWP=.true.
+
+DO_MYNNSFCLAY=.true.
+SFCLAY_COMPUTE_FLUX=.true.
+DO_MYNNEDMF=.true.
+
+if [[ $MACHINE_ID = ursa ]]; then
+   MEM_PER_NODE_OPT="#SBATCH --mem=300G"
+fi

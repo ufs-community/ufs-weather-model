@@ -1,0 +1,65 @@
+###############################################################################
+#
+# RRFS test with MPAS dynamical core and CCPP Physics: warm start (cycling) from
+# the mpasout (da_state) file written by control_rrfs_mpas at hour 6 (2023-03-10_21),
+# then a 6-h forecast to 2023-03-11_03 (hours 6-12 of control_rrfs_mpas).
+#
+###############################################################################
+
+TEST_DESCR="UWM with MPAS dynamical core for RRFS: warm start from an mpasout file"
+
+CNTL_DIR=control_rrfs_warmstart_mpas
+
+LIST_FILES="history.2023-03-11_00.00.00.nc   \
+            history.2023-03-11_03.00.00.nc   \
+            diag.2023-03-11_00.00.00.nc \
+            diag.2023-03-11_03.00.00.nc \
+            mpasout.2023-03-11_03.00.00.nc"
+
+export_mpas_rrfs
+
+# Start at the valid time of control_rrfs_mpas's mpasout file
+MPAS_SYEAR=2023
+MPAS_SMONTH=03
+MPAS_SDAY=10
+MPAS_SHOUR=21
+
+FHMAX=6
+OUTPUT_FH="3 -1"
+RESTART_FH=" "
+MPASOUT_FH="6"
+
+# Warm start
+WARM_START=.true.
+WARM_START_SOURCE=mpasout.2023-03-10_21.00.00.nc
+
+IMP_PHYSICS=88
+ATM_compute_tasks=4
+FV3_RUN=rrfs_mpas_run.IN
+CCPP_SUITE=MPAS_RRFSv2_alpha
+INPUT_NML=control_rrfs_mpas.nml.IN
+ORO_FILENAME=mpas.gsl.gsl.conus.120km.ugwp_oro_data.nc
+# Warm start: the state comes from the mpasout file (IC_FILENAME), and the mesh and the
+# static fields from the cold-start IC file (INVARIANT_FILENAME)
+IC_FILENAME=mpasout.nc
+INVARIANT_FILENAME=mpas.gsl.gsl.conus.120km.gfs.init.2023-03-10_15.00.00.nc
+LBC_FILENAME=mpas.gsl.gsl.conus.120km.gfs.lbc.2023-03-10_15.00.00.nc
+GRID_FILENAME=conus.120km.graph.info.part.
+STREAM_LIST_HISTORY=stream_list.atmosphere.output
+STREAM_LIST_RESTART=stream_list.atmosphere.restart
+STREAM_LIST_DIAG=stream_list.atmosphere.diag_phys
+STREAM_LIST_MPASOUT=stream_list.atmosphere.da_state
+PHYS_DIAG=.true.
+REGIONAL=.true.
+MPAS_APPLY_LBCS=.true.
+
+#GWD
+LDIAG_UGWP=.true.
+
+DO_MYNNSFCLAY=.true.
+SFCLAY_COMPUTE_FLUX=.true.
+DO_MYNNEDMF=.true.
+
+if [[ $MACHINE_ID = ursa ]]; then
+   MEM_PER_NODE_OPT="#SBATCH --mem=300G"
+fi

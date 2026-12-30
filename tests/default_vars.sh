@@ -662,6 +662,20 @@ export_mpas() {
   DOMAINS_STACK_SIZE=3000000
 
   ORO_FILENAME="none"
+
+  # mpasout (da_state) output and warm start (cycling) from an mpasout file.
+  # A warm start reads the state from IC_FILENAME (the mpasout file) and the mesh and static
+  # fields from INVARIANT_FILENAME; a cold start reads everything from IC_FILENAME.
+  MPASOUT_FH=" "
+  STREAM_LIST_MPASOUT=none
+  WARM_START=.false.
+  INVARIANT_FILENAME=none
+  WARM_START_SOURCE=none
+
+  # Restart (continue a forecast from restart files): with FHROT = restart forecast hour
+  RESTART_RUN=.false.
+  RESTART_FILENAME=restart.nc
+  RESTART_PHYS_FILENAME=restart_phys.nc
 }
 export_mpas_rrfs() {
   # RRFS agnostic MPAS settings
@@ -671,6 +685,12 @@ export_mpas_rrfs() {
   FV3_RUN=rrfs_mpas_run.IN
   INPUT_NML=control_rrfs_mpas.nml.IN
   CCPP_SUITE=MPAS_RRFSv2_alpha
+
+  # Forecast start time (the RRFS MPAS input data are for 2023-03-10_15)
+  MPAS_SYEAR=2023
+  MPAS_SMONTH=03
+  MPAS_SDAY=10
+  MPAS_SHOUR=15
 
   # Same as HRRR/RAP defaults below
   GWD_OPT=3

@@ -16,24 +16,32 @@ LIST_FILES="history.2023-03-10_18.00.00.nc   \
             history.2023-03-11_03.00.00.nc   \
             history.2023-03-11_09.00.00.nc   \
             history.2023-03-11_15.00.00.nc   \
-            diag_phys.2023-03-10_18.00.00.nc \
-            diag_phys.2023-03-10_21.00.00.nc \
-            diag_phys.2023-03-11_00.00.00.nc \
-            diag_phys.2023-03-11_06.00.00.nc \
-            diag_phys.2023-03-11_12.00.00.nc \
-            diag_phys.2023-03-11_03.00.00.nc \
-            diag_phys.2023-03-11_09.00.00.nc \
-            diag_phys.2023-03-11_15.00.00.nc \
+            diag.2023-03-10_18.00.00.nc \
+            diag.2023-03-10_21.00.00.nc \
+            diag.2023-03-11_00.00.00.nc \
+            diag.2023-03-11_06.00.00.nc \
+            diag.2023-03-11_12.00.00.nc \
+            diag.2023-03-11_03.00.00.nc \
+            diag.2023-03-11_09.00.00.nc \
+            diag.2023-03-11_15.00.00.nc \
             restart.2023-03-10_21.00.00.nc   \
             restart.2023-03-11_03.00.00.nc   \
             restart.2023-03-11_09.00.00.nc   \
-            restart.2023-03-11_15.00.00.nc"
+            restart.2023-03-11_15.00.00.nc   \
+            restart_phys.2023-03-10_21.00.00.nc \
+            restart_phys.2023-03-11_03.00.00.nc \
+            restart_phys.2023-03-11_09.00.00.nc \
+            restart_phys.2023-03-11_15.00.00.nc \
+            mpasout.2023-03-10_21.00.00.nc \
+            mpasout.2023-03-11_09.00.00.nc"
 
 export_mpas_rrfs
 
 FHMAX=24
 OUTPUT_FH="3 -1"
 RESTART_FH="6 -1"
+#6 for control_rrfs_warmstart_mpas; 18 for control_rrfs_restart_mpas 
+MPASOUT_FH="6 18"
 
 IMP_PHYSICS=88
 ATM_compute_tasks=4
@@ -45,8 +53,11 @@ IC_FILENAME=mpas.gsl.gsl.conus.120km.gfs.init.2023-03-10_15.00.00.nc
 LBC_FILENAME=mpas.gsl.gsl.conus.120km.gfs.lbc.2023-03-10_15.00.00.nc
 GRID_FILENAME=conus.120km.graph.info.part.
 STREAM_LIST_HISTORY=stream_list.atmosphere.output
-STREAM_LIST_RESTART=stream_list.atmosphere.restart
+# No restart stream list: the restart files need every field in the restart stream
+# (control_rrfs_restart_mpas restarts from them)
+STREAM_LIST_RESTART=none
 STREAM_LIST_DIAG=stream_list.atmosphere.diag_phys
+STREAM_LIST_MPASOUT=stream_list.atmosphere.da_state
 PHYS_DIAG=.true.
 REGIONAL=.true.
 MPAS_APPLY_LBCS=.true.
