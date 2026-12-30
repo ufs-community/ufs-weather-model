@@ -6,7 +6,7 @@ source_sh("bash", "/opt/intel/oneapi/setvars.sh")
 source_sh("bash", "/opt/intel/oneapi/compiler/2023.2.1/env/vars.sh")
 source_sh("bash", "/opt/intel/oneapi/mpi/2021.18/env/vars.sh")
 
-prepend_path("MODULEPATH", "/work/alexander_richert/stack/spack-stack/envs/nco-sci-intel-2021.10.0/modules_flat/Core/")
+prepend_path("MODULEPATH", "/lfs-c1b/work/alexander_richert/stack/spack-stack/envs/nco-sci-intel-2021.10.0/modules_flat/Core/")
 
 load("python/3.11.15")
 load("python-venv/1.0")
