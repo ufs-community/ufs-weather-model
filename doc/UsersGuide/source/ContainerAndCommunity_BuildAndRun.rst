@@ -265,16 +265,16 @@ The following table lists the container software and the module load command on 
    * - Gaea-C6
      - ``apptainer``
      - none required
+   * - Gaea-C7
+     - ``apptainer``
+     - none required
    * - Hercules/Orion
      - ``singularity``
      - ``module load singularity``
    * -
      - ``apptainer`` (*)
      - ``module load spack-managed-x86-64_v3/v1.0 apptainer``
-   * - Derecho
-     - ``apptainer``
-     - ``module load apptainer``
-   * - NOAA Cloud (AWS/Azure)
+   * - NOAA Cloud (AWS/Azure/GCP)
      - ``singularity``
      - none required
 
@@ -354,15 +354,8 @@ On most platforms where the container does not already exist, run:
 
 .. code-block:: console
 
-   singularity build rocky9-gcc13-ss192-ompi416.sif \
-       docker://noaaepic/rocky9-gcc13.3.1-spack-stack:v1.9.2-ufs-env-ompi416
-
-On **Derecho**, use the OpenMPI 5.0.7 variant instead:
-
-.. code-block:: console
-
-   singularity build rocky9-gcc13-ss192-ompi507.sif \
-       docker://noaaepic/rocky9-gcc13.3.1-spack-stack:v1.9.2-ufs-env-ompi507
+   singularity build rocky9-gcc13-ss211-ompi416.sif \
+       docker://noaaepic/rocky9-gcc13.3.1-spack-stack:v2.1.1-ufs-wm-env-ompi416
 
 **Option 2: Build an Intel oneAPI container from Docker Hub**
 
@@ -386,15 +379,16 @@ The Intel oneAPI software cannot be distributed inside Docker Hub images due to 
 
    .. code-block:: console
 
-      singularity build --sandbox --fix-perms  rocky9-oneapi2024.2-ss192 \
-          docker://noaaepic/rocky9-oneapi2024.2-spack-stack:v1.9.2-ufs-wm-env
+      singularity build --sandbox --fix-perms  rocky9-oneapi2025.3-ss211 \
+          docker://noaaepic/rocky9-oneapi2025.3.1-spack-stack:v2.1.1-ufs-wm-env
+
 
 #. Copy the helper scripts out of the sandbox:
 
    .. code-block:: console
 
-      singularity exec rocky9-oneapi2024.2-ss192 cp /opt/intel-sandbox.sh .
-      singularity exec rocky9-oneapi2024.2-ss192 cp /opt/compilers_cp.sh .
+      singularity exec rocky9-oneapi2025.3-ss211 cp /opt/intel-sandbox.sh .
+      singularity exec rocky9-oneapi2025.3-ss211 cp /opt/compilers_cp.sh .
 
    The scripts ``intel-sandbox.sh`` and ``compilers_cp.sh`` retrieve and reinstall the
    Intel oneAPI compiler and MPI components.
@@ -413,7 +407,7 @@ The Intel oneAPI software cannot be distributed inside Docker Hub images due to 
 
    .. code-block:: console
 
-      ./compilers_cp.sh intel-sandbox rocky9-oneapi2024.2-ss192
+      ./compilers_cp.sh intel-sandbox rocky9-oneapi2025.3-ss211
 
    After this step, the software-stack sandbox contains the full Intel oneAPI toolchain.
    The ``intel-sandbox`` directory can then be removed.
@@ -422,7 +416,7 @@ The Intel oneAPI software cannot be distributed inside Docker Hub images due to 
 
    .. code-block:: console
 
-      singularity build --fix-perms rocky9-oneapi2024.2-ss192.sif rocky9-oneapi2024.2-ss192
+      singularity build --fix-perms rocky9-oneapi2025.3-ss211.sif rocky9-oneapi2025.3-ss211
 
 .. _container-rt-image-tier1:
 
@@ -443,35 +437,28 @@ image, and ``CONTAINER_IMG_ONEAPI`` for the Intel oneAPI image
      - GNU image (``CONTAINER_IMG_GNU``)
      - Intel oneAPI image (``CONTAINER_IMG_ONEAPI``)
    * - Ursa
-     - ``/scratch3/NCEPDEV/nems/role.epic/containers/rocky9-gcc13-ss192-ompi416.sif``
-     - ``/scratch3/NCEPDEV/nems/role.epic/containers/rocky9-oneapi2024.2-ss192.sif``
+     - ``/scratch3/NCEPDEV/nems/role.epic/containers/rocky9-gcc13-ss211-ompi416.sif``
+     - ``/scratch3/NCEPDEV/nems/role.epic/containers/rocky9-oneapi2025.3-ss211.sif``
    * - Gaea-C6
-     - ``/gpfs/f6/bil-fire8/world-shared/containers/rocky9-gcc13-ss192-ompi416.sif``
-     - ``/gpfs/f6/bil-fire8/world-shared/containers/rocky9-oneapi2024.2-ss192.sif``
+     - ``/gpfs/f6/bil-fire8/world-shared/containers/rocky9-gcc13-ss211-ompi416.sif``
+     - ``/gpfs/f6/bil-fire8/world-shared/containers/rocky9-oneapi2025.3-ss211.sif``
+   * - Gaea-C7
+     - ``/gpfs/f7/epic/world-shared/containers/rocky9-gcc13-ss211-ompi416.sif``
+     - ``/gpfs/f7/epic/world-shared/containers/rocky9-oneapi2025.3-ss211.sif``
    * - Hercules / Orion
-     - ``/work2/noaa/epic/role-epic/contrib/containers/rocky9-gcc13-ss192-ompi416.sif``
-     - ``/work2/noaa/epic/role-epic/contrib/containers/rocky9-oneapi2024.2-ss192.sif``
-   * - Derecho
-     - ``/glade/work/epicufsrt/contrib/containers/rocky9-gcc13-ss192-ompi507.sif``
-     - Not tested
+     - ``/work2/noaa/epic/role-epic/contrib/containers/rocky9-gcc13-ss211-ompi416.sif``
+     - ``/work2/noaa/epic/role-epic/contrib/containers/rocky9-oneapi2025.3-ss211.sif``
    * - NOAA Cloud
-     - ``/contrib/EPIC/containers/rocky9-gcc13-ss192-ompi416.sif``
-     - ``/contrib/EPIC/containers/rocky9-oneapi2024.2-ss192.sif``
+     - ``/contrib/EPIC/containers/rocky9-gcc13-ss211-ompi416.sif``
+     - ``/contrib/EPIC/containers/rocky9-oneapi2025.3-ss211.sif``
 
 The images contain these compilers and MPI libraries:
 
-* **GNU:** GCC 13.3.1 with OpenMPI 4.1.6 (``ompi416``). On Derecho, the GNU image uses
-  OpenMPI 5.0.7 instead (``ompi507``).
-* **Intel oneAPI:** Intel oneAPI 2024.2 with Intel MPI 2021.13.
+* **GNU:** GCC 13.3.1 with OpenMPI 4.1.6 (``ompi416``).
+* **Intel oneAPI:** Intel oneAPI 2025.3.3 with Intel MPI 2021.17.
 
 On other platforms, such as Stampede3, users can build the images 
 (see :numref:`Section %s <container-rt-image-build>`).
-
-.. note::
-
-   Derecho needs OpenMPI 5.0.7 for the GNU image to be compatible with the MPI on that
-   system. The Intel oneAPI image has **not** been tested on Derecho yet. Only the GNU
-   image is supported there now.
 
 .. _container-rt-binddirs:
 
@@ -493,15 +480,14 @@ NOAA RDHPC Tier-1 systems. These paths should be provided as a comma-separated l
    * - Stampede3
      - ``/work``
      - ``/scratch``
-   * - Derecho
-     - ``/glade``
-     - none
    * - Ursa
      - ``/scratch3``
      - ``/scratch4``
    * - Gaea-C6
      - ``/gpfs``
      - ``/ncrc/home2``
+   * - Gaea-C7
+     - ``/gpfs``
    * - Hercules / Orion
      - ``/work``
      - ``/work2``, ``/local``
@@ -520,11 +506,11 @@ the ``DISKNM`` and ``INPUTDATA_ROOT`` paths for each platform. These paths are s
 ``INPUTDATA_*`` entries of the platform definition file (see :numref:`Section %s <container-rt-conf>`).
 
 For Level 3-4 systems, input data is publicly available in the `UFS WM Data Bucket <https://registry.opendata.aws/noaa-ufs-regtests/>`__.
-The current input data sets are ``input-data-20260617`` (``INPUTDATA_ROOT``), with WaveWatch III data in
-``input-data-20260617/WW3_input_data_20261020`` (``INPUTDATA_ROOT_WW3``) and LM4 data in
-``input-data-20260617/LM4_input_data`` (``INPUTDATA_LM4``).
+The current input data sets are ``input-data-20261120`` (``INPUTDATA_ROOT``), with WaveWatch III data in
+``input-data-20261120/WW3_input_data_20261020`` (``INPUTDATA_ROOT_WW3``) and LM4 data in
+``input-data-20261120/LM4_input_data`` (``INPUTDATA_LM4``).
 
-The complete ``input-data-20260617`` data set is large. To run only the tests enabled for the container in
+The complete ``input-data-20261120`` data set is large. To run only the tests enabled for the container in
 ``tests/rt.conf`` (see :numref:`Section %s <container-rt-tested>`), a subset of about 121 GiB is enough. The data can be downloaded with the AWS CLI;
 no AWS account is needed when ``--no-sign-request`` is used.
 
@@ -533,7 +519,7 @@ are available, for example:
 
 .. code-block:: console
 
-   export BUCKET=s3://noaa-ufs-regtests-pds/input-data-20260617
+   export BUCKET=s3://noaa-ufs-regtests-pds/input-data-20261120
    aws s3 ls ${BUCKET}/ --no-sign-request
    aws s3 ls ${BUCKET}/CPL_FIX/ --no-sign-request
 
@@ -541,14 +527,15 @@ The trailing ``/`` is needed to list the contents of a directory; without it, ``
 the directory name itself.
 
 The following commands download only the input data needed by the container tests. Run them
-from the directory where ``input-data-20260617`` is to be created. The comments name the tests that
+from the directory where ``input-data-20261120`` is to be created. The comments name the tests that
 use each subdirectory, and the ``--exclude`` options skip subdirectories that these tests do not use.
 
 .. code-block:: bash
 
    # Input data needed ONLY for the tests enabled for "container" in tests/rt.conf
-   export INPUTDATA_ROOT=$PWD/input-data-20260617
-   export BUCKET=s3://noaa-ufs-regtests-pds/input-data-20260617
+   export INPUTDATA_ROOT=$PWD/input-data-20261120
+   export BUCKET=s3://noaa-ufs-regtests-pds/input-data-20261120
+   export BUCKET_WW3=${BUCKET}/WW3_input_data_20261020
    export INPUTDATA_ROOT_WW3=${INPUTDATA_ROOT}/WW3_input_data_20261020
 
    # --- FV3 static fix files (global fix: grids, orography, climatology, Thompson tables) ---
@@ -634,7 +621,7 @@ use each subdirectory, and the ``--exclude`` options skip subdirectories that th
    aws s3 sync ${BUCKET}/FV3_input_data_L149_wam/ ${INPUTDATA_ROOT}/FV3_input_data_L149_wam/ --no-sign-request
 
    # --- WW3 (S2SW/S2SWA-family tests, plus hafs_regional_atm_wav / hafs_regional_storm_following_1nest_atm_ocn_wav_mom6) ---
-   aws s3 sync ${BUCKET}/WW3_input_data_20261020/ ${INPUTDATA_ROOT_WW3} --no-sign-request
+   aws s3 sync ${BUCKET_WW3} ${INPUTDATA_ROOT_WW3} --no-sign-request
 
    # Not needed for container tests:
    #   GEFS/ (BMIC tests), FV3_input_data384/ (C384), FV3_fix_tiled/C384mx025, LM4_input_data/ (datm_cdeps_lm4_*),
@@ -644,9 +631,9 @@ The container tests do not need the following data, which can be skipped:
 
 * ``LM4_input_data`` (``INPUTDATA_LM4``), used by the ``datm_cdeps_lm4_*`` tests.
 * The GFS v17 operational data set ``GFSv17opn_20251014`` (``INPUTDATA_GFSv17opn``) and the
-  ``BM_IC-20220207`` data set; both are separate from ``input-data-20260617``.
+  ``BM_IC-20220207`` data set; both are separate from ``input-data-20261120``.
 * ``GEFS``, ``FV3_input_data384``, ``FV3_fix_tiled/C384mx025``, and ``FV3_regional``.
-* The other top-level directories of ``input-data-20260617`` not listed in the commands above, such as
+* The other top-level directories of ``input-data-20261120`` not listed in the commands above, such as
   ``AQM``, ``MPAS``, ``HSD_input_data``, ``FV3_input_data768``, ``FV3_input_data_L149``,
   ``FV3_regional_rrfs_a``, ``HYCOM_regional_input_data``, and the older ``WW3_input_data_2025*`` directories.
 
@@ -715,7 +702,7 @@ A minimal example for Hercules or Orion, where only the Singularity module needs
 
    load("singularity")
 
-On Derecho, which uses a PBS Pro job scheduler with ``mpirun``/``mpiexec`` as the MPI
+On hosts that uses a PBS Pro job scheduler with ``mpirun``/``mpiexec`` as the MPI
 launcher, GNU and OpenMPI host modules that are ABI-compatible with the container must be
 loaded alongside the Apptainer module:
 
@@ -763,8 +750,8 @@ A minimal example for an Intel oneAPI-based container image:
    -- Adjust paths to match the software stack inside the image.
    prepend_path("MODULEPATH", "/opt/spack-stack/envs/ufs-wm/install/modulefiles/Core")
 
-   load("stack-oneapi/2024.2.1")
-   load("stack-intel-oneapi-mpi/2021.13")
+   load("stack-intel-oneapi-compilers/2025.3.3")
+   load("stack-intel-oneapi-mpi/2021.17")
    load("ufs-weather-model-env")
 
 The exact module names depend on the container image being used. To discover available
@@ -775,9 +762,9 @@ container on Hercules/Orion):
 
    singularity shell -B /work -B /work2 -B /local <container-image>
    # inside the container:
-   source /opt/spack-stack/spack-stack-1.9.2/.bashenv   # or equivalent init script
-   module load stack-oneapi/2024.2.1
-   module load stack-intel-oneapi-mpi/2021.13
+   source /opt/spack-stack/spack-stack-2.1.1/.bashenv   # or equivalent init script
+   module load stack-intel-oneapi-compilers/2025.3.3
+   module load stack-intel-oneapi-mpi/2021.17
    module avail
 
 where ``<container-image>`` is the path to the container image file (``*.sif``) on the host.
@@ -848,8 +835,8 @@ the values to edit:
 .. code-block:: bash
 
    PLATFORM_NAME=container
-   CONTAINER_IMG_ONEAPI=/scratch/10000/nperlin/rocky9-oneapi2024.2-ss192.sif
-   CONTAINER_IMG_GNU=/scratch/10000/nperlin/rocky9-gcc13-ss192-ompi416.sif
+   CONTAINER_IMG_ONEAPI=/scratch/10000/nperlin/rocky9-oneapi2025.3-ss211.sif
+   CONTAINER_IMG_GNU=/scratch/10000/nperlin/rocky9-gcc13-ss211-ompi416.sif
    BIND_DIRS='/work,/scratch'
 
    TPN=48
@@ -861,8 +848,8 @@ the values to edit:
 
    RUNDIR_ROOT=/scratch/10000/nperlin/UFS-WM/RUNDIRS
 
-   INPUTDATA_ROOT=/work/10000/nperlin/stampede3/ufs-wm_input/input-data-20260617
-   INPUTDATA_ROOT_WW3=
+   INPUTDATA_ROOT=/work/10000/nperlin/stampede3/ufs-wm_input/input-data-20261120
+   INPUTDATA_ROOT_WW3=/work/10000/nperlin/stampede3/ufs-wm_input/input-data-20261120/WW3_input_data_20261020
    INPUTDATA_LM4=
    INPUTDATA_GFSv17opn=
 
@@ -974,7 +961,7 @@ line with ``rt.sh -a <account>``.
    * - Entry
      - Description
    * - ``INPUTDATA_ROOT``
-     - Required. Input data directory, e.g., ``.../input-data-20260617``
+     - Required. Input data directory, e.g., ``.../input-data-20261120``
        (see :numref:`Section %s <container-rt-data>`).
    * - ``INPUTDATA_ROOT_WW3``
      - Optional. WaveWatch III input data directory. Defaults to
@@ -1154,7 +1141,9 @@ Set the common scheduler values, such as ``QUEUE`` and ``PARTITION``, in the pla
 definition file (see :numref:`Section %s <container-rt-conf-fields>`). For other settings,
 edit the templates directly. For example, add a ``#SBATCH`` line to
 ``tests/fv3_conf/fv3_slurm.IN_container`` for a Slurm option that the platform definition
-file does not cover.
+file does not cover. On Gaea C6/C7 for example, the ``--clusters`` Slurm option needs to be
+added with specific partitions for both ``tests/fv3_conf/*slurm*container`` files. Use the 
+existing Gaea C6/C7 templates as a reference.
 
 Running with a Job Scheduler (Slurm or PBS)
 --------------------------------------------
