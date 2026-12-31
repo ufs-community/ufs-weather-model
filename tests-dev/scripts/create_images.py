@@ -20,17 +20,21 @@ class PlotManager(Manager):
    def __init__(self, category):
       """Create a Plot Manager object that holds data related to all plots. 
       Args:
-         data (dict): Runtime and memory data for each test and machine. Primary key is machine. Secondary key is test. 
          category (str): 'runtime' or 'memory'
+
+      Returns:
+         None.
       """
       super().__init__() # set hashes, machine list, categories
       self.pr_head_commit = self.set_pr_head()
       self.category = category
 
    def get_test_names(self):
-      """Create a set containing all test names by extracting the tests (keys) from the data_by_machine
+      """Create a set containing all test names in current PR by extracting the tests (keys) 
+      from data_by_machine
       Returns:
-         all_tests: Set of all test names
+         all_tests (set[str]): All test names present in ``current_pr_data``; each machine
+         maps test names to its current measurement.
       """
       all_tests = set()
       for data_by_machine in self.current_pr_data.values():
@@ -42,17 +46,16 @@ class PlotManager(Manager):
       """Creates new runtime/memory dictionaries that use test name as key and have data for each machine 
       under each test. 
       Returns:
-         metrics (dict): Runtime or memory data for each test and machine. Primary key is test. Secondary key is machine:
+         metrics (dict[str, dict[str, dict[str, int | None]]]): Runtime or memory values by
+         test, machine, then commit. FOr example:
             {'datm_cdeps_ciceC_cfsr_intel': 
-               {'acorn': {'cb16f329': 188, 'ead2c35f': 188, ...}
+               {'nimbus': {'cb16f329': 188, 'ead2c35f': 188, ...}
                'gaeac6': {'cb16f329': 119, 'ead2c35f': 120, ...}}
             }
       """
 
       tests = self.get_test_names()
 
-      # Create a three-level deep dictionary where any key access at the first or second level that doesn't exist will automatically be created
-      #metrics = defaultdict(lambda: dict) # --> Need lambda? Could just use dict as arg? Or is lambda necessary for multiple layers...
       metrics = {}
 
       for test in tests:
@@ -66,11 +69,15 @@ class PlotManager(Manager):
       return metrics
    
    def detect_statistical_anomalies(self, test_data):
-      """Detect statistical anomalies, aka tests w/runtime or memory usage greater than 2 standard deviations above the mean.
+      """Detect statistical anomalies, aka tests w/runtime or memory usage greater than 
+      2 standard deviations above the mean.
       Args:
-         test_data (list): Data that needs to be checked for statistical anomalies (may include None values)
+         test_data (list[int | float | None]): Historical measurements followed
+            by the current PR measurement; historical entries may be ``None``.
       Returns:
-         anomalies (list): A boolean list where True indicates the presence of an anomalous value.
+         anomalies (list[bool]): One flag per input value; ``True`` means the value exceeds
+         the historical mean plus two population standard deviations. ``None``
+         measurements and the current PR value are excluded from threshold calculation.
       """
 
       # Filter out None values to compute stats on valid historical values 
@@ -93,15 +100,24 @@ class PlotManager(Manager):
    def rearrange_hashes(self):
       """Rearrange hashes for use in plotting function
       Returns:
-         hashes (list): Commit metadata; by default, 30 most recent hashes from the repository plus 'PR Head'.
+         hashes (list[str]): Commit labels ordered oldest to newest, with ``"PR Head"``
+         as the final label.
       """
-      hashes = self.get_hashes().copy() # Default 30 hashes; change quantity in utility function for consistency
+      hashes = self.get_hashes().copy() # Default 30 hashes; change quantity in Manager utility function for consistency
       hashes.insert(0, "PR Head")
       hashes.reverse()
       return hashes
 
    def generate_figure(self, test):
-      """For each test, create a plot containing figure metadata (e.g., title, xticks, yticks)."""
+      """Create and configure a matplotlib figure for one test.
+
+      Args:
+         test (str): Test name used in the title.
+
+      Returns:
+         plt (matplotlib.pyplot): The pyplot module after creating and formatting the
+         current figure.
+      """
       plt.figure(figsize=(14, 6), dpi=200)
       plt.title(f"{self.category} for {test}", fontsize=16)
       plt.xlabel("Commit Hash: oldest --> newest", fontsize=14)
@@ -113,7 +129,17 @@ class PlotManager(Manager):
       return plt
 
    def add_test_metrics_by_machine(self, plt, test):
-      """For each test, plot lines with data for each machine."""
+      """Add each machine's time series and anomaly markers to a test plot.
+
+      Args:
+         plt (module): Matplotlib pyplot interface with the test figure active.
+         test (str): Test name whose metrics are stored in ``self.metrics``.
+            Each machine maps commit labels to numeric measurements.
+
+      Returns:
+         matplotlib.pyplot: The pyplot module after plotting available machine
+         series and adding a legend.
+      """
       
       styles = ['o-', 's--', '^-', 'd:', 'x-.', 'v--', '*-', 'p:']
       # Add one line to the plot with data for each machine
@@ -138,16 +164,28 @@ class PlotManager(Manager):
       return plt
 
    def save_plot_image(self, plt, test):
-      
+      """Save and close the current test plot as a category-specific PNG.
+
+      Args:
+         plt (module): Matplotlib pyplot interface containing the active figure.
+         test (str): Test name used in the output filename.
+
+      Returns:
+         None. Saves ``plots/{test}_{category}.png`` and closes the figure.
+      """
       png_path = f"plots/{test}_{self.category}.png"
       os.makedirs("plots", exist_ok=True)
       plt.savefig(png_path)
       plt.close()
 
    def load_data(self, file_path):
-      """Loads historical or current PR data from JSON file.
+      """Load historical or current PR data from a JSON file.
       Args:
-         file_path (str): Path to file
+         file_path (str): Path to a JSON file.
+
+      Returns:
+         object: Decoded JSON value, typically a nested mapping of machines,
+         tests, commits, and numeric values.
       """
       try:
          return self.load_json_from_file(file_path)
@@ -158,6 +196,10 @@ class PlotManager(Manager):
    def process_data(self):
       """
       Combines and manipulates the data to prepare it for plotting.
+
+      Returns:
+         None. Sets ``historical_data``, ``current_pr_data``, ``metrics`` (test
+         to machine to commit-value mappings), and ordered ``hashes``.
       """
       self.historical_data = self.load_data(f"{os.environ.get('PLOT_DATA')}/historical_{self.category}.json")
       self.current_pr_data = self.load_data(f"{os.environ.get('PLOT_DATA')}/current_pr_{self.category}_data.json")
@@ -167,6 +209,9 @@ class PlotManager(Manager):
    def plot_results(self):
       """
       Generates anomaly-highlighted plots.
+
+      Returns:
+         None. Saves one PNG for each test in ``self.metrics``.
       """
       
       # Create one plot per test
@@ -177,9 +222,12 @@ class PlotManager(Manager):
 
 
 def main():
+   """Generate runtime and memory plots from the configured JSON input files.
 
-   # Don't need to commit/push old plots cuz that has presumably already been done
-   # Maybe need to make new plots w/most recent commit? 
+   Returns:
+      PlotManager: The manager used for the final (memory) category.
+   """
+
    for category in ["runtime", "memory"]:
       plot_manager = PlotManager(category)
       plot_manager.process_data()

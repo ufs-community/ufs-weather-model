@@ -6,6 +6,11 @@ and extracts data from the RegressionTest_<machine>.log files for each machine.
 """
 
 def main():
+   """Fetch historical logs for configured machines and save their statistics.
+
+   Returns:
+      int: Zero after historical data has been collected and saved.
+   """
    """For each machine, create a log object, get current PR data, gather historical runtime/memory data, 
    and compare results to determine which test/machine combinations fall more than 2 standard deviations 
    above the historical mean for each test.""" 

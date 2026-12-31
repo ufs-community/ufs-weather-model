@@ -11,16 +11,28 @@ def test_init_manager(set_env_vars):
    set_hashes() and set_pr_head_commit() are tested implicitly by initiating the manager, which calls set_hashes() 
    and set_pr_head_commit() in its __init__ function.
    When running tests locally, create a GitHub token and set it as an environment variable.
+   For example: ``export GITHUB_TOKEN=github_pat_11AXxxxxxxxxxxxxxxxxxx_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx``
+
+
+   Args:
+      set_env_vars: Fixture configuring API, PR, and machine environment variables.
    """
    set_env_vars
    manager = Manager()
       
-   assert manager.machines == os.environ.get('MACHINES').split()
+   assert manager.machines == [m.lower() for m in os.environ.get('MACHINES').split()]
    assert manager.categories == ["runtime", "memory"]
    assert len(manager.get_hashes()) == 30
    assert manager.pr_head_commit == "369cead91c98eb5c72da81ff78925250dad08903"
 
 def test_set_pr_head_error(set_env_vars, monkeypatch, caplog):
+   """Verify an invalid PR number exits and logs the GitHub API error.
+
+   Args:
+      set_env_vars: Fixture configuring API, PR, and machine environment variables.
+      monkeypatch: Pytest fixture used to set an invalid PR number.
+      caplog: Pytest log-capture fixture.
+   """
 
    set_env_vars
    monkeypatch.setenv("PR_NUM", "-1")
@@ -29,14 +41,9 @@ def test_set_pr_head_error(set_env_vars, monkeypatch, caplog):
 
    assert caplog.messages[0] == "404 Not Found. URL: https://api.github.com/repos/ufs-community/ufs-weather-model/pulls/-1"
 
-def test_set_machines(monkeypatch):
-   machines = "Larry Moe Curly"
-   monkeypatch.setenv("MACHINES", machines)
-   manager = Manager()
-   assert manager.machines == ["larry", "moe", "curly"]
-
 def test_create_json():
-   """Create a json file, e.g., with statistics for each test on each machine"""
+   """Verify nested manager data is serialized to the expected JSON file.
+   """
    
    manager = Manager()
    
@@ -77,7 +84,11 @@ def test_create_json():
    assert actual_data_contents == expected_data_contents
 
 def test_load_json_from_file(set_env_vars):
-   """Convert JSON file to python dictionary."""
+   """Verify a nested JSON document is decoded without changing its data shape.
+
+   Args:
+      set_env_vars: Fixture configuring API, PR, and machine environment variables.
+   """
    set_env_vars
    manager = Manager()
    actual_data = manager.load_json_from_file("data/test_load_json_from_file.json")

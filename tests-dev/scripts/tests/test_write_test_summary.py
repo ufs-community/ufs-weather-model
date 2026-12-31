@@ -1,9 +1,111 @@
 import os
+import pytest
 from mdutils.mdutils import MdUtils
 import pandas as pd
 from scripts.write_test_summary import *
 
+############
+# FIXTURES
+############
+
+@pytest.fixture
+def actual_passes_per_test():
+   """Return expected passing percentages for a set of runtime tests.
+
+   Returns:
+      dict[str, str]: ``{test_name: percentage_string}``, such as ``"100.0%"``.
+   """
+   actual_values = {
+      "cpld_control_p8_mixedmode_intel": "66.7%",
+      "cpld_control_gefs_intel": "100.0%",
+      "cpld_restart_gefs_intel": "100.0%",
+      "cpld_dcp_gefs_intel": "100.0%",
+      "cpld_control_gfsv17_intel": "100.0%",
+      "cpld_control_gfsv17_iau_intel": "66.7%",
+      "cpld_restart_gfsv17_intel": "100.0%",
+      "cpld_restart_gfsv17_iau_intel": "66.7%",
+      "cpld_mpi_gfsv17_intel": "100.0%",
+      "cpld_control_sfs_intel": "66.7%",
+      "cpld_debug_gfsv17_intel": "100.0%",
+      "cpld_control_p8_intel": "66.7%",
+      "cpld_control_p8.v2.sfc_intel": "66.7%",
+      "cpld_restart_p8_intel": "100.0%",
+      "cpld_control_qr_p8_intel": "33.3%",
+      "cpld_restart_qr_p8_intel": "100.0%",
+      "cpld_2threads_p8_intel": "66.7%",
+      "cpld_decomp_p8_intel": "33.3%",
+      "cpld_mpi_p8_intel": "100.0%",
+      "cpld_control_gfsv17_intelllvm": "100.0%"
+   }
+   return actual_values
+
+@pytest.fixture
+def actual_passes_per_machine():
+   """Return the expected contents for the formatted platform-total passing row.
+
+   Returns:
+      dict[str, list[str]]: Mapping from ``"Platform Total (Passing):"`` to
+      formatted percentages in Hercules, Orion, Ursa, and final empty-cell order.
+   """
+
+   actual_values = {
+      "Platform Total (Passing):":
+         [
+            "**HERCULES:** 84.2% passing",
+            "**ORION:** 100.0% passing",
+            "**URSA:** 60.0% passing", 
+            ""
+         ]
+   }
+
+   return actual_values
+
+@pytest.fixture
+def failing_results_table(): 
+   """Build the expected markdown table rows for a set of runtime warning and failure cases.
+
+   Returns:
+      str: Pipe-delimited table rows, excluding the table header and platform-total
+      row.
+   """
+
+   failing_results = {
+      "cpld_2threads_p8_intel": ["\u2705","\u2705","\u26a0\ufe0f","66.7%"],
+      "cpld_control_gfsv17_iau_intel": ["\u26a0\ufe0f","\u2705","\u2705","66.7%"],
+      "cpld_control_p8.v2.sfc_intel": ["\u2705","\u2705","\u26a0\ufe0f","66.7%"],
+      "cpld_control_p8_intel": ["\u2705","\u2705","\u274c","66.7%"],
+      "cpld_control_p8_mixedmode_intel": ["\u2705", "\u2705", "\u26a0\ufe0f","66.7%"],
+      "cpld_control_qr_p8_intel": ["\u26a0\ufe0f","\u2705","\u26a0\ufe0f","33.3%"],
+      "cpld_control_sfs_intel": ["\u2705","\u2705","\u26a0\ufe0f","66.7%"],
+      "cpld_decomp_p8_intel": ["\u26a0\ufe0f","\u2705","\u26a0\ufe0f","33.3%"],
+      "cpld_restart_gfsv17_iau_intel": ["\u2705","\u2705","\u26a0\ufe0f","66.7%"],
+   }
+
+   table_contents = []
+   for test in failing_results:
+      table_contents.append(f"[{test}](https://raw.githubusercontent.com/wiki/NOAA-EPIC/ufs-weather-model/plots/{test}_runtime.png)")
+      table_contents.append(failing_results[test][0])
+      table_contents.append(failing_results[test][1])
+      table_contents.append(failing_results[test][2])
+      table_contents.append(failing_results[test][3] + "|\n")
+
+   table_contents = "|".join(table_contents) + "|Platform Total (Passing):|**HERCULES:** 84.2% passing|**ORION:** 100.0% passing|**URSA:** 60.0% passing||\n"
+
+   print(f"EXPECTED RESULTS: {table_contents}")
+
+   return table_contents
+
+
+#########
+# TESTS
+#########
+
 def test_init_HTMLBuilder(set_env_vars):
+   """Verify the builder correctly initializes its summary document and manager metadata.
+
+   Args:
+      set_env_vars: Fixture configuring API, PR, and machine environment variables.
+   """
 
    set_env_vars
    html_builder = HTMLBuilder()
@@ -14,6 +116,13 @@ def test_init_HTMLBuilder(set_env_vars):
    assert html_builder.categories == ["runtime", "memory"]
 
 def test_set_mdFile(set_env_vars, monkeypatch):
+   """Verify that calling set_mdFile() resets the markdown document (self.mdFile) 
+   and uses the current PR number.
+
+   Args:
+      set_env_vars: Fixture configuring API, PR, and machine environment variables.
+      monkeypatch: Pytest fixture used to replace ``PR_NUM``.
+   """
 
    set_env_vars
    html_builder = HTMLBuilder()
@@ -24,6 +133,12 @@ def test_set_mdFile(set_env_vars, monkeypatch):
    assert html_builder.mdFile.file_name == 'summary.md'
    
 def test_get_mdFile(set_env_vars, monkeypatch):
+   """Verify that get_mdFile() returns the mdFile initialized for the configured PR.
+
+   Args:
+      set_env_vars: Fixture configuring API, PR, and machine environment variables.
+      monkeypatch: Pytest fixture used to configure ``PR_NUM``.
+   """
 
    set_env_vars
    monkeypatch.setenv("PR_NUM", "3190")
@@ -32,7 +147,9 @@ def test_get_mdFile(set_env_vars, monkeypatch):
    assert html_builder.get_mdFile().file_name == 'summary.md'
 
 def test_add_legend():
-   
+   """Verify the memory status legend is appended with the expected descriptions.
+   """
+
    html_builder = HTMLBuilder()
    html_builder.add_legend("memory")
    predicted_text = "\nTest Summary for PR #2882\n=========================\n\n\n" + "<h4>Key:</h4>\n\n" + \
@@ -43,6 +160,15 @@ def test_add_legend():
    assert html_builder.get_mdFile().get_md_text() == predicted_text
 
 def test_build_content(set_env_vars,monkeypatch,sample_runtime_results, actual_passes_per_test, actual_passes_per_machine):
+   """Verify loaded runtime statuses become a DataFrame with pass-rate summaries.
+
+   Args:
+      set_env_vars: Fixture configuring API, PR, and machine environment variables.
+      monkeypatch: Pytest fixture used to set the runtime-results path.
+      sample_runtime_results (dict): Runtime statuses keyed by machine and test.
+      actual_passes_per_test (dict): Expected pass percentages keyed by test.
+      actual_passes_per_machine (dict): Expected platform-total row values.
+   """
 
    set_env_vars
    monkeypatch.setenv("RUNTIME_RESULTS", "data/sample_runtime_results.json")
@@ -59,6 +185,13 @@ def test_build_content(set_env_vars,monkeypatch,sample_runtime_results, actual_p
 
 def test_write_content(monkeypatch, set_env_vars, sample_runtime_results_complete, failing_results_table, actual_passes_per_machine):
    """Compare the results of write_content() with a markdown table containing the expected results.
+
+   Args:
+      monkeypatch: Pytest fixture used to set the runtime-results path and machines.
+      set_env_vars: Fixture configuring API, PR, and machine environment variables.
+      sample_runtime_results_complete (dict): Runtime statuses keyed by machine and test.
+      failing_results_table (str): Expected rendered rows for warning/failure tests.
+      actual_passes_per_machine (dict): Expected platform-total row values.
    """
    
    # Set up and test write_content() method
@@ -79,6 +212,11 @@ def test_write_content(monkeypatch, set_env_vars, sample_runtime_results_complet
 
 def test_create_summary(set_env_vars, monkeypatch, failing_results_table):
    """Compare the results of create_summary() with a markdown string containing the expected results.
+
+   Args:
+      set_env_vars: Fixture configuring API, PR, and machine environment variables.
+      monkeypatch: Pytest fixture used to set the runtime-results path and machines.
+      failing_results_table (str): Expected rendered rows for warning/failure tests.
    """
    
    set_env_vars
@@ -100,15 +238,15 @@ def test_create_summary(set_env_vars, monkeypatch, failing_results_table):
    
    table_contents = table_header + failing_results_table + "\n\n\n</details>"
 
-   print(f"ACTUAL RESULTS: {html_builder.get_mdFile().get_md_text()}")
-
-   print(f"EXPECTED RESULTS: {table_contents}")
-
    assert html_builder.get_mdFile().get_md_text() == table_contents
 
-
 def test_count_passes_per_machine(sample_runtime_results, actual_passes_per_machine):
-   """Tests whether the calculated number of tests passing per machine is the same as the actual number of tests passing per machine."""
+   """Verify calculated per-machine pass rates match the expected summary row.
+
+   Args:
+      sample_runtime_results (dict): Runtime statuses keyed by machine and test.
+      actual_passes_per_machine (dict): Expected formatted platform-total row.
+   """
    
    html_builder = HTMLBuilder()
 
@@ -126,7 +264,12 @@ def test_count_passes_per_machine(sample_runtime_results, actual_passes_per_mach
    assert results.equals(actual_values)
 
 def test_count_passes_per_test(sample_runtime_results, actual_passes_per_test):
-   """Tests whether the calculated number of tests passing is the same as the actual number of tests passing."""
+   """Verify calculated per-test pass rates match the expected percentages.
+
+   Args:
+      sample_runtime_results (dict): Runtime statuses keyed by machine and test.
+      actual_passes_per_test (dict): Expected pass percentages keyed by test.
+   """
    
    html_builder = HTMLBuilder()
 

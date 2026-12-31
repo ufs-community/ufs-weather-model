@@ -8,9 +8,16 @@ from scripts.APICall import APICall
    ])
 @pytest.mark.parametrize("num_commits", [1, 5, 7])
 def test_init_APICall(set_env_vars, monkeypatch, endpoint, num_commits):
-   """
-   Test initialization of the api_call.
-   When running tests locally, create a GitHub token and set it as an environment variable.
+   """Verify APICall initializes its URL, endpoint, headers, and commit count.
+
+   Args:
+      set_env_vars: Fixture setting the API base URL and pull-request environment.
+      monkeypatch: Pytest fixture used to set a temporary GitHub token.
+      endpoint (str): Parameterized API path.
+      num_commits (int): Parameterized commit count.
+
+   Returns:
+      None.
    """
    
    set_env_vars
@@ -31,7 +38,11 @@ def test_init_APICall(set_env_vars, monkeypatch, endpoint, num_commits):
       }
 
 def test_set_endpoint():
-   """Initialize an APICall object with no endpoint; set the endpoint and check that it updated correctly."""
+   """Verify setting an endpoint updates both the endpoint and request URL.
+
+   Returns:
+      None.
+   """
    api_call = APICall()
    assert api_call.endpoint == ''
 
@@ -40,13 +51,19 @@ def test_set_endpoint():
    assert api_call.url == f"{api_call.base_url}/{api_call.endpoint}"
 
 def test_call_API():
-   """Test the API call's ability to fetch the contents of a log file.
+   """Verify the configured request retrieves a regression-log response.
+
+   Returns:
+      None.
    """
    api_call = APICall("contents/tests/logs/RegressionTests_orion.log")
    assert api_call.call_API().text.startswith(r"====START OF ORION REGRESSION TESTING LOG====")
 
 def test_load_json_from_api_call():
-   """Test the API call's ability to fetch and parse the last X number of commits for the repository.
+   """Verify a commit-list response is decoded as JSON with the requested size.
+
+   Returns:
+      None.
    """
    api_call = APICall(num_commits=5)
    api_call.set_endpoint(f"commits?per_page={api_call.num_commits}")
