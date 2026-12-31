@@ -21,16 +21,13 @@ export_fv3
 export_hafs
 export_hafs_regional
 
-HAFS=true
 FHMAX=3
 RESTART_N=${FHMAX}
 DT_ATMOS=180
 ZSTANDARD_LEVEL=5
-OUTPUT_FH='3 -1'
 OUTPUT_FILE="'netcdf' 'netcdf'"
 SDAY=25
 SHOUR=12
-SMONTH=08
 SYEAR=2020
 WRTTASK_PER_GROUP=60
 
@@ -61,16 +58,8 @@ INPES=6
 JNPES=10
 NPX=241
 NPY=241
-NPZ=64
 NPZP=$((NPZ + 1))
 K_SPLIT=4
-N_SPLIT=5
-NWAT=6
-NA_INIT=1
-EXTERNAL_IC=.true.
-NGGPS_IC=.true.
-MOUNTAIN=.false.
-WARM_START=.false.
 TARGET_LAT="23.3"
 TARGET_LON="-86.3"
 STRETCH_FAC=1.0001
@@ -107,22 +96,15 @@ CPLFLX=.true.
 CPLOCN2ATM=.true.
 USE_OCEANUV=.true.
 CPLWAV=.true.
-CPLWAV2ATM=.false.
-CPL_IMP_MRG=.true.
 
 # ufs.configure
-med_model=cmeps
 CAP_DBUG_FLAG=0
 RESTART_N=${FHMAX}
-CPLMODE=hafs
-RUNTYPE=startup
 USE_COLDSTART=false
 
 CDEPS_DOCN=false
 
-atm_model=fv3
 ocn_model=mom6
-wav_model=ww3
 
 ATM_compute_tasks=$((INPES * JNPES + INPES_NEST02 * JNPES_NEST02))
 OCN_tasks=60
@@ -147,7 +129,6 @@ STREAM_OFFSET=0
 MOM6_HISTFREQ_N=3
 MOM6_OUTPUT_DIR=./
 
-FIELD_TABLE=field_table_hafs
 DIAG_TABLE=diag_table_hafs_template.IN
 INPUT_NML=input_regional_hafs.nml.IN
 INPUT_NEST02_NML=input_nest_hafs.nml.IN

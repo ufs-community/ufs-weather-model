@@ -118,7 +118,7 @@ On many NOAA :term:`RDHPCS`, a container named ``ubuntu22.04-intel-ue-1.9.2-wm-h
    +--------------------+--------------------------------------------------------+
    | NOAA Cloud         | /contrib/EPIC/containers                               |
    +--------------------+--------------------------------------------------------+
-   | Orion/Hercules     | /work/noaa/epic/role-epic/contrib/containers           |
+   | Orion/Hercules     | /work2/noaa/epic/role-epic/contrib/containers          |
    +--------------------+--------------------------------------------------------+
 
 Users can simply set an environment variable to point to the container: 
