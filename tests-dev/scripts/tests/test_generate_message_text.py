@@ -57,6 +57,78 @@ def expected_messages():
 
    return messages
 
+@pytest.fixture
+def message_results():
+   """Return expected machine-specific results data organized by category and test.
+
+   Returns:
+      dict[str, dict[str, dict[str, str]]]: ``{category: {test_name:
+      {machine: status, "Passing": percentage}}}``; ``"Passing"`` is included
+      where the sample result data has a pass-rate column.
+   """
+
+   message_results = {"runtime": 
+            {
+                     "cpld_control_p8_mixedmode_intel": {"hercules": "\u2705", "orion": "\u2705","ursa": "\u26a0\ufe0f","Passing": "66.7%",},
+                     "cpld_control_gefs_intel": {"hercules": "\u2705", "orion": "\u2705","ursa": "\u2705","Passing": "100.0%",},
+                     "cpld_restart_gefs_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u2705","Passing": "100.0%",},
+                     "cpld_dcp_gefs_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u2705","Passing": "100.0%",},
+                     "cpld_control_gfsv17_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u2705","Passing": "100.0%",},
+                     "cpld_control_gfsv17_iau_intel": {"hercules": "\u26a0\ufe0f","orion": "\u2705","ursa": "\u2705","Passing": "66.7%",},
+                     "cpld_restart_gfsv17_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u2705","Passing": "100.0%",},
+                     "cpld_restart_gfsv17_iau_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u26a0\ufe0f","Passing": "66.7%",},
+                     "cpld_mpi_gfsv17_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u2705","Passing": "100.0%",},
+                     "cpld_control_sfs_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u26a0\ufe0f","Passing": "66.7%",},
+                     "cpld_debug_gfsv17_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u2705","Passing": "100.0%",},
+                     "cpld_control_p8_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u274c","Passing": "66.7%",},
+                     "cpld_control_p8.v2.sfc_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u26a0\ufe0f","Passing": "66.7%",},
+                     "cpld_restart_p8_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u2705","Passing": "100.0%",},
+                     "cpld_control_qr_p8_intel": {"hercules": "\u26a0\ufe0f","orion": "\u2705","ursa": "\u26a0\ufe0f","Passing": "33.3%",},
+                     "cpld_restart_qr_p8_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u2705","Passing": "100.0%",},
+                     "cpld_2threads_p8_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u26a0\ufe0f","Passing": "66.7%",},
+                     "cpld_decomp_p8_intel": {"hercules": "\u26a0\ufe0f","orion": "\u2705","ursa": "\u26a0\ufe0f","Passing": "33.3%",},
+                     "cpld_mpi_p8_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u2705","Passing": "100.0%",},
+                     "cpld_control_gfsv17_intelllvm": {"ursa": "\u2705","Passing": "100.0%",}
+            },
+            "memory": {
+                     "cpld_control_p8_mixedmode_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u26a0\ufe0f",},
+                     "cpld_control_gefs_intel": {"hercules": "\u2705","orion": "\u2705","ursa": "\u2705",},
+                     "cpld_restart_gefs_intel": {"orion": "\u2705","ursa": "\u2705",},
+                     "cpld_dcp_gefs_intel": {"orion": "\u2705","ursa": "\u2705",},
+                     "cpld_control_gfsv17_intel": {"orion": "\u2705","ursa": "\u2705",},
+                     "cpld_control_gfsv17_iau_intel": {"orion": "\u2705","ursa": "\u2705",},
+                     "cpld_restart_gfsv17_intel": {"orion": "\u2705","ursa": "\u2705",},
+                     "cpld_restart_gfsv17_iau_intel": {"orion": "\u2705","ursa": "\u26a0\ufe0f",},
+                     "cpld_control_noaero_p8_agrid_intel": {"hercules": "\u2705",},
+                     "cpld_mpi_gfsv17_intel": {"orion": "\u2705","ursa": "\u2705",},
+                     "cpld_control_sfs_intel": {"orion": "\u2705","ursa": "\u26a0\ufe0f",},
+                     "cpld_debug_gfsv17_intel": {"orion": "\u2705","ursa": "\u2705",},
+                     "cpld_control_p8_intel": {"orion": "\u2705","ursa": "\u274c",},
+                     "cpld_control_p8.v2.sfc_intel": {"orion": "\u2705","ursa": "\u26a0\ufe0f",},
+                     "cpld_restart_p8_intel": {"orion": "\u2705","ursa": "\u2705",},
+                     "cpld_control_qr_p8_intel": {"orion": "\u2705","ursa": "\u26a0\ufe0f",},
+                     "cpld_restart_qr_p8_intel": {"orion": "\u2705","ursa": "\u2705",},
+                     "cpld_2threads_p8_intel": {"orion": "\u2705","ursa": "\u26a0\ufe0f",},
+                     "cpld_decomp_p8_intel": {"orion": "\u2705","ursa": "\u26a0\ufe0f",},
+                     "cpld_mpi_p8_intel": {"orion": "\u2705","ursa": "\u2705",},
+                     "cpld_control_gfsv17_intelllvm": {"ursa": "\u2705",},
+                     "control_c48_intel": {"hercules": "\u2705",},
+                     "control_p8_intel": {"hercules": "\u2705",},
+                     "control_restart_p8_intel": {"hercules": "\u2705",},
+                     "hrrr_control_intel": {"hercules": "\u2705",},
+                     "atmaero_control_p8_intel": {"hercules": "\u2705",},
+                     "regional_atmaq_intel": {"hercules": "\u2705",},
+                     "hafs_regional_docn_intel": {"hercules": "\u2705",},
+                     "datm_cdeps_control_cfsr_intel": {"hercules": "\u2705",},
+                     "control_c48_gnu": {"hercules": "\u2705",},
+                     "control_p8_gnu": {"hercules": "\u2705",},
+                     "control_debug_p8_gnu": {"hercules": "\u2705",},
+                     "hrrr_control_gnu": {"hercules": "\u26a0\ufe0f",},
+                     "datm_cdeps_control_cfsr_gnu": {"hercules": "\u2705",},
+                  },
+         }
+   return message_results
+
 
 #########
 # TESTS
