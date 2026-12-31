@@ -977,8 +977,8 @@ if [[ ${USE_CONTAINER} == true ]]; then
   fi
 else
 case ${MACHINE_ID} in
-  wcoss2|acorn)
-    echo "rt.sh: Setting up WCOSS2/Acorn"
+  wcoss2)
+    echo "rt.sh: Setting up WCOSS2"
     if [[ "${ECFLOW:-false}" == true ]] ; then
       module load ecflow/5.6.0.13
     fi
@@ -995,6 +995,26 @@ case ${MACHINE_ID} in
     PTMP="/lfs/h2/emc/ptmp"
     SCHEDULER="pbs"
     ;;
+  nimbus)
+    echo "rt.sh: Setting up NIMBUS..."
+    if [[ "${ECFLOW:-false}" == true ]] ; then
+      module use /lfs-c1b/work/alexander_richert/stack/spack-stack/envs/nco-core-gcc-11.5.0/modules_flat/Core
+      module load python
+      module load python-venv
+      module load ecflow
+      ECF_HOST=$(hostname) 
+      ECF_PORT="$(( 1500 + $(id -u) % 30000 ))"
+    fi
+    QUEUE="compute"
+    COMPILE_QUEUE="compute"
+    PARTITION="compute"
+    dprefix=${dprefix:-"/home/${USER}"}
+    DISKNM="/lfs-c1a/work/data"
+    STMP="${dprefix}/RT_BASELINE"
+    PTMP="${dprefix}/RT_RUNDIRS"
+    SCHEDULER="slurm"
+  ;;
+
   gaeac5)
     echo "rt.sh: Setting up gaea c5..."
     if [[ "${ROCOTO:-false}" == true ]] ; then
@@ -1052,6 +1072,36 @@ case ${MACHINE_ID} in
     COMPILE_QUEUE=normal
     PARTITION=c6
     dprefix=${dprefix:-/gpfs/f6/${ACCNR}/proj-shared/${USER}}
+    STMP=${STMP:-${dprefix}/RT_BASELINE}
+    PTMP=${PTMP:-${dprefix}/RT_RUNDIRS}
+
+    SCHEDULER="slurm"
+    ;;
+  gaeac7)
+    echo "rt.sh: Setting up gaea c7..."
+    if [[ "${ROCOTO:-false}" == true ]] ; then
+      module use /ncrc/proj/epic/c7/modulefiles
+      module load rocoto/1.3.7
+      ROCOTO_SCHEDULER="slurm"
+    fi
+
+    module use /ncrc/proj/epic/spack-stack/c7/spack-stack-2.2.0/envs/ue-oneapi-2025.3.1/modules/Core/
+    module load stack-intel-oneapi-compilers/2025.3.1
+    module load stack-cray-mpich/9.2.0
+    module load python/3.13.13
+
+    if [[ "${ECFLOW:-false}" == true ]] ; then
+      module load ecflow/5.18.0
+      ECF_HOST=$(hostname)
+      ECF_PORT=$(( $(id -u) + 1500 ))
+      export ECF_PORT ECF_HOST
+    fi
+
+    DISKNM=/gpfs/f7/epic/world-shared/role.epic/UFS-WM_RT
+    QUEUE=normal
+    COMPILE_QUEUE=normal
+    PARTITION=c7
+    dprefix=${dprefix:-/gpfs/f7/${ACCNR}/proj-shared/${USER}}
     STMP=${STMP:-${dprefix}/RT_BASELINE}
     PTMP=${PTMP:-${dprefix}/RT_RUNDIRS}
 
@@ -1115,9 +1165,9 @@ case ${MACHINE_ID} in
       ROCOTO_SCHEDULER="slurm"
     fi
 
-    module use /work/noaa/epic/role-epic/spack-stack/orion/modulefiles
     if [[ "${ECFLOW:-false}" == true ]] ; then
-      module load ecflow/5.8.4
+      module use /work3/noaa/epic/role-epic/spack-stack/orion/modulefiles
+      module load ecflow/5.19.0
       ECF_HOST=$(hostname)
       ECF_PORT="$(( $(id -u) + 1500 ))"
       export ECF_PORT ECF_HOST
@@ -1126,8 +1176,8 @@ case ${MACHINE_ID} in
     QUEUE="batch"
     COMPILE_QUEUE="batch"
     PARTITION="orion"
-    dprefix=${dprefix:-"/work/noaa/stmp/${USER}"}
-    DISKNM="/work2/noaa/epic/UFS-WM_RT"
+    dprefix=${dprefix:-"/work3/noaa/stmp/${USER}"}
+    DISKNM="/work2/noaa/epic/orion/UFS-WM_RT"
     STMP="${dprefix}/stmp"
     PTMP="${dprefix}/stmp"
 
@@ -1143,9 +1193,9 @@ case ${MACHINE_ID} in
       ROCOTO_SCHEDULER="slurm"
     fi
 
-    module use /work/noaa/epic/role-epic/spack-stack/hercules/modulefiles
     if [[ "${ECFLOW:-false}" == true ]] ; then
-      module load ecflow/5.8.4
+      module use /work3/noaa/epic/role-epic/spack-stack/hercules/modulefiles
+      module load ecflow/5.19.0
       ECF_HOST=$(hostname)
       ECF_PORT="$(( $(id -u) + 1500 ))"
       export ECF_PORT ECF_HOST
@@ -1289,7 +1339,7 @@ if [[ "${CREATE_BASELINE}" == false && ( ${USE_CONTAINER} == false || ${RTPWD_NE
   fi
 fi
 
-INPUTDATA_ROOT=${INPUTDATA_ROOT:-${DISKNM}/NEMSfv3gfs/input-data-20260617}
+INPUTDATA_ROOT=${INPUTDATA_ROOT:-${DISKNM}/NEMSfv3gfs/input-data-20261120}
 INPUTDATA_ROOT_WW3=${INPUTDATA_ROOT_WW3:-${INPUTDATA_ROOT}/WW3_input_data_20261020}
 INPUTDATA_LM4=${INPUTDATA_LM4:-${INPUTDATA_ROOT}/LM4_input_data}
 # A community platform (-P) has no DISKNM, so INPUTDATA_GFSv17opn is left
@@ -1346,7 +1396,7 @@ if [[ ${ROCOTO} == true ]]; then
   fi
 
   case ${MACHINE_ID} in
-    wcoss2|acorn)
+    wcoss2)
       die "Rocoto not supported on this machine, please do not use '-r'."
       ;;
     *)
@@ -1426,7 +1476,7 @@ if [[ ${ECFLOW} == true ]]; then
 suite ${ECFLOW_SUITE}
     edit ECF_HOME '${ECFLOW_RUN}'
     edit ECF_INCLUDE '${ECFLOW_RUN}'
-    edit ECF_KILL_CMD kill -15 %ECF_RID% > %ECF_JOB%.kill 2>&1
+    edit ECF_KILL_CMD 'kill -15 %ECF_RID% > %ECF_JOB%.kill 2>&1'
     edit ECF_TRIES ${ECF_TRIES}
     label src_dir '${PATHTR}'
     label run_dir '${RUNDIR_ROOT}'
