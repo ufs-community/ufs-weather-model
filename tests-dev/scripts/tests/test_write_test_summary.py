@@ -1,7 +1,104 @@
 import os
+import pytest
 from mdutils.mdutils import MdUtils
 import pandas as pd
 from scripts.write_test_summary import *
+
+############
+# FIXTURES
+############
+
+@pytest.fixture
+def actual_passes_per_test():
+   """Return expected passing percentages for a set of runtime tests.
+
+   Returns:
+      dict[str, str]: ``{test_name: percentage_string}``, such as ``"100.0%"``.
+   """
+   actual_values = {
+      "cpld_control_p8_mixedmode_intel": "66.7%",
+      "cpld_control_gefs_intel": "100.0%",
+      "cpld_restart_gefs_intel": "100.0%",
+      "cpld_dcp_gefs_intel": "100.0%",
+      "cpld_control_gfsv17_intel": "100.0%",
+      "cpld_control_gfsv17_iau_intel": "66.7%",
+      "cpld_restart_gfsv17_intel": "100.0%",
+      "cpld_restart_gfsv17_iau_intel": "66.7%",
+      "cpld_mpi_gfsv17_intel": "100.0%",
+      "cpld_control_sfs_intel": "66.7%",
+      "cpld_debug_gfsv17_intel": "100.0%",
+      "cpld_control_p8_intel": "66.7%",
+      "cpld_control_p8.v2.sfc_intel": "66.7%",
+      "cpld_restart_p8_intel": "100.0%",
+      "cpld_control_qr_p8_intel": "33.3%",
+      "cpld_restart_qr_p8_intel": "100.0%",
+      "cpld_2threads_p8_intel": "66.7%",
+      "cpld_decomp_p8_intel": "33.3%",
+      "cpld_mpi_p8_intel": "100.0%",
+      "cpld_control_gfsv17_intelllvm": "100.0%"
+   }
+   return actual_values
+
+@pytest.fixture
+def actual_passes_per_machine():
+   """Return the expected contents for the formatted platform-total passing row.
+
+   Returns:
+      dict[str, list[str]]: Mapping from ``"Platform Total (Passing):"`` to
+      formatted percentages in Hercules, Orion, Ursa, and final empty-cell order.
+   """
+
+   actual_values = {
+      "Platform Total (Passing):":
+         [
+            "**HERCULES:** 84.2% passing",
+            "**ORION:** 100.0% passing",
+            "**URSA:** 60.0% passing", 
+            ""
+         ]
+   }
+
+   return actual_values
+
+@pytest.fixture
+def failing_results_table(): 
+   """Build the expected markdown table rows for a set of runtime warning and failure cases.
+
+   Returns:
+      str: Pipe-delimited table rows, excluding the table header and platform-total
+      row.
+   """
+
+   failing_results = {
+      "cpld_2threads_p8_intel": ["\u2705","\u2705","\u26a0\ufe0f","66.7%"],
+      "cpld_control_gfsv17_iau_intel": ["\u26a0\ufe0f","\u2705","\u2705","66.7%"],
+      "cpld_control_p8.v2.sfc_intel": ["\u2705","\u2705","\u26a0\ufe0f","66.7%"],
+      "cpld_control_p8_intel": ["\u2705","\u2705","\u274c","66.7%"],
+      "cpld_control_p8_mixedmode_intel": ["\u2705", "\u2705", "\u26a0\ufe0f","66.7%"],
+      "cpld_control_qr_p8_intel": ["\u26a0\ufe0f","\u2705","\u26a0\ufe0f","33.3%"],
+      "cpld_control_sfs_intel": ["\u2705","\u2705","\u26a0\ufe0f","66.7%"],
+      "cpld_decomp_p8_intel": ["\u26a0\ufe0f","\u2705","\u26a0\ufe0f","33.3%"],
+      "cpld_restart_gfsv17_iau_intel": ["\u2705","\u2705","\u26a0\ufe0f","66.7%"],
+   }
+
+   table_contents = []
+   for test in failing_results:
+      table_contents.append(f"[{test}](https://raw.githubusercontent.com/wiki/NOAA-EPIC/ufs-weather-model/plots/{test}_runtime.png)")
+      table_contents.append(failing_results[test][0])
+      table_contents.append(failing_results[test][1])
+      table_contents.append(failing_results[test][2])
+      table_contents.append(failing_results[test][3] + "|\n")
+
+   table_contents = "|".join(table_contents) + "|Platform Total (Passing):|**HERCULES:** 84.2% passing|**ORION:** 100.0% passing|**URSA:** 60.0% passing||\n"
+
+   print(f"EXPECTED RESULTS: {table_contents}")
+
+   return table_contents
+
+
+#########
+# TESTS
+#########
 
 def test_init_HTMLBuilder(set_env_vars):
    """Verify the builder correctly initializes its summary document and manager metadata.

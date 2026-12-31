@@ -4,6 +4,64 @@ from datetime import datetime, timedelta
 from mdutils.mdutils import MdUtils
 from scripts.generate_message_text import *
 
+############
+# FIXTURES
+############
+
+@pytest.fixture
+def message_content():
+   """Return sample PR-message bodies for the four warning-status scenarios.
+
+   Returns:
+      dict[str, str]: Message text keyed by scenario name (neither, both, runtime,
+      or memory warning).
+   """
+
+   messages = {
+      "no_hi_rt_mem": "",
+      "hi_rt_mem": "For the past three PRs, RUNTIME has been greater than two standard deviations above the mean for the following tests: \n\n" + \
+         "  * control_c384gdas_intel: gaeac6\n  * cpld_debug_sfs_intel: hercules, orion\n\n  * regional_debug_intel: ursa" + \
+         "\n\nFor the past three PRs, MEMORY has been greater than two standard deviations above the mean for the following tests: \n\n" + \
+         "  * cpld_control_p8_lnd_intel: wcoss2\n  * datm_cdeps_lnd_gswp3_intel: ursa, hercules",
+      "hi_rt": "For the past three PRs, RUNTIME has been greater than two standard deviations above the mean for the following tests: \n\n" + \
+         "  * control_c384gdas_intel: gaeac6\n  * cpld_debug_sfs_intel: hercules, orion\n\n  * regional_debug_intel: ursa",
+      "hi_mem": "For the past three PRs, MEMORY has been greater than two standard deviations above the mean for the following tests: \n\n" + \
+         "  * cpld_control_p8_lnd_intel: wcoss2\n  * datm_cdeps_lnd_gswp3_intel: ursa, hercules",
+   }
+
+   return messages
+
+@pytest.fixture
+def expected_messages():
+   """Return expected markdown strings for each sample warning scenario.
+
+   Returns:
+      dict[str, str]: Full expected markdown strings keyed by scenario name, including
+      a timestamp placeholder/value for comparison.
+   """
+
+   messages = {
+      "no_hi_rt_mem": f"\n\n\n### ✅ Test Suite Performance\n\nNo tests with repeatedly high runtime or memory.\n\nUpdated for commit 369cead9 on {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')} UTC.",
+      "hi_rt_mem": "\n\n\n### ⚠️ Test Suite Performance Threshold Exceeded\n\n" + \
+         "For the past three PRs, RUNTIME has been greater than two standard deviations above the mean for the following tests: \n\n" + \
+         "  * control_c384gdas_intel: gaeac6\n  * cpld_debug_sfs_intel: hercules, orion\n\n  * regional_debug_intel: ursa" + \
+         "\n\nFor the past three PRs, MEMORY has been greater than two standard deviations above the mean for the following tests: \n\n" + \
+         f"  * cpld_control_p8_lnd_intel: wcoss2\n  * datm_cdeps_lnd_gswp3_intel: ursa, hercules\n\n@gspetro-NOAA\n\nUpdated for commit 369cead9 on {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')} UTC.",
+      "hi_rt": "\n\n\n### ⚠️ Test Suite Performance Threshold Exceeded\n\n" + \
+         "For the past three PRs, RUNTIME has been greater than two standard deviations above the mean for the following tests: \n\n" + \
+         f"  * control_c384gdas_intel: gaeac6\n  * cpld_debug_sfs_intel: hercules, orion\n\n  * regional_debug_intel: ursa\n\n@gspetro-NOAA\n\nUpdated for commit 369cead9 on {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')} UTC.",
+      "hi_mem": "\n\n\n### ⚠️ Test Suite Performance Threshold Exceeded\n\n" + \
+         "For the past three PRs, MEMORY has been greater than two standard deviations above the mean for the following tests: \n\n" + \
+         f"  * cpld_control_p8_lnd_intel: wcoss2\n  * datm_cdeps_lnd_gswp3_intel: ursa, hercules\n\n@gspetro-NOAA\n\nUpdated for commit 369cead9 on {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')} UTC.",
+   }
+
+   return messages
+
+
+#########
+# TESTS
+#########
+
 def test_init_MessageManager(set_env_vars):
    """Verify message and status containers are initialized for both categories.
 
