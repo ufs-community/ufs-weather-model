@@ -874,6 +874,11 @@ export_gfs_physics() {
   RANDOM_CLDS=.false.
   CNVCLD=.true.
   PROGSIGMA=.false.
+  LEONARD_DYCO=.false.
+  LEONARD=.false.
+  COLDPOOL_DYCO=.false.
+  COLDPOOL=.false.
+  LEOFAC=2.0
   BETASCU=8.0
   BETAMCU=1.0
   BETADCU=2.0
@@ -1104,6 +1109,10 @@ export_fv3() {
     DT_INNER=${DT_ATMOS}
   fi
   TTE_EDMF=.false.
+  SA3DTKE_DYCO=.false.
+  SA3DTKE=.false.
+  HDIFFQ_DYCO=.false.
+  HDIFFQ=.false.
   CSCALE=1.0
 
   # Tiled Fix files
