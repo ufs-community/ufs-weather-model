@@ -21,6 +21,7 @@ class HistoricalLog():
       self.machine = machine.lower()
       self.repo_commits = repo_commits
       self.text_per_log = {}
+      self._log_text_fetched = False
       # Runtime/memory data for each repo commit in self.repo_commits
       self.historical_runtime_data = {}
       self.historical_mem_data = {}
@@ -37,30 +38,36 @@ class HistoricalLog():
       return self.repo_commits
 
    def _fetch_log_text(self, list_of_commits): 
-      """For each commit of a log, extract the log text. Store in a dictionary w/hash as key.
+      """Fetch historical log text, warning and skipping commits that return 404.
       Args:
          list_of_commits (list[str]): Repository commit hashes to fetch.
 
       Returns:
          None. Retrieved text is stored in ``text_per_log`` dict as ``{commit: raw_log_text}``.
+
+      Raises:
+         requests.HTTPError: A request fails with an HTTP error other than 404.
       """
-      try:
-         api_call = APICall(f"contents/tests/logs/RegressionTests_{self.machine}.log")
-         for item_num in range(len(list_of_commits)): 
-            url = api_call.url + (f"?ref={list_of_commits[item_num]}") #Could use a path join?
-            r = requests.get(url, headers=api_call.header)
-            if r.status_code != 200:
-               logging.error(f"{r.status_code} - Commit {list_of_commits[item_num]} does not exist for this log. API call: {api_call.url}.")
-               list_of_commits[item_num] = None
-               sys.exit()
-            else:
-               self.text_per_log[list_of_commits[item_num]] = r.text
-      except:
+      if not list_of_commits:
          logging.error("An appropriate commit(s) was not provided.")
-         sys.exit()
+         sys.exit(1)
+
+      api_call = APICall(f"contents/tests/logs/RegressionTests_{self.machine}.log")
+      for commit in list_of_commits:
+         url = f"{api_call.url}?ref={commit}"
+         response = requests.get(url, headers=api_call.header)
+         if response.status_code == 404:
+            logging.warning(
+               f"Skipping unavailable historical log for {self.machine} at commit {commit} "
+               f"(HTTP 404). API call: {url}."
+            )
+            continue
+         response.raise_for_status()
+         self.text_per_log[commit] = response.text
+      self._log_text_fetched = True
 
    def get_log_text(self, list_of_commits):
-      """Fetch log text on first access and return all text fetched by this instance.
+      """Fetch logs once, including when every requested historical log is missing.
 
       Args:
          list_of_commits (list[str]): Commit hashes to fetch if no log text has been loaded yet.
@@ -69,7 +76,7 @@ class HistoricalLog():
          dict[str, str]: Mapping from commit identifier to raw regression-log text.
       """
 
-      if not self.text_per_log:
+      if not self.text_per_log and not self._log_text_fetched:
          self._fetch_log_text(list_of_commits)
       return self.text_per_log
 
@@ -123,6 +130,8 @@ class HistoricalLog():
       """
       Extract runtime/memory data for the authoritative repository's last several commits.
       Actual number determined by Manager.get_hashes()
+      Historical logs returning HTTP 404 are skipped with warnings and excluded
+      from the collected measurements and statistics.
 
       Returns:
          None. Populates the historical runtime and memory usage mappings.
