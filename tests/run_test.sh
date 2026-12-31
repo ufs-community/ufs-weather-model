@@ -142,7 +142,7 @@ if [[ ${DRY_RUN:-false} == false ]]; then
       module load nccmp-D/1.9.0.1
       ;;
     nimbus)
-      module use /lfs/work/alexander_richert/stack/spack-stack/envs/nco-sci-oneapi-2026.1.0/modules_flat/Core
+      module use /lfs-c1b/work/alexander_richert/stack/spack-stack/envs/nco-sci-oneapi-2026.1.0/modules_flat/Core
       module use modulefiles
       module load modules.fv3
       ;;
@@ -485,7 +485,7 @@ if [[ ${SCHEDULER} = 'pbs' ]]; then
   if [[ ${EXCLUSIVE_NODES} == .true. ]]; then
     export EXCLUSIVE_NODES_OPT="#PBS -l place=excl"
   fi
-    	  
+
   if [[ -e ${PATHRT}/fv3_conf/fv3_qsub.IN_${MACHINE_ID} ]]; then
     atparse < "${PATHRT}/fv3_conf/fv3_qsub.IN_${MACHINE_ID}" > job_card
   else
@@ -493,7 +493,7 @@ if [[ ${SCHEDULER} = 'pbs' ]]; then
     exit 1
   fi
 elif [[ ${SCHEDULER} = 'slurm' ]]; then
-  if [[ ${EXCLUSIVE_NODES} == .true. ]]; then 
+  if [[ ${EXCLUSIVE_NODES} == .true. ]]; then
     export EXCLUSIVE_NODES_OPT="#SBATCH --exclusive"
   fi
 

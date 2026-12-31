@@ -97,7 +97,7 @@ elif [[ -d /scratch3 ]]; then
   elif [[ ${mount} =~ "hera" ]]; then
     MACHINE_ID=hera
   fi
-elif [[ -d /work ]]; then
+elif [[ -d /work3 ]]; then
   # We are on MSU Orion or Hercules
   mount=$(findmnt -n -o SOURCE /home)   
   if [[ ${mount} =~ "hercules" ]]; then
