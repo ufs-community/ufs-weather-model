@@ -488,6 +488,7 @@ NOAA RDHPC Tier-1 systems. These paths should be provided as a comma-separated l
      - ``/ncrc/home2``
    * - Gaea-C7
      - ``/gpfs``
+     -
    * - Hercules / Orion
      - ``/work``
      - ``/work2``, ``/local``
