@@ -140,11 +140,31 @@ MEM_PER_NODE_OPT=""
 # always be true if CPLCAT is true.
 CPLCAT=.false.
 
-if [[ ${MACHINE_ID} = wcoss2 || ${MACHINE_ID} = acorn ]]; then
+if [[ ${MACHINE_ID} = wcoss2 ]]; then
 
   TPN=128
   EXCLUSIVE_NODES=.true.
 
+  INPES_dflt=3
+  JNPES_dflt=8
+  INPES_thrd=3
+  JNPES_thrd=4
+  INPES_c384=8
+  JNPES_c384=6
+  THRD_c384=2
+  INPES_c768=8
+  JNPES_c768=16
+  THRD_c768=2
+
+  THRD_cpl_atmw_gdas=2
+  INPES_cpl_atmw_gdas=6
+  JNPES_cpl_atmw_gdas=8
+  WPG_cpl_atmw_gdas=24
+  WAV_tasks_atmw_gdas=248
+
+elif [[ ${MACHINE_ID} = nimbus ]]; then
+
+  TPN=192
   INPES_dflt=3
   JNPES_dflt=8
   INPES_thrd=3
@@ -312,6 +332,28 @@ elif [[ ${MACHINE_ID} = gaeac6 ]]; then
   JNPES_cpl_atmw_gdas=8
   WPG_cpl_atmw_gdas=24
   WAV_tasks_atmw_gdas=264
+
+elif [[ ${MACHINE_ID} = gaeac7 ]]; then
+
+  TPN=384
+
+  INPES_dflt=3
+  JNPES_dflt=8
+  INPES_thrd=3
+  JNPES_thrd=4
+  INPES_c384=6
+  JNPES_c384=8
+  THRD_c384=1
+  INPES_c768=8
+  JNPES_c768=16
+  THRD_c768=2
+
+  THRD_cpl_atmw_gdas=3
+  INPES_cpl_atmw_gdas=6
+  JNPES_cpl_atmw_gdas=8
+  WPG_cpl_atmw_gdas=24
+  WAV_tasks_atmw_gdas=264
+
 elif [[ ${MACHINE_ID} = derecho ]]; then
 
   TPN=128
@@ -371,6 +413,31 @@ elif [[ ${MACHINE_ID} = noaacloud ]]; then
   ICE_tasks_cpl_thrd=10
   WAV_tasks_cpl_thrd=12
 
+elif [[ ${MACHINE_ID} = container ]]; then
+
+  # Running in a container.  TPN is provided at
+  # runtime via the job .env file; use it if already set, else fall back to 80.
+  TPN=${TPN:-80}
+  EXCLUSIVE_NODES=.true.
+
+  # Decomposition defaults similar to a typical 80-task-per-node system.
+  INPES_dflt=3
+  JNPES_dflt=8
+  INPES_thrd=3
+  JNPES_thrd=4
+  INPES_c384=6
+  JNPES_c384=8
+  THRD_c384=2
+  INPES_c768=8
+  JNPES_c768=16
+  THRD_c768=2
+
+  THRD_cpl_atmw_gdas=2
+  INPES_cpl_atmw_gdas=6
+  JNPES_cpl_atmw_gdas=8
+  WPG_cpl_atmw_gdas=24
+  WAV_tasks_atmw_gdas=248
+
 else
 
   echo "Unknown MACHINE_ID ${MACHINE_ID}"
@@ -391,109 +458,6 @@ ESMF_THREADING=true
 DumpFields="false"
 MED_history_n=1000000
 RESTART_FH=" "
-
-# shellcheck disable=2329
-export_mpas ()
-{
-    export_gfs_physics
-    # ufs.configure defaults
-    UFS_CONFIGURE=ufs.configure.atm.IN
-    atm_model=mpas
-
-    #
-    MPAS=true
-    FV3=false
-    S2S=false
-    HAFS=false
-    AQM=false
-    FIRE_BEHAVIOR=false
-    DATM_CDEPS=false
-    DOCN_CDEPS=false
-    DICE_CDEPS=false
-    CICE_PRESCRIBED=false
-    CDEPS_INLINE=false
-    POSTAPP='global'
-    USE_MERRA2=.true.
-    NESTED=.false.
-    BLOCKSIZE=32
-    CHKSUM_DEBUG=.false.
-    DYCORE_ONLY=.false
-
-    # MPAS dynamical core defaults for RRFS
-    MPAS_RESOLUTION=120
-
-    ATM_compute_tasks=4
-
-    #DJS2025 START: We don't need this for MPAS, but to setup the tests we do. CLEAN THIS UP!!!
-    #Set defaults if ATMRES and DT_ATMOS are not set
-    ATMRES=${ATMRES:-"C96"}
-    DT_ATMOS=${DT_ATMOS:-"1800"}
-
-    DAYS=1
-    ENS_NUM=1
-    SYEAR=2016
-    SMONTH=10
-    SDAY=03
-    SHOUR=00
-    SECS=$(( SHOUR*3600 ))
-    FHMAX=$(( DAYS*24 ))
-    FHCYC=0
-    FHROT=0
-    LDIAG3D=.false.
-    QDIAG3D=.false.
-    PRINT_DIFF_PGR=.false.
-    MAX_OUTPUT_FIELDS=310
-    UPDATE_FULL_OMEGA=.false.
-    FHZERO=6
-    FHCYC=0
-    CPLWAV=.false.
-    CPLCHM=.false.
-    CPLWAV2ATM=.false.
-
-    #DT_INNER=(Time step)/2
-    DT_INNER_c96=360
-    DT_INNER_c192=300
-    DT_INNER_c384=150
-    DT_INNER_c768=75
-
-    if [[ ${DT_ATMOS} = 1800 ]]; then
-     default_dt_atmos=1
-     DT_INNER=${DT_INNER_c96}
-    else
-     default_dt_atmos=0
-     DT_INNER=${DT_ATMOS}
-    fi
-    #DJS2025 END:
-
-    # DJS2025: This is needed by rt_utils.sh, but not applicable to MPAS forecasts yet...
-    NTILES=1
-    QUILTING=.false.
-    QUILTING_RESTART=.false.
-
-    # stochastic phsyics (NOT USED in MPAS yet)
-    DO_SPPT=.false.
-    DO_SHUM=.false.
-    DO_SKEB=.false.
-    LNDP_TYPE=0
-    N_VAR_LNDP=0
-
-    INPES=${INPES_dflt}
-    JNPES=${JNPES_dflt}
-
-    # DJS2025: Needed for mpasatm_configure
-    RESTART_INTERVAL=0
-    ITASKS=1
-    OUTPUT_HISTORY=.true.
-    HISTORY_FILE_ON_NATIVE_GRID=.true.
-    NUM_FILES=2
-    FV3ATM_OUTPUT_DIR="./"
-    FILENAME_BASE="'atm' 'sfc'"
-    OUTPUT_GRID="'mpas'"
-    OUTPUT_FILE="'netcdf'"
-    ZSTANDARD_LEVEL=0
-
-    DOMAINS_STACK_SIZE=3000000
-}
 
 export_mpas_stochy ()
 {
@@ -630,7 +594,7 @@ export_mpas() {
   #DJS2025 START: We don't need this for MPAS, but to setup the tests we do. CLEAN THIS UP!!!
   #Set defaults if ATMRES and DT_ATMOS are not set
   ATMRES=${ATMRES:-"C96"}
-  DT_ATMOS=${DT_ATMOS:-"1800"}
+  DT_ATMOS=${DT_ATMOS:-"720"}
 
   DAYS=1
   ENS_NUM=1
@@ -696,17 +660,39 @@ export_mpas() {
   ZSTANDARD_LEVEL=0
 
   DOMAINS_STACK_SIZE=3000000
+
+  ORO_FILENAME="none"
 }
 export_mpas_rrfs() {
   # RRFS agnostic MPAS settings
   export_mpas
 
   # RRFS specific MPAS settings.
-  DIAG_TABLE=diag_table_mpas
-  FIELD_TABLE=field_table_rrfs_mpas
   FV3_RUN=rrfs_mpas_run.IN
   INPUT_NML=control_rrfs_mpas.nml.IN
-  CCPP_SUITE=MPAS_RRFS
+  CCPP_SUITE=MPAS_RRFSv2_alpha
+
+  # Same as HRRR/RAP defaults below
+  GWD_OPT=3
+  DO_UGWP_V0=.false.
+  DO_UGWP_V0_OROG_ONLY=.false.
+  DO_GSL_DRAG_LS_BL=.true.
+  DO_GSL_DRAG_SS=.true.
+  DO_GSL_DRAG_TOFD=.true.
+  DO_UGWP_V1=.false.
+  DO_UGWP_V1_OROG_ONLY=.false.
+  LDIAG_UGWP=.false.
+
+  # GWG resolution dependent settings
+  # DJS: Not sure what these should be for MPAS mesh size?
+  #CDMBGWD_c48='0.071,2.1,1.0,1.0'
+  #CDMBGWD_c96='0.14,1.8,1.0,1.0'
+  #CDMBGWD_c192='0.23,1.5,1.0,1.0'
+  #CDMBGWD_c384='1.1,0.72,1.0,1.0'
+  #CDMBGWD_c768='4.0,0.15,1.0,1.0'
+
+  # set default
+  CDMBGWD='23,2.42,1.0,1.0'
 
   # Stochastic physics
   export_mpas_stochy
@@ -719,13 +705,22 @@ export_mpas_gfs() {
   export_mpas
 
   # GFS specific MPAS setting
-  DIAG_TABLE=diag_table_mpas
-  FIELD_TABLE=field_table_gfsv17_mpas
   FV3_RUN=gfs_mpas_run.IN
   INPUT_NML=control_gfs_mpas.nml.IN
-  # Use regional physics for now.
-  CCPP_SUITE=MPAS_RRFS
+  CCPP_SUITE=MPAS_GFSv17
 
+  # Same as GFSv17 defaults below
+  GWD_OPT=2
+  DO_UGWP_V0=.false.
+  DO_UGWP_V0_OROG_ONLY=.false.
+  DO_UGWP_V0_NST_ONL=.false.
+  DO_GSL_DRAG_LS_BL=.true.
+  DO_GSL_DRAG_SS=.true.
+  DO_GSL_DRAG_TOFD=.true.
+  DO_UGWP_V1=.true.
+  DO_UGWP_V1_W_GFSLDRAG=.true.
+  LDIAG_UGWP=.false.
+  
   # Stochastic physics
   export_mpas_stochy
 
@@ -878,7 +873,6 @@ export_gfs_physics() {
   RAS=.false.
   RANDOM_CLDS=.false.
   CNVCLD=.true.
-  XR_CNVCLD=.false.
   PROGSIGMA=.false.
   BETASCU=8.0
   BETAMCU=1.0
@@ -998,6 +992,7 @@ export_fv3() {
   USE_FV3_ROUTEHANDLES=.false.
   QUILTING=.true.
   QUILTING_RESTART=.true.
+  FV3_END_FMS_DIAG=.true.
   WRITE_GROUP=1
   WRTTASK_PER_GROUP=6
   ITASKS=1
@@ -1068,7 +1063,6 @@ export_fv3() {
   KORD_TM=-9
   PHYS_HYDROSTATIC=.false.
   USE_HYDRO_PRESSURE=.false.
-  NWAT=6
   NORD=2
   D4_BG=0.12
   VTDM4=0.02
@@ -1095,226 +1089,22 @@ export_fv3() {
   PRE_RAD=.false.
   TTENDLIM=-999
 
-  # Radiation
-  DO_RRTMGP=.false.
-  DOGP_CLDOPTICS_LUT=.true.
-  DOGP_LWSCAT=.true.
-  DOGP_SGS_CNV=.true.
-  USE_LW_JACOBIAN=.false.
-  DAMP_LW_FLUXADJ=.false.
-  RRTMGP_LW_PHYS_BLKSZ=2
-  ICLOUD=0
-  ICLOUD_BL=1
-  IAER=1011
-  ICLIQ_SW=2
-  IOVR=3
-  LFNC_K=-999
-  LFNC_P0=-999
-  PDFCLD=.false.
-  FHSWR=3600.
-  FHLWR=3600.
+  # Shared GFS physics defaults used by both FV3 and MPAS.
+  export_gfs_physics
 
-  ICO2=2
-  ISUBC_SW=2
-  ISUBC_LW=2
-  ISOL=2
-  LWHTR=.true.
-  SWHTR=.true.
-  CNVGWD=.true.
-  CAL_PRE=.false.
-  REDRAG=.true.
-  DSPHEAT=.true.
-  HYBEDMF=.false.
-
-  # Microphysics
-  IMP_PHYSICS=8
-  NWAT=6
-  # GFDL MP
-  DNATS=0
-  DO_SAT_ADJ=.false.
-  LHEATSTRG=.false.
-  LSEASPRAY=.true.
-  LGFDLMPRAD=.false.
-  EFFR_IN=.false.
-  # Thompson MP
-  LRADAR=.false.
-  LTAEROSOL=.false.
+  # FV3-only settings not covered by export_gfs_physics.
   MRAEROSOL=.false.
   LTHAILAWARE=.false.
-  EXT_DIAG_THOMPSON=.false.
-  SEDI_SEMI=.true.
-  DECFL=10
-  # NSSL MP
-  NSSL_CCCN=0.6e9
-  NSSL_ALPHAH=0.0
-  NSSL_ALPHAHL=1.0
-  NSSL_HAIL_ON=.false.
-  NSSL_CCN_ON=.true.
-  NSSL_INVERTCCN=.true.
-
-  # Smoke
-  RRFS_SMOKE=.false.
-  SMOKE_FORECAST=0
-  RRFS_RESTART=NO
-  SEAS_OPT=2
-
-  # GWD
   DO_NGW_EC=.false.
-  LDIAG_UGWP=.false.
-  DO_UGWP=.false.
-  DO_TOFD=.false.
-  GWD_OPT=2
-  DO_UGWP_V0=.true.
-  DO_UGWP_V1_W_GSLDRAG=.false.
-  DO_UGWP_V0_OROG_ONLY=.false.
-  DO_GSL_DRAG_LS_BL=.false.
-  DO_GSL_DRAG_SS=.true.
-  DO_GWD_OPT_PSL=.false.
-  ALPHA_FD=12.0
-  PSL_GWD_DX_FACTOR=6.0
-  DO_GSL_DRAG_TOFD=.false.
-  DO_UGWP_V1=.false.
-  DO_UGWP_V1_OROG_ONLY=.false.
-  KNOB_UGWP_SOLVER=2
-  KNOB_UGWP_SOURCE=1,1,0,0
-  KNOB_UGWP_WVSPEC=1,25,25,25
-  KNOB_UGWP_AZDIR=2,4,4,4
-  KNOB_UGWP_STOCH=0,0,0,0
-  KNOB_UGWP_EFFAC=1,1,1,1
-  KNOB_UGWP_DOAXYZ=1
-  KNOB_UGWP_DOHEAT=1
-  LAUNCH_LEVEL=54
-  KNOB_UGWP_DOKDIS=1
-  KNOB_UGWP_NDX4LH=1
-  KNOB_UGWP_VERSION=0
-  KNOB_UGWP_PALAUNCH=275.0e2
-  KNOB_UGWP_NSLOPE=1
-  KNOB_UGWP_LZMAX=15.750e3
-  KNOB_UGWP_LZMIN=0.75e3
-  KNOB_UGWP_LZSTAR=2.0e3
-  KNOB_UGWP_TAUMIN=0.25e-3
-  KNOB_UGWP_TAUAMP=3.0e-3
-  KNOB_UGWP_LHMET=200.0e3
-  KNOB_UGWP_OROSOLV="'pss-1986'"
-
-  KNOB_UGWP_TAUAMP=3.0e-3
-  DO_UGWP_V0_NST_ONLY=.false.
-
-  # resolution dependent settings
-  CDMBGWD_c48='0.071,2.1,1.0,1.0'
-  CDMBGWD_c96='0.14,1.8,1.0,1.0'
-  CDMBGWD_c192='0.23,1.5,1.0,1.0'
-  CDMBGWD_c384='1.1,0.72,1.0,1.0'
-  CDMBGWD_c768='4.0,0.15,1.0,1.0'
-
-  # set default
-  CDMBGWD=${CDMBGWD_c96}
-
+  # Retain FV3's final value; export_gfs_physics leaves this false.
+  EFFR_IN=.true.
   if [[ ${default_dt_atmos} = 1 ]]; then
     DT_INNER=${DT_INNER_c96}
   else
     DT_INNER=${DT_ATMOS}
   fi
-
-  ISATMEDMF=1
-  TRANS_TRAC=.true.
-
-  # PBL
-  SATMEDMF=.true.
-  HYBEDMF=.false.
-  SHINHONG=.false.
-  DO_YSU=.false.
-  DO_MYNNEDMF=.false.
-  HURR_PBL=.false.
-  MONINQ_FAC=1.0
-  SFCLAY_COMPUTE_FLUX=.false.
   TTE_EDMF=.false.
   CSCALE=1.0
-  # Shallow/deep convection
-  DO_DEEP=.true.
-  SHAL_CNV=.true.
-  IMFSHALCNV=2
-  HWRF_SAMFSHAL=.false.
-  IMFDEEPCNV=2
-  HWRF_SAMFDEEP=.false.
-  RAS=.false.
-  RANDOM_CLDS=.false.
-  CNVCLD=.true.
-  XR_CNVCLD=.false.
-  PROGSIGMA=.false.
-  BETASCU=8.0
-  BETAMCU=1.0
-  BETADCU=2.0
-
-  # Aerosol convective scavenging
-  FSCAV_AERO='"*:0.3","so2:0.0","msa:0.0","dms:0.0","nh3:0.4","nh4:0.6","bc1:0.6","bc2:0.6","oc1:0.4","oc2:0.4","dust1:0.6","dust2:0.6","dust3:0.6","dust4:0.6","dust5:0.6","seas1:0.5","seas2:0.5","seas3:0.5","seas4:0.5","seas5:0.5"'
-
-  # SFC
-  DO_MYJSFC=.false.
-  DO_MYNNSFCLAY=.false.
-  BL_MYNN_EDMF=1
-  BL_MYNN_TKEADVECT=.true.
-  BL_MYNN_EDMF_MOM=1
-
-  # LSM
-  PRSLRD0=0.
-  IVEGSRC=1
-  ISOT=1
-  LSOIL=4
-  LSM=2
-  LSOIL_LSM=4
-  LANDICE=.false.
-  KICE=2
-  IALB=2
-  IEMS=2
-  IOPT_DVEG=4
-  IOPT_CRS=2
-  IOPT_BTR=1
-  IOPT_RUN=1
-  IOPT_RAD=3
-  IOPT_ALB=1
-  IOPT_STC=3
-  IOPT_FRZ=1
-  IOPT_INF=1
-  IOPT_SFC=3
-  IOPT_TRS=2
-  IOPT_DIAG=2
-  IOPT_SNF=4
-  IOPT_TBOT=2
-  DEBUG=.false.
-  NST_ANL=.true.
-  PSAUTCO=0.0008,0.0005
-  PRAUTCO=0.00015,0.00015
-  EFFR_IN=.true.
-  ACTIVE_GASES="'h2o_co2_o3_n2o_ch4_o2'"
-  NGASES=6
-  LW_FILE_GAS="'rrtmgp-data-lw-g128-210809.nc'"
-  LW_FILE_CLOUDS="'rrtmgp-cloud-optics-coeffs-lw.nc'"
-  SW_FILE_GAS="'rrtmgp-data-sw-g112-210809.nc'"
-  SW_FILE_CLOUDS="'rrtmgp-cloud-optics-coeffs-sw.nc'"
-  RRTMGP_NGPTSSW=112
-  RRTMGP_NGPTSLW=128
-  RRTMGP_NBANDSLW=16
-  RRTMGP_NBANDSSW=14
-
-  D2_BG_K1=0.20
-  D2_BG_K2=0.04
-  PSM_BC=1
-
-  DDDMP=0.1
-
-  # Ozone / stratospheric H2O
-  OZ_PHYS_OLD=.true.
-  OZ_PHYS_NEW=.false.
-
-  H2O_PHYS=.false.
-
-  # Lake models
-  LKM=0                   # 0=no lake, 1=run lake model, 2=run both lake and nsst on lake points
-  IOPT_LAKE=2             # 1=flake, 2=clm lake
-  LAKEFRAC_THRESHOLD=0.0  # lake fraction must be higher for lake model to run it
-  LAKEDEPTH_THRESHOLD=1.0 # lake must be deeper (in meters) for a lake model to run it
-  FRAC_ICE=.true.         # should be false for flake, true for clm_lake
 
   # Tiled Fix files
   TILEDFIX=.true.
@@ -1474,6 +1264,7 @@ export_fv3() {
   WW3_ICE='F'
   WW3_IC1='F'
   WW3_IC5='F'
+  wav_coupling_to_cice=false
   # ATMW
   WW3_MODDEF=mod_def.glo_1deg
   MESH_WAV=mesh.glo_1deg.nc
@@ -1565,7 +1356,6 @@ export_ugwpv1() {
   case "${ATMRES}" in
   "C48")
     if [[ ${default_dt_atmos} = 1 ]]; then DT_ATMOS=720; fi
-    XR_CNVCLD=.false.
     CDMBGWD="0.071,2.1,1.0,1.0"
     CDMBGWD_GSL="40.0,1.77,1.0,1.0"
     KNOB_UGWP_TAUAMP=6.0e-3
@@ -1577,7 +1367,6 @@ export_ugwpv1() {
     ;;
   "C96")
     if [[ ${default_dt_atmos} = 1 ]]; then DT_ATMOS=720; fi
-    XR_CNVCLD=.false.
     CDMBGWD="0.14,1.8,1.0,1.0"
     CDMBGWD_GSL="20.0,2.5,1.0,1.0"
     KNOB_UGWP_TAUAMP=3.0e-3
@@ -1589,7 +1378,6 @@ export_ugwpv1() {
     ;;
   "C192")
     if [[ ${default_dt_atmos} = 1 ]]; then DT_ATMOS=600; fi
-    XR_CNVCLD=.true.
     CDMBGWD="0.23,1.5,1.0,1.0"
     CDMBGWD_GSL="5.0,5.0,1.0,1.0"
     KNOB_UGWP_TAUAMP=1.5e-3
@@ -1601,7 +1389,6 @@ export_ugwpv1() {
     ;;
   "C384")
     if [[ ${default_dt_atmos} = 1 ]]; then DT_ATMOS=300; fi
-    XR_CNVCLD=.true.
     CDMBGWD="1.1,0.72,1.0,1.0"
     CDMBGWD_GSL="5.0,5.0,1.0,1.0"
     KNOB_UGWP_TAUAMP=0.8e-3
@@ -1613,7 +1400,6 @@ export_ugwpv1() {
     ;;
   "C768")
     if [[ ${default_dt_atmos} = 1 ]]; then DT_ATMOS=150; fi
-    XR_CNVCLD=.true.
     CDMBGWD="4.0,0.15,1.0,1.0"
     CDMBGWD_GSL="2.5,7.5,1.0,1.0"
     KNOB_UGWP_TAUAMP=0.5e-3
@@ -1625,7 +1411,6 @@ export_ugwpv1() {
     ;;
   "C1152")
     if [[ ${default_dt_atmos} = 1 ]]; then DT_ATMOS=150; fi
-    XR_CNVCLD=.true.
     CDMBGWD="4.0,0.10,1.0,1.0"
     CDMBGWD_GSL="1.67,8.8,1.0,1.0"
     KNOB_UGWP_TAUAMP=0.35e-3
@@ -1637,7 +1422,6 @@ export_ugwpv1() {
     ;;
   "C3072")
     if [[ ${default_dt_atmos} = 1 ]]; then DT_ATMOS=90; fi
-    XR_CNVCLD=.true.
     CDMBGWD="4.0,0.05,1.0,1.0"
     CDMBGWD_GSL="0.625,14.1,1.0,1.0"
     KNOB_UGWP_TAUAMP=0.13e-3
@@ -1732,6 +1516,12 @@ export_cice6() {
   CICE_SNWGRAIN=.false.
   CICE_EMISSIVITY=0.95
   CICE_FBOT_XFER_TYPE='constant'
+  #Wave-ice coupling variables
+  CICE_nfsd=1
+  CICE_tr_fsd=.false.
+  CICE_restart_fsd=.false.
+  CICE_wave_spec_type=none
+  CICE_TSCALE_PND_DRAIN=10.0
   # SlenderX2
   CICE_NPROC=${ICE_tasks}
   np2=$((CICE_NPROC / 2))
@@ -1883,6 +1673,8 @@ export_cmeps() {
   use_mean_albedos=.false.
   # vector remapping
   MAPUV3D=true
+  # conservative 2nd for stresses w/ cart3d
+  MAPUV3D_2nd=false
 }
 
 export_cpl() {
@@ -2089,7 +1881,6 @@ export_datm_cdeps() {
 
   # required but unused
   WARM_START=.false.
-  CPLWAV=.false.
   CPLCHM=.false.
 
   # atm/ocn/ice resolution
@@ -2120,12 +1911,16 @@ export_datm_cdeps() {
   MOM6_USE_LI2016=False
   MOM6_USE_WAVES=False
   WW3_DOMAIN=''
+  CPLWAV=.false.
+  WW3_MODDEF=''
+  MESH_WAV=''
 
-  
   # Set CMEPS component defaults
   export_cmeps
   # vector remapping
   MAPUV3D=false
+  # conservative 2nd for stresses w/ cart3d
+  MAPUV3D_2nd=false
   # default configure
   UFS_CONFIGURE=ufs.configure.datm_cdeps.IN
   atm_model=datm
@@ -2144,6 +1939,26 @@ export_datm_cdeps() {
 
   BL_SUFFIX=""
   RT_SUFFIX=""
+}
+
+export_lm4() {
+  # lm4_nml restart_interval (years,months,days,hours,minutes,seconds)
+  LM4_RESTART_INTERVAL="0,0,0,6,0,0"
+  # river_nml dt_slow (s), river slow time step default is daily
+  LM4_RIVER_DT_SLOW=86400.
+  # river_nml do_rivers, needs river hydrography (C96 only)
+  LM4_DO_RIVERS=.true.
+  # topo_rough_nml, 'input' needs topo_rough_land.nc (C96 only), otherwise 'computed'
+  LM4_USE_TOPO_ROUGH=.true.
+  LM4_TOPO_ROUGH_SOURCE=input
+}
+
+export_lm4_lowres() {
+  # C24/C48: no LM4 river hydrography or topographic roughness input data
+  export_lm4
+  LM4_DO_RIVERS=.false.
+  LM4_USE_TOPO_ROUGH=.false.
+  LM4_TOPO_ROUGH_SOURCE=computed
 }
 
 export_hafs_datm_cdeps() {
@@ -2438,52 +2253,24 @@ export_hafs() {
 }
 
 export_hrrr() {
-  export_fv3_v16
-  NPZ=127
-  NPZP=128
-  DT_ATMOS=300
-  SYEAR=2021
-  SMONTH=03
-  SDAY=22
-  SHOUR=06
-  OUTPUT_GRID='gaussian_grid'
-  NSTF_NAME='2,0,0,0,0'
-  WRITE_DOPOST=.true.
-  IAER=5111
+  export_rap_common
   FHMAX=12
 
   FRAC_GRID=.false.
   FRAC_ICE=.true.
 
-  FV_CORE_TAU=10.
-  RF_CUTOFF=7.5e2
-
   FV3_RUN=lake_control_run.IN
   CCPP_SUITE=FV3_HRRR
-  INPUT_NML=rap.nml.IN
-  FIELD_TABLE=field_table_thompson_aero_tke
   NEW_DIAGTABLE=diag_table_rap
 
   SFCLAY_COMPUTE_FLUX=.true.
 
   LKM=1
   IOPT_LAKE=2
-  IMP_PHYSICS=8
-  DNATS=0
-  DO_SAT_ADJ=.false.
-  LRADAR=.true.
-  LTAEROSOL=.true.
-  MRAEROSOL=.false.
-  IALB=2
-  IEMS=2
-  HYBEDMF=.false.
-  DO_MYNNEDMF=.true.
-  DO_MYNNSFCLAY=.true.
   DO_DEEP=.false.
   SHAL_CNV=.false.
   IMFSHALCNV=-1
   IMFDEEPCNV=-1
-  LHEATSTRG=.false.
   LSM=3
   LSOIL_LSM=9
   KICE=9

@@ -107,8 +107,6 @@ WW3_MODDEF=mod_def.mx${OCNRES}
 DT_ATMOS=600
 DT_INNER=${DT_ATMOS}
 DT_CICE=${DT_ATMOS}
-DT_DYNAM_MOM6=1800
-DT_THERM_MOM6=3600
 CICE_DIAGFREQ=$(((FHMAX - FHROT) * 3600 / DT_CICE))
 
 # ufs.configure
@@ -138,16 +136,11 @@ FNVMXC="'C192.vegetation_greenness.tileX.nc'"
 FNSLPC="'C192.slope_type.tileX.nc'"
 FNABSC="'C192.maximum_snow_albedo.tileX.nc'"
 
-FV3_RUN=cpld_control_run.IN
 
 if [[ $MACHINE_ID = gaeac6 ]]; then
   TPN=144
 fi
 
 # HR4 GFSv17 GWD update
-DO_UGWP_V0=.false.
-DO_UGWP_V1=.true.
-DO_GSL_DRAG_LS_BL=.true.
 DO_GWD_OPT_PSL=.true.
 DO_GSL_DRAG_SS=.false.
-DO_GSL_DRAG_TOFD=.true.
