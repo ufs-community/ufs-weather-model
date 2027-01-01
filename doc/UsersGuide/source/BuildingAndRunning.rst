@@ -7,13 +7,13 @@ Building and Running the UFS Weather Model
 ===================================
 Supported Platforms & Compilers
 ===================================
-Before running the Weather Model (:term:`WM`), users should determine which of the 
-:ref:`levels of support <SupportedPlatforms>` 
-is applicable to their system. Generally, Level 1 & 2 systems are restricted to those with access 
-through NOAA and its affiliates. These systems are named (e.g., Ursa, Orion, Derecho). 
-Level 3 & 4 systems include certain personal computers or non-NOAA-affiliated HPC systems. 
-The prerequisite software libraries for building the WM already exist in a centralized location on Level 1/preconfigured 
-systems, so users may skip directly to :ref:`getting the data <GetData>` and downloading the code. 
+Before running the Weather Model (:term:`WM`), users should determine which of the
+:ref:`levels of support <SupportedPlatforms>`
+is applicable to their system. Generally, Level 1 & 2 systems are restricted to those with access
+through NOAA and its affiliates. These systems are named (e.g., Ursa, Orion, Derecho).
+Level 3 & 4 systems include certain personal computers or non-NOAA-affiliated HPC systems.
+The prerequisite software libraries for building the WM already exist in a centralized location on Level 1/preconfigured
+systems, so users may skip directly to :ref:`getting the data <GetData>` and downloading the code.
 On other systems, users will need to build the prerequisite libraries using :term:`spack-stack`.
 
 .. note::
@@ -28,23 +28,23 @@ Prerequisite Libraries
 =======================
 
 The UFS WM requires a number of libraries.
-The WM uses two categories of libraries, which are available as a bundle via 
+The WM uses two categories of libraries, which are available as a bundle via
 :term:`spack-stack`:
 
    #. :term:`NCEP` libraries (:term:`NCEPLIBS`): These are libraries developed for use with NOAA weather models.
       Most have an NCEPLIBS prefix in the repository (e.g., NCEPLIBS-bacio). Select tools from the UFS
-      Utilities repository (:term:`UFS_UTILS`) are also included in this category. 
+      Utilities repository (:term:`UFS_UTILS`) are also included in this category.
 
    #. Third-party libraries (:term:`NCEPLIBS-external`): These are libraries that were developed externally to
-      the UFS Weather Model. They are general software packages that are also used by other community models. 
+      the UFS Weather Model. They are general software packages that are also used by other community models.
       Building these libraries is optional if users can point to existing builds of these libraries on their system
-      instead. 
+      instead.
 
 ----------------
 Common Modules
 ----------------
 
-As of October 20, 2025, the UFS WM Regression Tests (:term:`RTs <RT>`) on Level 1 systems use the following common modules: 
+As of October 20, 2025, the UFS WM Regression Tests (:term:`RTs <RT>`) on Level 1 systems use the following common modules:
 
 .. code-block:: console
 
@@ -67,12 +67,12 @@ As of October 20, 2025, the UFS WM Regression Tests (:term:`RTs <RT>`) on Level 
    sp/2.5.0
    w3emc/2.10.0
 
-The most updated list of common modules can be viewed in ``ufs_common.lua`` 
+The most updated list of common modules can be viewed in ``ufs_common.lua``
 :wm-repo:`here <blob/develop/modulefiles/ufs_common.lua>`.
 
 .. attention::
-   Documentation is available for installing `spack-stack <https://spack-stack.readthedocs.io/en/latest/>`_. 
-   Spack-stack (or the libraries it contains) must be installed before running the UFS Weather Model. 
+   Documentation is available for installing `spack-stack <https://spack-stack.readthedocs.io/en/latest/>`_.
+   Spack-stack (or the libraries it contains) must be installed before running the UFS Weather Model.
 
 .. _GetData:
 
@@ -80,10 +80,10 @@ The most updated list of common modules can be viewed in ``ufs_common.lua``
 Get Data
 ============
 
-The WM RTs require input files to run. 
-These include static datasets, files that depend on grid resolution and 
-initial/boundary conditions, and model configuration files. On Level 1 and 2 systems, 
-the data required to run the WM RTs are already available at the following ``DISKNM`` locations: 
+The WM RTs require input files to run.
+These include static datasets, files that depend on grid resolution and
+initial/boundary conditions, and model configuration files. On Level 1 and 2 systems,
+the data required to run the WM RTs are already available at the following ``DISKNM`` locations:
 
 .. _DataLocations:
 
@@ -110,7 +110,7 @@ the data required to run the WM RTs are already available at the following ``DIS
    * - WCOSS2
      - /lfs/h2/emc/nems/noscrub/emc.nems/RT
 
-Within ``DISKNM``, input data for the UFS WM is located at the following locations: 
+Within ``DISKNM``, input data for the UFS WM is located at the following locations:
 
   * **INPUTDATA_ROOT**: ``${DISKNM}/NEMSfv3gfs/input-data-20260617``
   * **INPUTDATA_ROOT_WW3**: ``${INPUTDATA_ROOT}/WW3_input_data_20261020``
@@ -118,13 +118,13 @@ Within ``DISKNM``, input data for the UFS WM is located at the following locatio
   * **INPUTDATA_LM4**: ``${INPUTDATA_ROOT}/LM4_input_data``
   * **INPUTDATA_GFSv17opn**: ``${DISKNM}/NEMSfv3gfs/GFSv17opn_20251014``
 
-For Level 3-4 systems, the data must be added to the user's system. 
-Publicly available data is available in the `UFS WM Data Bucket <https://registry.opendata.aws/noaa-ufs-regtests/>`_. 
-Baseline data for the ``develop`` branch is available for the most recent 60 days. 
-The regression testing script (``rt.sh``) has certain default data directories (i.e., ``INPUTDATA_*``) that users may need to change when working on Level 3-4 systems. 
-The corresponding data is publicly available in the data bucket. To view the data, users can visit https://noaa-ufs-regtests-pds.s3.amazonaws.com/index.html. 
-Users can download the data and update the ``rt.sh`` script to point to the appropriate locations in order to run RTs on their own system: 
-  
+For Level 3-4 systems, the data must be added to the user's system.
+Publicly available data is available in the `UFS WM Data Bucket <https://registry.opendata.aws/noaa-ufs-regtests/>`_.
+Baseline data for the ``develop`` branch is available for the most recent 60 days.
+The regression testing script (``rt.sh``) has certain default data directories (i.e., ``INPUTDATA_*``) that users may need to change when working on Level 3-4 systems.
+The corresponding data is publicly available in the data bucket. To view the data, users can visit https://noaa-ufs-regtests-pds.s3.amazonaws.com/index.html.
+Users can download the data and update the ``rt.sh`` script to point to the appropriate locations in order to run RTs on their own system:
+
 * ``INPUTDATA_ROOT``: https://noaa-ufs-regtests-pds.s3.amazonaws.com/index.html#input-data-20260617/
 * ``INPUTDATA_ROOT_WW3``: https://noaa-ufs-regtests-pds.s3.amazonaws.com/index.html#input-data-20260617/WW3_input_data_20261020/
 * ``INPUTDATA_ROOT_BMIC``: https://noaa-ufs-regtests-pds.s3.amazonaws.com/index.html#BM_IC-20220207/
@@ -145,7 +145,7 @@ to download only the subdirectories required by the tests they plan to run. Down
 the subsets needed for the tests enabled for the container in ``rt.conf`` are given in
 :numref:`Section %s <container-rt-data>`.
 
-Detailed information on input files can be found in :numref:`Chapter %s <InputsOutputs>`. 
+Detailed information on input files can be found in :numref:`Chapter %s <InputsOutputs>`.
 
 .. _DownloadingWMCode:
 
@@ -194,15 +194,15 @@ baselines maintained on Tier-1 systems.
 Loading the Required Modules
 ----------------------------
 
-The process for loading modules is fairly straightforward on NOAA :ref:`Level 1 Systems <SupportedPlatforms>`. 
-Users may need to make adjustments when running on other systems. 
+The process for loading modules is fairly straightforward on NOAA :ref:`Level 1 Systems <SupportedPlatforms>`.
+Users may need to make adjustments when running on other systems.
 
 
 On NOAA Level 1 & 2 Systems
 -----------------------------
 
-Modulefiles for :ref:`preconfigured platforms <SupportedPlatforms>` are located in 
-``modulefiles/ufs_<platform>.<compiler>``. For example, to load the modules from the 
+Modulefiles for :ref:`preconfigured platforms <SupportedPlatforms>` are located in
+``modulefiles/ufs_<platform>.<compiler>``. For example, to load the modules from the
 ``ufs-weather-model`` directory on Ursa:
 
 .. code-block:: console
@@ -243,11 +243,11 @@ manually. For example, in a bash shell, a command in the following form will set
 Setting the ``CMAKE_FLAGS`` and ``CCPP_SUITES`` Environment Variables
 ------------------------------------------------------------------------
 
-The UFS Weather Model can be built in one of several configurations (see :numref:`Table %s <UFS-configurations>` for common options). 
+The UFS Weather Model can be built in one of several configurations (see :numref:`Table %s <UFS-configurations>` for common options).
 The ``CMAKE_FLAGS`` environment variable specifies which configuration to build using the ``-DAPP`` and ``-DCCPP_SUITES`` variables.
-Users set which components to build using ``-DAPP``. Users select the :term:`CCPP` suite(s) by setting the 
-``CCPP_SUITES`` environment variable at build time in order to have one or more CCPP physics suites available at runtime. 
-Multiple suites can be set. Additional variables, such as ``-D32BIT=ON``, can be set if the user chooses. 
+Users set which components to build using ``-DAPP``. Users select the :term:`CCPP` suite(s) by setting the
+``CCPP_SUITES`` environment variable at build time in order to have one or more CCPP physics suites available at runtime.
+Multiple suites can be set. Additional variables, such as ``-D32BIT=ON``, can be set if the user chooses.
 
 For example, the ``ufs-weather-model ATMW`` configuration (standalone ATM coupled to :term:`WW3`) would look like:
 
@@ -263,7 +263,7 @@ Other common examples include:
 
     export CMAKE_FLAGS="-DAPP=S2SW -DCCPP_SUITES=FV3_GFS_v17_coupled_p8_ugwpv1"
 
-For the complete and most up-to-date list of ``-DAPP`` and ``DCCPP_SUITES`` options, see :ref:`Chapter 7 <ConfigParams>` or the :wm-repo:`CMakeLists.txt <blob/develop/CMakeLists.txt>` file. 
+For the complete and most up-to-date list of ``-DAPP`` and ``DCCPP_SUITES`` options, see :ref:`Chapter 7 <ConfigParams>` or the :wm-repo:`CMakeLists.txt <blob/develop/CMakeLists.txt>` file.
 
 ------------------
 Building the Model
@@ -297,86 +297,86 @@ Expert help is available through `GitHub Discussions <https://github.com/ufs-com
 Test Configuration
 ====================
 
-.. note:: 
-   
-   This section explains how forecasts are configured using the regression test (RT) framework. For a full list of 
+.. note::
+
+   This section explains how forecasts are configured using the regression test (RT) framework. For a full list of
    supported RT configurations, view the `rt.conf <https://github.com/ufs-community/ufs-weather-model/blob/develop/tests/rt.conf>`_ file
-   or visit the :wm-repo:`tests/tests <tree/develop/tests/tests>` directory. 
+   or visit the :wm-repo:`tests/tests <tree/develop/tests/tests>` directory.
 
 
-The UFS Weather Model (WM) can be run in any of several configurations, from a single-component atmospheric 
-model to a fully coupled model with multiple earth system components (e.g., atmosphere, ocean, sea-ice, land, and 
-mediator). Each RT test configuration file (located in the :wm-repo:`tests/tests directory <tree/develop/tests/tests>`) 
-sets default variables by calling functions from :wm-repo:`tests/default_vars.sh <blob/develop/tests/default_vars.sh>`. 
-Then, the test file sets test-specific variables. These values will override 
-the defaults. 
+The UFS Weather Model (WM) can be run in any of several configurations, from a single-component atmospheric
+model to a fully coupled model with multiple earth system components (e.g., atmosphere, ocean, sea-ice, land, and
+mediator). Each RT test configuration file (located in the :wm-repo:`tests/tests directory <tree/develop/tests/tests>`)
+sets default variables by calling functions from :wm-repo:`tests/default_vars.sh <blob/develop/tests/default_vars.sh>`.
+Then, the test file sets test-specific variables. These values will override
+the defaults.
 
 ---------------------
-``default_vars.sh`` 
+``default_vars.sh``
 ---------------------
 
-``default_vars.sh`` first sets a series of machine-specific variables. It also contains several functions that set defaults for different types of tests. :numref:`Table %s <def-funcs>` describes what each function does. 
+``default_vars.sh`` first sets a series of machine-specific variables. It also contains several functions that set defaults for different types of tests. :numref:`Table %s <def-funcs>` describes what each function does.
 
 .. _def-funcs:
 
 .. list-table:: ``default_vars.sh`` functions
    :widths: 10 70
    :header-rows: 1
-   
+
    * - Function Name
      - Description
    * - export_fv3_v16
      - Set variables to the FV3 default values for GFS v16 cases. This section will be removed once support for GFSv16 is officially deprecated.
    * - export_mpas
-     - Set variables to the MPAS default values. 
+     - Set variables to the MPAS default values.
    * - export_gfs_physics
      - Set default values for GFS physics suite configurations.
    * - export_fv3
      - Set variables to the FV3 default values.
    * - export_tiled
      - Set default values for tiled grid namelist.
-   * - export_ugwpv1 
-     - Set default values for the Unified Gravity Wave Drag Physics v1. 
+   * - export_ugwpv1
+     - Set default values for the Unified Gravity Wave Drag Physics v1.
    * - export_cice6
-     - Set default values for the CICE6 model namelist and ``mx100``. 
-   * - export_mom6 
-     - Set default values for the MOM6 model namelist and ``mx100``. 
+     - Set default values for the CICE6 model namelist and ``mx100``.
+   * - export_mom6
+     - Set default values for the MOM6 model namelist and ``mx100``.
    * - export_ww3
-     - Set default values for the WW3 global model. 
+     - Set default values for the WW3 global model.
    * - export_fire_behavior
-     - Set default values for the Fire Behavior model. 
+     - Set default values for the Fire Behavior model.
    * - export_cmeps
      - Set default values for the coupled 5-component tests using CMEPS.
    * - export_cpl
-     - Set default values for *coupled* / S2S configurations. 
+     - Set default values for *coupled* / S2S configurations.
    * - export_datm_cdeps
-     - Set default values for configurations that use the data atmosphere (:term:`DATM`) component. 
+     - Set default values for configurations that use the data atmosphere (:term:`DATM`) component.
    * - export_hafs_datm_cdeps
-     - Set default values for HAFS configurations that use the data atmosphere (DATM) component. 
+     - Set default values for HAFS configurations that use the data atmosphere (DATM) component.
    * - export_hafs_docn_cdeps
-     - Set default values for HAFS configurations that use the data ocean (:term:`DOCN`) component. 
+     - Set default values for HAFS configurations that use the data ocean (:term:`DOCN`) component.
    * - export_hafs_regional
-     - Set default values for regional HAFS configurations. 
+     - Set default values for regional HAFS configurations.
    * - export_hafs
-     - Set default values for HAFS configurations. 
-   * - export_hrrr 
-     - Set default values for HRRR test configurations. 
+     - Set default values for HAFS configurations.
+   * - export_hrrr
+     - Set default values for HRRR test configurations.
    * - export_hrrr_conus13km
-     - Set default values for hrrr_conus13km test configurations. 
+     - Set default values for hrrr_conus13km test configurations.
    * - export_rap_common
-     - Set default values that are common to RAP and RRFS v1 test configurations. 
+     - Set default values that are common to RAP and RRFS v1 test configurations.
    * - export_rap
-     - Set default values for RAP test configurations. 
+     - Set default values for RAP test configurations.
    * - export_rrfs_v1
      - Set default values for RRFS v1 test configurations.
-   
-Multiple ``default_vars.sh`` functions may be called in a given test, usually starting with the most general function and ending with the most specific. Values set in one function will be overridden when the same values are set in a subsequent function. 
+
+Multiple ``default_vars.sh`` functions may be called in a given test, usually starting with the most general function and ending with the most specific. Values set in one function will be overridden when the same values are set in a subsequent function.
 
 ------------
 Test Files
 ------------
 
-Individual test files typically start with an ``export TEST_DESCR`` statement describing the test, followed by an ``export CNTL_DIR`` statement indicating the name of the directory that contains the baselines for the experiment. Next, an ``export LIST_FILES`` statement indicates which files the test expects to output from the model run. This list often includes RESTART files. After the LIST_FILES statement, the tests typically call functions from ``default_vars.sh`` to set default values. 
+Individual test files typically start with an ``export TEST_DESCR`` statement describing the test, followed by an ``export CNTL_DIR`` statement indicating the name of the directory that contains the baselines for the experiment. Next, an ``export LIST_FILES`` statement indicates which files the test expects to output from the model run. This list often includes RESTART files. After the LIST_FILES statement, the tests typically call functions from ``default_vars.sh`` to set default values.
 
 For example, the ``hafs_regional_storm_following_1nest_atm_ocn_wav_mom6`` test file lists the files that it will output and then calls three ``export_*`` functions from ``default_vars.sh``, moving from the most general to the most specific:
 
@@ -437,15 +437,15 @@ Lastly, the :wm-repo:`test configuration file <blob/develop/tests/tests/hafs_reg
 Creating New Tests
 --------------------
 
-Users are welcome to modify current tests for their own use or create new tests to facilitate their own research. 
-When creating a test, users will need to add a row for the test in ``rt.conf`` or in their own custom file. 
-See :numref:`Section %s <rt-conf>` for more information. 
+Users are welcome to modify current tests for their own use or create new tests to facilitate their own research.
+When creating a test, users will need to add a row for the test in ``rt.conf`` or in their own custom file.
+See :numref:`Section %s <rt-conf>` for more information.
 
 Typically, when a developer needs to create a new test for his/her implementation, the
 first step would be to identify a test in the ``tests/tests`` directory that can
-be used as a basis and to examine the variables defined in the test file. 
+be used as a basis and to examine the variables defined in the test file.
 The names of appropriate template files for model configuration and initial conditions
-can be identified via variables ``INPUT_NML``, ``UFS_CONFIGURE``, ``MODEL_CONFIGURE`` and ``FV3_RUN`` 
+can be identified via variables ``INPUT_NML``, ``UFS_CONFIGURE``, ``MODEL_CONFIGURE`` and ``FV3_RUN``
 by running ``grep -n INPUT_NML *`` inside the ``tests`` and ``tests/tests`` directories.
 
 .. _rt-conf:
@@ -454,13 +454,13 @@ by running ``grep -n INPUT_NML *`` inside the ``tests`` and ``tests/tests`` dire
 The ``rt.conf`` File
 -----------------------
 
-The ``rt.conf`` file is a pipe-separated values (PSV) file grouped into sections of tests with a ``COMPILE`` line followed by several ``RUN`` lines. The ``COMPILE`` line contains information needed to compile the tests, while the ``RUN`` lines contain information on specific tests. 
+The ``rt.conf`` file is a pipe-separated values (PSV) file grouped into sections of tests with a ``COMPILE`` line followed by several ``RUN`` lines. The ``COMPILE`` line contains information needed to compile the tests, while the ``RUN`` lines contain information on specific tests.
 ``COMPILE`` lines have 6 columns:
 
    #. ``COMPILE`` indicator
    #. **Compile name** -- a category of test to compile
    #. **Compiler** to use in build (``oneapi`` or ``gnu``)
-   #. **CMAKE Options** -- Provides all CMAKE options for the build. This typically includes the ``-DAPP`` and ``-DCCPP_SUITES`` flags; these flags set which components to build and which physics suites will be available at runtime. Additional options are documented in :numref:`Section %s <other-build-options>`, but users can examine the :wm-repo:`CMakeLists.txt <blob/develop/CMakeLists.txt>` file for the most up-to-date list of options. 
+   #. **CMAKE Options** -- Provides all CMAKE options for the build. This typically includes the ``-DAPP`` and ``-DCCPP_SUITES`` flags; these flags set which components to build and which physics suites will be available at runtime. Additional options are documented in :numref:`Section %s <other-build-options>`, but users can examine the :wm-repo:`CMakeLists.txt <blob/develop/CMakeLists.txt>` file for the most up-to-date list of options.
    #. **Machines** to run on (``-`` is used to ignore specified machines, ``+`` is used to run only on specified machines). For example:
 
       * ``+ ursa orion gaeac6``: Compile will only run on Ursa, Orion, and Gaea-C6 machines
@@ -526,7 +526,7 @@ tests are written to ``test_changes.list`` in the same format, so
 ``./rt.sh -a <account> -s test_changes.list`` reruns only those tests. ``-s`` cannot be
 combined with ``-n`` or ``-x``.
 
-For the most up-to-date list of supported tests see the :wm-repo:`rt.conf <blob/develop/tests/rt.conf>` file. 
+For the most up-to-date list of supported tests see the :wm-repo:`rt.conf <blob/develop/tests/rt.conf>` file.
 
 .. _run-wm:
 
@@ -535,7 +535,7 @@ Running the Model
 =================
 
 .. attention::
-   Although the following discussions are general, users may not be able to execute the script successfully "as is" unless they are on a 
+   Although the following discussions are general, users may not be able to execute the script successfully "as is" unless they are on a
    :wm-wiki:`Tier-1 platform <Regression-Test-Policy-for-Weather-Model-Platforms-and-Compilers>`.
 
 .. _UsingRegressionTest:
@@ -544,34 +544,34 @@ Running the Model
 Using the Regression Test Script
 --------------------------------
 
-Users can run a number of preconfigured regression test cases from the ``rt.conf`` file 
-using the regression test script ``rt.sh`` in the ``tests`` directory. 
-``rt.sh`` is the top-level script that calls lower-level scripts to build specified 
-WM configurations, set up environments, and run tests. 
-Users should edit the ``rt.conf`` file to indicate which tests/configurations to run or create their own configuration file (e.g., ``my_tests.conf``) with the subset of tests from :wm-repo:`rt.conf <blob/develop/tests/rt.conf>`. 
+Users can run a number of preconfigured regression test cases from the ``rt.conf`` file
+using the regression test script ``rt.sh`` in the ``tests`` directory.
+``rt.sh`` is the top-level script that calls lower-level scripts to build specified
+WM configurations, set up environments, and run tests.
+Users should edit the ``rt.conf`` file to indicate which tests/configurations to run or create their own configuration file (e.g., ``my_tests.conf``) with the subset of tests from :wm-repo:`rt.conf <blob/develop/tests/rt.conf>`.
 
 On NOAA RDHPCS
 ------------------
 
-On :wm-wiki:`Tier-1 platforms <Regression-Test-Policy-for-Weather-Model-Platforms-and-Compilers>`, users can run 
+On :wm-wiki:`Tier-1 platforms <Regression-Test-Policy-for-Weather-Model-Platforms-and-Compilers>`, users can run
 regression tests by editing the ``rt.conf`` file and executing:
 
 .. code-block:: console
 
     ./rt.sh -a <account> -l rt.conf
 
-where ``<account>`` is the account/project number where users submit their batch jobs. 
-Users may need to add additional command line arguments or change information in the ``rt.sh`` file as well. 
-This information is provided in :numref:`Section %s <rt.sh>` below. 
+where ``<account>`` is the account/project number where users submit their batch jobs.
+Users may need to add additional command line arguments or change information in the ``rt.sh`` file as well.
+This information is provided in :numref:`Section %s <rt.sh>` below.
 
 .. _other-systems:
 
 On Other Systems
 ------------------
 
-Users on non-NOAA systems will need to make adjustments to several files in the 
+Users on non-NOAA systems will need to make adjustments to several files in the
 ``tests`` directory before running ``rt.sh``, including:
-  
+
    * ``rt.sh``
    * ``run_test.sh``
    * ``detect_machine.sh``
@@ -586,14 +586,14 @@ Users on non-NOAA systems will need to make adjustments to several files in the
 The ``rt.sh`` File
 ---------------------
 
-This section contains additional information on command line options and troubleshooting for the ``rt.sh`` file. 
+This section contains additional information on command line options and troubleshooting for the ``rt.sh`` file.
 
 .. _cmd-line-opts:
 
 Optional Arguments
 ^^^^^^^^^^^^^^^^^^^^^
 
-To display detailed information on how to use ``rt.sh``, users can simply run ``./rt.sh -h``, which will output the following options: 
+To display detailed information on how to use ``rt.sh``, users can simply run ``./rt.sh -h``, which will output the following options:
 
 .. code-block:: console
 
@@ -622,23 +622,23 @@ To display detailed information on how to use ``rt.sh``, users can simply run ``
 The ``-P`` option is covered separately in :numref:`Section %s <rt-container>`.
 
 When running a large number (10's or 100's) of tests, the ``-e`` or ``-r`` options can significantly
-decrease testing time by using a workflow manager (ecFlow or Rocoto, respectively) to queue the jobs 
-according to dependencies and run them concurrently. 
-The ``-n`` option can be used to run a single test; for example, ``./rt.sh -a epic -n "control_c48 oneapi"`` 
-will build the ATM model and run the ``control_c48`` test with an Intel oneAPI compiler using the "epic" account 
+decrease testing time by using a workflow manager (ecFlow or Rocoto, respectively) to queue the jobs
+according to dependencies and run them concurrently.
+The ``-n`` option can be used to run a single test; for example, ``./rt.sh -a epic -n "control_c48 oneapi"``
+will build the ATM model and run the ``control_c48`` test with an Intel oneAPI compiler using the "epic" account
 (users should substitute an account where they can charge computational resources).
-The ``-c`` option is used to create a baseline. New baselines are needed when code changes lead 
+The ``-c`` option is used to create a baseline. New baselines are needed when code changes lead
 to result changes and therefore deviate from existing baselines on a bit-for-bit basis.
 
-To run ``rt.sh`` using a custom configuration file and the Rocoto workflow manager, 
-create the configuration file (e.g. ``my_rt.conf``) based on the desired tests in 
+To run ``rt.sh`` using a custom configuration file and the Rocoto workflow manager,
+create the configuration file (e.g. ``my_rt.conf``) based on the desired tests in
 ``rt.conf``, and run:
 
 .. code-block:: console
 
    ./rt.sh -a <account> -r -l my_rt.conf
 
-adding additional arguments as desired. 
+adding additional arguments as desired.
 
 To run a single test, users can try the following command instead of creating a ``my_rt.conf`` file:
 
@@ -646,14 +646,14 @@ To run a single test, users can try the following command instead of creating a 
 
    ./rt.sh -a <account> -r -k -n "control_p8 <compiler>"
 
-where ``<compiler>`` is ``gnu`` or ``oneapi``. 
+where ``<compiler>`` is ``gnu`` or ``oneapi``.
 
 Troubleshooting
 ^^^^^^^^^^^^^^^^^^
 
-Users may need to adjust certain information in the ``rt.sh`` file, such as 
-the *Machine* and *Account* variables (``$MACHINE_ID`` and ``$ACCNR``), for the tests to run 
-correctly. If there is a problem with these or other variables (e.g., file paths), the output should indicate where: 
+Users may need to adjust certain information in the ``rt.sh`` file, such as
+the *Machine* and *Account* variables (``$MACHINE_ID`` and ``$ACCNR``), for the tests to run
+correctly. If there is a problem with these or other variables (e.g., file paths), the output should indicate where:
 
 .. code-block:: console
    :emphasize-lines: 5,6
@@ -680,7 +680,7 @@ The ``-P container.def`` option compiles and runs the selected tests on a platfo
    ./rt.sh -a <account> -P container.def [-l rt.conf] [-s my_test.list]
 
 ``-l`` and ``-s`` are optional: ``-l`` gives the name of the file with compile/run information for a series of tests (``rt.conf`` by
-default, or your own file such as ``my_rt.conf``). ``-s`` takes a file (e.g., ``my_test.list``) with a list of tests and runs just those tests. 
+default, or your own file such as ``my_rt.conf``). ``-s`` takes a file (e.g., ``my_test.list``) with a list of tests and runs just those tests.
 
 The platform definition file is a bash file of ``KEY=value`` assignments that specify the platform
 name (always ``container``), the compiler to be used, the full path to the container
@@ -741,19 +741,19 @@ of the regression test outcomes, which will look similar to this excerpt:
 
 More detailed log files for each test are located in the ``tests/logs/log_<machine>`` directory:
 
-   * ``'Missing file'`` results when the expected files from the simulation are not found and typically occurs when the simulation did not run to completion; 
-   * ``'OK'`` means that the simulation results are bit-for-bit identical to those of the baseline; 
-   * ``'NOT OK'`` when the results are **not** bit-for-bit identical; and 
+   * ``'Missing file'`` results when the expected files from the simulation are not found and typically occurs when the simulation did not run to completion;
+   * ``'OK'`` means that the simulation results are bit-for-bit identical to those of the baseline;
+   * ``'NOT OK'`` when the results are **not** bit-for-bit identical; and
    * ``'Missing baseline'`` when there is no baseline data to compare against
 
-The run directory also contains useful information. It is symlinked from the ``tests`` directory as ``run_dir``, 
-and the actual path is set in ``rt.sh`` via the ``$RUNDIR_ROOT`` variable. The run directory contains subdirectories 
-named ``run_<test-name>`` for each test that is run via ``rt.sh``. These are self-contained 
-(i.e., sandboxed) directories with the executable file, initial conditions, model configuration files 
-(e.g., ``input.nml``, ``model_configure``, ``ufs.configure``), 
-environment setup scripts and a batch job submission script. 
-``err`` and ``out`` files in each ``run_<test_name>`` directory contain information sent to standard error and standard out, 
-respectively. 
+The run directory also contains useful information. It is symlinked from the ``tests`` directory as ``run_dir``,
+and the actual path is set in ``rt.sh`` via the ``$RUNDIR_ROOT`` variable. The run directory contains subdirectories
+named ``run_<test-name>`` for each test that is run via ``rt.sh``. These are self-contained
+(i.e., sandboxed) directories with the executable file, initial conditions, model configuration files
+(e.g., ``input.nml``, ``model_configure``, ``ufs.configure``),
+environment setup scripts and a batch job submission script.
+``err`` and ``out`` files in each ``run_<test_name>`` directory contain information sent to standard error and standard out,
+respectively.
 Additionally, application-dependent files (e.g., ``ice_in`` for the Subseasonal-to-Seasonal Application) are included.
 The user can rerun the test by navigating into the ``run_<test_name>`` directory and invoking the command:
 
@@ -769,13 +769,13 @@ Model configuration files are generated by ``rt.sh`` from the template files in 
 Specific values used to fill in the template files are test-dependent and
 are set in two stages. First, default values are specified in ``tests/default_vars.sh``, and
 the default values are overriden if necessary by values specified in a test file
-``tests/tests/<test-name>``. For example, the variable ``DT_ATMOS`` is initially assigned 1800 
-in the function ``export_fv3`` of the script ``default_vars.sh``, but the test file 
+``tests/tests/<test-name>``. For example, the variable ``DT_ATMOS`` is initially assigned 1800
+in the function ``export_fv3`` of the script ``default_vars.sh``, but the test file
 (e.g., ``tests/tests/control_p8_faster``) overrides this setting by reassigning 720 to the variable.
 
-The files ``fv3_run`` and ``job_card`` also reside in the run directory. 
+The files ``fv3_run`` and ``job_card`` also reside in the run directory.
 These files are generated from the template files in the ``tests/fv3_conf``
-directory. ``job_card`` is a platform-specific batch job submission script, while 
+directory. ``job_card`` is a platform-specific batch job submission script, while
 ``fv3_run`` prepares the initial conditions for the test by copying relevant data from the
 input data directory of a given platform to the run directory.
 :numref:`Table %s <RTSubDirs>` summarizes the subdirectories discussed above.
@@ -836,7 +836,7 @@ test case refers to any one of the operational requirements: ``thr``, ``fhz``, `
   +----------+-------------------------------------------------------------------------------+
 
 The operational requirement testing uses the same testing framework as the regression
-tests, so it is recommended that the user first read :numref:`Section %s <UsingRegressionTest>`. 
+tests, so it is recommended that the user first read :numref:`Section %s <UsingRegressionTest>`.
 All the files in the subdirectories shown in :numref:`Table %s <RTSubDirs>` are relevant to the
 operational requirement test. The only difference is that the ``opnReqTest`` script replaces ``rt.sh``.
 The ``tests/opnReqTests`` directory contains
@@ -869,12 +869,12 @@ The user can see different command line options available to ``opnReqTest`` by
 executing ``./opnReqTest -h``, which produces the following results:
 
 .. code-block:: console
- 
+
    Usage: opnReqTest -n <test-name> -a <account> [ -c <test-case> ] [-b] [-d] [-e] [-k] [-h] [-x] [-z]
-  
+
       -a  specify HPC <account> to use for batch job
       -n  specify <test-name>
-      -c  specify <test-case> 
+      -c  specify <test-case>
           defaults to all test-cases: thr,mpi,dcp,rst,bit,dbg,fhz
           comma-separated list of any combination of std,thr,mpi,dcp,rst,bit,dbg,fhz
       -b  test reproducibility for bit; compare against baseline
@@ -888,8 +888,8 @@ executing ``./opnReqTest -h``, which produces the following results:
 
 
 Frequently used options are ``-e`` to use the ecFlow
-workflow manager, and ``-k`` to keep the run directory. The Rocoto workflow manager 
-is not used operationally and therefore is not an option. 
+workflow manager, and ``-k`` to keep the run directory. The Rocoto workflow manager
+is not used operationally and therefore is not an option.
 
 As discussed in :numref:`Section %s <log-files>`, the variables and
 values used to configure model parameters and to set up initial conditions in the

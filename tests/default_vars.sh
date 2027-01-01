@@ -94,13 +94,6 @@ ICE_tasks_cdeps_025=48
 INPES_aqm=33
 JNPES_aqm=8
 
-INPES_sfs=4
-JNPES_sfs=6
-THRD_sfs=1
-WPG_sfs=24
-OCN_tasks_sfs=168
-ICE_tasks_sfs=48
-
 THRD_cpl_unstr=1
 INPES_cpl_unstr=3
 JNPES_cpl_unstr=8

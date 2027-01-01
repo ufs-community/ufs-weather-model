@@ -1,0 +1,18 @@
+#
+#  cpld_control_sfs MPI task count test
+#
+
+source "${PATHRT}"/tests/cpld_control_sfs
+
+TEST_DESCR="Fully coupled FV3-CCPP-MOM6-CICE-CMEPS system - C192 MX025 - SFS mpi test"
+
+INPES=2
+JNPES=4
+
+OCN_tasks=180
+ICE_tasks=40
+
+CICE_NPROC=$ICE_tasks
+np2=$((CICE_NPROC / 2))
+CICE_BLCKX=$((NX_GLB / np2))
+CICE_BLCKY=$((NY_GLB / 2))
